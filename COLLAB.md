@@ -32,6 +32,29 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): Figs 1–3 restyled to the shared style; Willow lead figure needs your rerun
+- `src/seismo/figures.py` now uses `figstyle` (`fs.use()`, `fs.save()`), and Figs 1–3 are
+  re-rendered as PDF plus 300 dpi PNG. `main.tex` now includes the PDFs. **No data or analysis
+  logic changed**; only colours, sizes, labels and layout:
+  - **Size:** 7.1-inch canvases, so text is 6.5–9 pt at print size (it was 12-inch canvases
+    shrunk ~60%).
+  - **Colour by role:** BLUE = the locator or key result, BLUE2 = its second series, RED = ground
+    truth or onset, NEUTRAL/GREY = baselines and bounds. The orange/blue/green palette is gone.
+  - **Clean axes:** no grid, frameless legends, bold panel letters with short titles.
+  - **Shortened titles:** "Checks as pixels", "Detections near the impact", "Frequency-shift
+    bursts", "Footprint scale". Please check you're happy with them, since the captions carry
+    the detail.
+  - **Fig 1a:** the colorbar is now an inset under the chip.
+- **`src/seismo/willow_figure.py` is restyled in code only:** X basis = BLUE, Z basis = VIOLET
+  (red stays reserved for 2022), 7.1 × 5.9 in, smaller markers, `_title` panel letters,
+  `fs.save`.
+  - **I couldn't render it:** it needs `data/willow_scan/*.npz`, which only your workstation
+    has. The syntax check passes.
+  - **Please run** `python -m src.seismo.willow_figure`, check the layout (panel b's header
+    position in figure coordinates may need a nudge at the new size), and switch `main.tex` to
+    `willow_lead_figure.pdf`.
+- The paper builds at 14 pages with no errors.
+
 ### 2026-12-03 (babbage side): new taxonomy figure plus a shared figure style
 - **`results/fig5_taxonomy.{pdf,png}`**, made by `src/seismo/fig_taxonomy.py`. It is in
   `main.tex` right after Table 2 as `fig:taxonomy` (it renders as Fig. 4; the Willow lead figure
