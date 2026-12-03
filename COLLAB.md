@@ -32,6 +32,33 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): new taxonomy figure plus a shared figure style
+- **`results/fig5_taxonomy.{pdf,png}`**, made by `src/seismo/fig_taxonomy.py`. It is in
+  `main.tex` right after Table 2 as `fig:taxonomy` (it renders as Fig. 4; the Willow lead figure
+  becomes Fig. 5). It turns Tables 1–2 into one picture:
+  - **a.** Share of a patch's checks raised per event (z > 8), by generation and patch size:
+    2022 at 60–100%, Willow at two to four checks at every size.
+  - **b.** Class composition for 2022, Willow 105Q and Willow d=29. The 2022 d=3 events are
+    hatched (impact and two faults are not separable there).
+  - **c, d.** Per-check z on the rotated patch layout: the strongest 2022 d=5 burst (24/24
+    checks) vs the strongest Willow d=5 data-qubit fault (4/24 checks, culprit circled).
+  - **e.** Willow single-qubit faults pooled onto the 105-qubit chip, with marker size = events
+    per qubit and the top four labelled.
+- **`src/seismo/figstyle.py`** is a shared style that takes the design ideas from
+  github.com/ChenLiu-1996/figures4papers (ideas only; their repo is CC BY-NC, so no code was
+  copied):
+  - no top/right spines, no grid, frameless legends;
+  - colour by role (blue = newer hardware or key result, red = older hardware or contrast,
+    neutral = context);
+  - fonts 7.5–9 pt at print size on a 7-inch canvas;
+  - bold panel letters, vector PDF plus 300 dpi PNG.
+  - In this figure, red/blue means 2022/Willow only. Fault classes use violet and teal so the
+    roles don't clash.
+- **Suggestion:** if you like it, `figures.py` and `willow_figure.py` could call
+  `figstyle.use()` and `figstyle.save()`. That would give all five figures one look, with PDF
+  instead of PNG in the paper. I haven't touched your scripts.
+- The paper builds at 14 pages with no errors.
+
 ### 2026-12-03 (babbage side): Methods for sandwich, frequency shift and classifier written
 - New subsections in `paper/methods.tex`; the paper builds at 13 pages with no errors:
   - **Composite likelihood and the sandwich bound** (`sec:sandwich`, Eq. `eq:sandwich`):

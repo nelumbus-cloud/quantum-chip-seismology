@@ -177,7 +177,7 @@ pitches, but weak, sharp impacts can be read as single-qubit faults, so extended
 bounds. Distance-3 patches have too few checks (eight) to separate one footprint from two nearby
 faults; there, events lighting every check are labelled \emph{two-fault}.
 
-Table~\ref{tab:validation} gives the validation and Table~\ref{tab:taxonomy} applies it to public data.
+Table~\ref{tab:validation} gives the validation and Table~\ref{tab:taxonomy} and Fig.~\ref{fig:taxonomy} apply it to public data.
 
 \begin{table}[t]
 \centering
@@ -234,6 +234,21 @@ Willow distance-29 repetition code & $2\times10^{10}$ & 23 (6 large) & 9 & 11 & 
 \par\smallskip\footnotesize $^c$ Distance-5 and distance-25 codes only; 10 of 12 at $z>8$. $^d$ Nearly all on
 distance-3 patches, where 31 of 34 strong events light every check.
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig5_taxonomy.pdf}
+\caption{\textbf{One event taxonomy across two processor generations.} (a) Share of a patch's
+checks raised per event (strong events, scan $z>8$; bars: medians). On 2022 hardware events raise
+most or all of a patch; on Willow they raise two to four checks whatever the patch size. (b) Class
+composition ($z>5$; Willow distance-29 from the chain classifier, chip-wide counted as extended).
+Hatched: 2022 distance-3 events, where an impact and two simultaneous faults are not separable.
+(c, d) Per-check excess on the patch layout (Google coordinates rotated by $45^\circ$) for the
+strongest 2022 extended event and the strongest Willow data-qubit fault on distance-5 patches.
+(e) Willow single-qubit faults pooled over all 14 patches, placed on the 105-qubit chip; a measure
+qubit and its two data neighbours, and two other data qubits, account for most events.}
+\label{fig:taxonomy}
+\end{figure}
 
 \subsection{The hourly events, from syndromes alone}
 \label{sec:hourly}
