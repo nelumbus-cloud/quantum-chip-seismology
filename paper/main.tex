@@ -24,12 +24,12 @@ events to about one qubit spacing, within $1.2$--$1.4\times$ of the sandwich-cor
 Cram\'er--Rao bound, with accuracy improving with array size; the estimator survives physics it
 does not model, including phonon/quasiparticle transport with traps and the coherent,
 phase-wrapping frequency-shift errors of gap-engineered qubits. Applied to public data from
-superconducting processors of two generations, the same pipeline shows that the frequent extended
-bursts of 2022 hardware are absent on the newer generation, identifies the faulty qubits behind
+superconducting processors of two generations, the same pipeline shows that extended bursts, frequent on
+2022 hardware, are about two orders of magnitude rarer per cycle on the newer generation, identifies the faulty qubits behind
 most of its remaining events, and recovers the rare hourly events that limit its repetition code
 without monitor qubits: they switch on abruptly, decay within about a millisecond, are mostly
-localized in the chip plane, and are produced by dephasing of the measure qubits, as simulation of the device's
-frequency-shift mechanism reproduces. Error correction can double as continuous, hardware-free
+localized in the chip plane, and are consistent with dephasing of the measure qubits, whose
+error-type fingerprint a simulation of the device's frequency-shift mechanism reproduces. Error correction can double as continuous, hardware-free
 chip diagnostics.
 \end{abstract}
 
@@ -167,10 +167,15 @@ profile, or a fault of one qubit. Syndromes separate the two and identify the qu
 measure qubit makes its own check flip in consecutive rounds (time-like), and a faulty data qubit
 makes the checks that share it fire together (space-like). We classify every event as
 \emph{extended}, \emph{measure}, \emph{data}, \emph{two-fault} or \emph{unresolved}
-(Methods). Injected into simulated and real quiet data, impacts are classified as extended in
-95--100\% of cases on chains and on distance-5 and 7 patches, single faults are identified
-correctly in 92--100\% (weak data-qubit faults are left unresolved), and single faults are never
-called extended.
+(Methods). A check counts as elevated against an empirical null, the spread of the same statistic
+over quiet windows of the same data, because real syndromes are overdispersed and binomial errors
+would be far too small. Injected into simulated and real quiet data (Table~\ref{tab:validation}),
+single-qubit faults are never called extended on any code (0 of 120 on the simulated chain, 0\% on
+distance-5 and 7 patches of both generations); impacts are called extended in 93\% of cases on the
+chain and in 82--100\% on distance-5 and 7 patches at amplitudes $\geq0.05$ or footprints of three
+pitches, but weak, sharp impacts can be read as single-qubit faults, so extended counts are lower
+bounds. Distance-3 patches have too few checks (eight) to separate one footprint from two nearby
+faults; there, events lighting every check are labelled \emph{two-fault}.
 
 Table~\ref{tab:validation} gives the validation and Table~\ref{tab:taxonomy} applies it to public data.
 
@@ -182,35 +187,50 @@ Table~\ref{tab:validation} gives the validation and Table~\ref{tab:taxonomy} app
 \toprule
 code & injected & extended & measure & data & two-fault & unresolved \\
 \midrule
-distance-29 chain (simulated) & impact (frequency shift) & 57/60 & 2 & 0 & -- & 1 \\
- & measure-qubit fault & 4 & 54/60 & 0 & -- & 2 \\
- & data-qubit fault & 4 & 0 & 32/60 & -- & 24 \\
-distance-5/7 patches (real quiet data) & impact & 57--100\% & -- & -- & 0\% & -- \\
+distance-29 chain (simulated) & impact (frequency shift) & 56/60$^a$ & 3 & 0 & -- & 1 \\
+ & measure-qubit fault & 0 & 56/60 & 0 & -- & 4 \\
+ & data-qubit fault & 0 & 0 & 33/60 & -- & 27 \\
+Willow d=5/7 patches (real quiet data) & impact$^b$ & 57--100\% & -- & -- & 0\% & -- \\
  & single-qubit fault & 0\% & 92--100\% & 95--100\% & -- & -- \\
+2022 d=5 / d=25 (real quiet data) & impact$^b$ & 82--100\% & -- & -- & -- & -- \\
+ & single-qubit fault & 0\% & 92--100\% & 83--100\% & -- & -- \\
+2022 d=3 (real quiet data) & impact & 0--3\% & -- & -- & 92--100\% & -- \\
 \bottomrule
 \end{tabular}
+\par\smallskip\footnotesize $^a$ 45 extended + 11 chip-wide. $^b$ At amplitude $\geq0.05$ or footprint
+3 pitches; weaker, sharper impacts are partly read as single-qubit (Methods).
 \end{table}
- On a 2022 processor without gap engineering,
-bursts light about three quarters of a patch at a different place each time~\cite{mcewen2022}.
-On the newer generation, the 105-qubit surface-code data contain no extended event among 379
-candidates; nearly all are single-qubit faults, and three qubits, one measure and two data qubits,
-account for most of them, each recurring in every patch that contains it. The extended events of
-this generation are rare: none is expected in the $2.4\times10^9$ cycles of that dataset, but the
-$2\times10^{10}$ cycles of the distance-29 repetition code contain six large ones, all extended.
+
+On 2022 processors without gap engineering~\cite{mcewen2022}, events light 60--100\% of a
+patch's checks (all eight on distance-3 patches; median 62\% on distance 5 and 73\% on the
+distance-25 chain), and on the codes where the classifier is validated, 10 of 12 strong events are
+extended. On the newer generation, the 105-qubit surface-code data contain no extended event among
+379 candidates, where the 2022 rate would predict about 200; nearly all are single-qubit faults, and
+three qubits, one measure and two data qubits, account for most of them, each recurring in every
+patch that contains it. Willow's zero is not a sensitivity effect: on its lower background the
+classifier detects weak impacts better than on 2022 data. The extended events of this generation
+are rare: about one large event is expected in the $2.4\times10^9$ cycles of the 105-qubit data,
+whose small patches also cover a smaller part of the chip than the distance-29 chain, and the
+$2\times10^{10}$ cycles of the chain contain six large ones, all extended.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Event taxonomy from syndromes alone.} Counts per class. (2022 row pending.)}
+\caption{\textbf{Event taxonomy from syndromes alone.} Counts per class. Extended counts are lower
+bounds where the background is high (2022). On distance-3 patches strong impacts and two
+simultaneous faults are not separable (Table~\ref{tab:validation}). Willow distance-29 counts use
+the empirical null; the 105-qubit and 2022 counts use the same rules (Methods).}
 \label{tab:taxonomy}
 \begin{tabular}{lrrrrrr}
 \toprule
 dataset & cycles & extended & measure & data & two-fault & unresolved \\
 \midrule
-2022 surface + repetition codes & & -- & -- & -- & -- & -- \\
+2022 surface + repetition codes ($z>5$) & $1.1\times10^8$ & 11$^c$ & 4 & 4 & 33$^d$ & -- \\
 Willow 105-qubit surface codes ($z>5$) & $2.4\times10^9$ & 0 & 132 & 234 & 13 & -- \\
-Willow distance-29 repetition code & $2\times10^{10}$ & 25 (6 large) & 5 & 10 & -- & 8 \\
+Willow distance-29 repetition code & $2\times10^{10}$ & 23 (6 large) & 9 & 11 & -- & 5 \\
 \bottomrule
 \end{tabular}
+\par\smallskip\footnotesize $^c$ Distance-5 and distance-25 codes only; 10 of 12 at $z>8$. $^d$ Nearly all on
+distance-3 patches, where 31 of 34 strong events light every check.
 \end{table}
 
 \subsection{The hourly events, from syndromes alone}
@@ -237,7 +257,8 @@ events appear in the bit-flip (Z-basis) runs with the same millisecond duration.
 frequency-shift mechanism on the real chain reproduces this fingerprint: all six real events fall
 in the cloud of simulated measure-qubit dephasing and outside the cloud obtained when even 10\% of
 the data qubits' idle phase leaks through decoupling (Fig.~\ref{fig:hourly}c). The syndromes thus
-identify the mechanism and bound the device's decoupling quality, with no monitor qubit. Matching the observed rate increases requires a per-cycle phase of
+identify the error type, point to measure-qubit dephasing as the mechanism, and bound the device's
+decoupling quality, with no monitor qubit. Matching the observed rate increases requires a per-cycle phase of
 $\sim0.5$--$1\pi$ in the $74$~ns window, at or above the largest shifts reported for this
 device~\cite{kurilovich2026}: either other parts of the circuit convert frequency shifts into
 errors, or the hourly events are larger than typical bursts.

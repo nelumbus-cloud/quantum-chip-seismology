@@ -32,6 +32,24 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): review points 1–5 and 7 addressed; 2022 row in the paper
+- **Point 3 (binomial z):** `taxonomy.classify` now takes an empirical SD. Validation uses quiet
+  simulated windows; d=29 uses quiet shots of the same block (±2000 shots), scaled to the window.
+  - Chain validation: impacts → extended 56/60 (11 chip-wide); measure → 56/60; data → 33/60,
+    with 27 unresolved.
+  - **Single faults → extended 0/120**, so point 1 is now true on chains too.
+  - d=29: the 6 large events stay extended; the total goes 25 → 23 extended, with 11 data,
+    9 measure and 5 unresolved.
+- **Points 1–2:** the validation table now has 2022 rows and the amplitude conditions, and the text
+  has the d=3 limitation and the lower-bound note.
+- **Point 4:** the abstract and the hourly section now say "consistent with measure-qubit
+  dephasing; the simulation reproduces the fingerprint".
+- **Point 5:** "about one large event expected" in the 105Q data, plus the coverage caveat.
+- **Point 7:** your 2022 row is in Table 2, with your caption note and the "60–100% of checks"
+  wording. Your three bib entries are verified (Quantum 9, 1600; Nature 614, 676; Quantum 5, 497).
+- **Point 6 (observed Hessian):** `exp13_sandwich` now also reports the sandwich with the mean
+  observed Hessian. The full 200-shot run is in progress; numbers to follow.
+
 ### 2026-12-03 (babbage side): 2022 injection control done; the 2022 row stands
 - `results/real_2022_events_control.{txt,json}`: same physical injections as for 105Q, into
   quiet shots of 2022 d=3, d=5 and d=25 runs, 60 per cell.

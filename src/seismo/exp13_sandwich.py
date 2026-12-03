@@ -60,6 +60,16 @@ def score(th, K, N, bb, h=1e-4):
     return g
 
 
+def hess(th, K, N, bb, h=1e-3):
+    """Numerical Hessian of the per-shot composite log-likelihood (central differences of the score)."""
+    th = np.asarray(th, float)
+    Hm = np.empty((len(th), len(th)))
+    for i in range(len(th)):
+        e = np.zeros(len(th)); e[i] = h * max(1.0, abs(th[i]))
+        Hm[:, i] = (score(th + e, K, N, bb) - score(th - e, K, N, bb)) / (2 * e[i])
+    return -(Hm + Hm.T) / 2
+
+
 def shot(args):
     name, i = args
     x0, y0 = POS[name]
@@ -81,7 +91,7 @@ def main():
     L = [f"3x3 d={CHIP.d} chip, amp {AMP}, power footprint lam {LAM} (coord units), onset known (t0={T0}); "
          f"{M} circuit-level shots per position; bounds and errors in qubit spacings (RMS radial)",
          f"{'position':>22} {'s*':>6} {'naive CRB':>9} {'sandwich':>8} {'inflation':>9} | {'RMSE':>6} {'median':>6} "
-         f"{'bias':>5} {'RMSE/sandw':>10}"]
+         f"{'bias':>5} {'RMSE/sandw':>10} | {'sandw(Ho)':>8} {'RMSE/(Ho)':>9}"]
     out = []
     for name, (x0, y0) in POS.items():
         rs = [r for r in res if r["name"] == name]
@@ -91,9 +101,13 @@ def main():
         th = np.array([x0, y0, s_star, LAM])
         U = np.array([score(th, K, N, bb) for K in Ks])
         J = np.cov(U.T)
-        H = fisher(sites, bb, N, th, g_point)
+        H = fisher(sites, bb, N, th, g_point)            # model Fisher information at theta*
+        Ho = np.mean([hess(th, K, N, bb) for K in Ks], 0)  # observed: mean Hessian under the true distribution
         Hi = np.linalg.pinv(H)
         V = Hi @ J @ Hi
+        Hoi = np.linalg.pinv(Ho)
+        Vo = Hoi @ J @ Hoi
+        sand_o = np.sqrt(np.trace(Vo[:2, :2])) / 2
         naive = np.sqrt(np.trace(Hi[:2, :2])) / 2
         sand = np.sqrt(np.trace(V[:2, :2])) / 2
         est = np.array([r["est"] for r in rs])
@@ -101,9 +115,11 @@ def main():
         rmse = float(np.sqrt(np.mean(e ** 2)))
         bias = float(np.hypot(*(est.mean(0) - [x0, y0])) / 2)
         L.append(f"{name:>22} {s_star:>6.3f} {naive:>9.2f} {sand:>8.2f} {sand ** 2 / naive ** 2:>9.2f} | {rmse:>6.2f} "
-                 f"{np.median(e):>6.2f} {bias:>5.2f} {rmse / sand:>10.2f}")
+                 f"{np.median(e):>6.2f} {bias:>5.2f} {rmse / sand:>10.2f} | {sand_o:>8.2f} {rmse / sand_o:>9.2f}")
         out.append(dict(name=name, s_star=s_star, naive=naive, sandwich=sand, rmse=rmse, median=float(np.median(e)),
-                        bias=bias, J=J.tolist(), H=H.tolist()))
+                        bias=bias, J=J.tolist(), H=H.tolist(), H_obs=Ho.tolist(), sandwich_obs=sand_o))
+    L.append("sandw(Ho): sandwich with the observed mean Hessian under the true distribution instead of the model "
+             "Fisher information at theta* (robust to misspecification).")
     L.append("inflation = sandwich variance / naive variance (position block); > 1 means the independent-detector "
              "CRB is optimistic. Median radial error of a 2D Gaussian = 0.83 x RMS.")
     txt = "\n".join(L)

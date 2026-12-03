@@ -42,14 +42,20 @@ def _detr(B):
     return B - uniform_filter1d(B, 31, axis=0, mode="nearest")
 
 
-def classify(W, bg, pairs):
+def classify(W, bg, pairs, sd=None, b=None):
     """W: event window (rounds x checks); bg: list of background windows (same layout);
-    pairs: list of (i, j) checks sharing a data qubit. Returns (class, features)."""
+    pairs: list of (i, j) checks sharing a data qubit; sd: EMPIRICAL standard deviation of each
+    check's window-mean rate over quiet windows of the same length (binomial SDs are far too small
+    on real data, where rounds are correlated and rates drift); b: background rate per check
+    (default: from bg). Returns (class, features)."""
     W = np.asarray(W, float)
-    b = np.mean([x.mean(0) for x in bg], 0)
+    if b is None:
+        b = np.mean([x.mean(0) for x in bg], 0)
     n = len(W)
     e = W.mean(0) - b
-    z = e / np.sqrt(np.maximum(b * (1 - b), 1e-6) / n)
+    if sd is None:
+        sd = np.sqrt(np.maximum(b * (1 - b), 1e-6) / n)
+    z = e / np.maximum(sd, 1e-9)
     elev = (z > Z_EL) & (e > E_MIN)
     h = int(np.argmax(e))
     partners = [j for i, j in pairs if i == h] + [i for i, j in pairs if j == h]
@@ -97,15 +103,17 @@ def _sim(args):
 def validate(n=60):
     from .willow_deltaf import NS, T0, circuit, ROUNDS, DQ
     z = np.zeros((ROUNDS, NS)), np.zeros((ROUNDS, len(DQ)))
-    null = circuit(*z).compile_detector_sampler(seed=7).sample(6).reshape(6, ROUNDS, NS)
-    bg = [x[1:T0 + 250] for x in null]
+    null = circuit(*z).compile_detector_sampler(seed=7).sample(60).reshape(60, ROUNDS, NS)
+    bg = [x[1:T0 + 250] for x in null[:6]]
+    wins = np.array([x[s0:s0 + WIN].mean(0) for x in null for s0 in (1, 99)])
+    sd, b0 = wins.std(0), wins.mean(0)
     pairs = [(j, j + 1) for j in range(NS - 1)]
     jobs = [(k, i) for k in ("extended", "measure", "data") for i in range(n)]
     with Pool(min(30, os.cpu_count())) as pool:
         sims = pool.map(_sim, jobs)
     conf = {}
     for kind, s in sims:
-        c, _ = classify(s[T0:T0 + WIN], bg, pairs)
+        c, _ = classify(s[T0:T0 + WIN], bg, pairs, sd=sd, b=b0)
         conf.setdefault(kind, {}).setdefault(c, 0)
         conf[kind][c] += 1
     return conf
@@ -115,6 +123,9 @@ def willow_d29():
     from .willow_physics import bits, trace3
     ev = json.load(open(os.path.join(ROOT, "results/willow_events.json")))["events"]
     pairs = [(j, j + 1) for j in range(27)]
+    events_by_block = {}
+    for e in ev:
+        events_by_block.setdefault(e["block"], []).append(e)
     rows = []
     for e in ev:
         d = np.load(os.path.join(ROOT, f"data/willow_scan/{e['block']}.npz"))
@@ -124,7 +135,16 @@ def willow_d29():
             continue
         B3, t0, _ = trace3(e, raw, idx)
         bg = [bits(raw[idx.index(s)]) for s in (pk - 3, pk - 2)]
-        c, f = classify(B3[t0:t0 + WIN], bg, pairs)
+        # empirical null from per-shot counts of quiet shots of the same block (+-2000 shots), scaled
+        # from a 1,002-round shot to the WIN-round window
+        site = d["site"].astype(float) / 1002
+        lo, hi = max(0, pk - 2000), min(len(site), pk + 2000)
+        quiet = np.ones(hi - lo, bool)
+        for o in events_by_block[e["block"]]:
+            quiet[max(0, o["first"] - 5 - lo):max(0, o["last"] + 6 - lo)] = False
+        q = site[lo:hi][quiet]
+        sd = q.std(0) * np.sqrt(1002 / WIN)
+        c, f = classify(B3[t0:t0 + WIN], bg, pairs, sd=sd, b=q.mean(0))
         rows.append(dict(block=e["block"], shot=pk, z=e["z_total"], cls=c, **f))
     return rows
 
