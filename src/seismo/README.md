@@ -26,6 +26,7 @@ inverts syndromes to locate impacts or to image the chip.
 | `exp1_localize.py` | first feasibility test (exponential footprint, short bursts) |
 | `exp2_detect.py` | detection thresholds calibrated on no-impact shots (FAR 1%); localization; footprint-model mismatch |
 | `exp3_tomography.py` | **main result**: recover a hidden χ map and a hidden radioactive source from an impact stream; baseline = naive centroid |
+| `exp5_array.py` | **chip tiled with 3×3 patches (d=7) on one substrate**: joint localization across patches vs central patch only; hidden source placed in a gap between patches |
 | `exp4_decode.py` | burst-aware decoding: baseline DEM vs a DEM reweighted from the located impact vs the true-impact oracle |
 
 Run from the repo root:
@@ -70,6 +71,18 @@ Results are written to `results/`.
     small patch, so there is no local structure to exploit.
   - The "gap closed" column in the old txt is broken when the denominator is about 0; this is
     fixed for future runs.
+
+- **exp5 (done, `results/exp5_array.txt`).** 3×3 array of d=7 patches, fixed chip size,
+  false-alarm rate 1%. The same impacts are located from all patches jointly vs the central
+  patch alone.
+  - **Localization, all impacts:** P(detect) is 0.91 vs 0.34, and the median error is
+    **1.4 vs 5.9 qubit spacings**.
+  - **Impacts in gaps between patches:** 1.4 spacings. **Impacts in the chip margin:**
+    2.4 spacings, vs 15 for a single patch.
+  - **Hidden radioactive source** (in a gap, no patch above it): error **0.8 spacings after
+    25 impacts and 0.22 after 400**, vs about 9 for a single patch. This fixes the exp3 failure:
+    tiling solves the off-patch problem.
+  - Runtime was 89 min on a shared machine (heavy contention).
 
 ## Open issues and next steps
 

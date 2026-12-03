@@ -115,14 +115,14 @@ def fit_chi(fits, evs, loc, sites_xy):
     return chi / np.median(chi)
 
 
-def em_source(pts, iters=200):
+def em_source(pts, iters=200, lo=LO, hi=HI):
     """Uniform(LO,HI)^2 + Gaussian mixture; returns (mu, sigma, weight)."""
     pts = pts[np.all(np.isfinite(pts), axis=1)]
     if len(pts) < 3:
         return np.array([np.nan, np.nan]), np.nan, np.nan
-    area = (HI - LO) ** 2
+    area = (hi - lo) ** 2
     # init at densest grid cell
-    H, xe, ye = np.histogram2d(pts[:, 0], pts[:, 1], bins=8, range=[[LO, HI], [LO, HI]])
+    H, xe, ye = np.histogram2d(pts[:, 0], pts[:, 1], bins=8, range=[[lo, hi], [lo, hi]])
     i, j = np.unravel_index(np.argmax(H), H.shape)
     mu, sig, pi = np.array([(xe[i] + xe[i + 1]) / 2, (ye[j] + ye[j + 1]) / 2]), 4.0, 0.3
     for _ in range(iters):

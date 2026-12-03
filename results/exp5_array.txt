@@ -1,0 +1,16 @@
+chip [-6.0, 56.0]^2, 3x3 patches d=7, gap 4.0; thresholds (FAR 1%): {'full': 22.100192968261787, 'single': 16.745666613801696}
+
+A. localization (median / p90 error in qubit spacings, detected events only)
+ region    n | full P(det)    med    p90 | single P(det)    med    p90
+  patch  147 |        0.94   1.18   2.90 |          0.41   5.92  12.09 |
+    gap   58 |        0.95   1.37   3.32 |          0.47   4.45   9.00 |
+ margin   95 |        0.83   2.41   4.36 |          0.15  14.95  17.01 |
+    all  300 |        0.91   1.42   3.82 |          0.34   5.89  14.45 |
+
+B. hidden source at [34.0, 7.0] (region: gap), 40% of impacts; source error in qubit spacings (median of 5 resamples)
+   N | full kept  src err | single kept  src err
+  25 |        24     0.81 |          12     9.46
+  50 |        45     0.73 |          19     9.16
+ 100 |        91     0.43 |          40     8.45
+ 200 |       182     0.26 |          73     8.89
+ 400 |       364     0.22 |         147     8.89
