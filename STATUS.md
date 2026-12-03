@@ -146,11 +146,11 @@ running quantum processor.*
    event / single measure-qubit fault / single data-qubit fault / chip-wide):
    - 2022 Sycamore: extended bursts light 60–100% of a patch; at least 1e-7 per cycle (R8, R15);
    - Willow 105-qubit: 0 extended among 379 events, where the 2022 rate predicts ~200; most events
-     are three or four faulty qubits, each identified as a measure or a data qubit (R12, R15);
+     are four faulty qubits (78% of single-qubit events), each identified as a measure or a data qubit (R12, R15);
    - Willow d=29: the hourly events, found at the reported rate, timed, localized, and consistent
      with measure-qubit dephasing, whose fingerprint simulation reproduces, with a bound on
      decoupling leakage (R11, R13). Extended events here are 1.2e-9 per cycle, ~90× fewer than in
-     2022. **Fig. 4 (lead) and Fig. 5.**
+     2022. **Fig. 5 (hourly events) and Fig. 4 (taxonomy).**
 4. *What is it good for?* Decoding with the located event (R7): a short results section with
    Table 3, framed as a modest bonus. One discussion paragraph covers forensics (R6) and the
    per-qubit response map (R14). Real-time feasibility gets one sentence: counting costs 4 µs per
@@ -164,10 +164,10 @@ running quantum processor.*
 | A tiled chip is a detector array | Same impacts, one patch vs nine: detection 34 → 91%, median 5.9 → 1.4; gap impacts 4.5 → 1.4 (R3) | Fig. 2b |
 | Survives unmodelled physics | Transport model with traps/anisotropy, 5× better than a centroid (R9); frequency-shift phase sweep on the real chain (R13); footprint-scale trade-off (R10) | Fig. 3a–c |
 | Impacts vs faulty qubits, from syndromes | Injection-validated classifier with an empirical null; single faults never called extended (0/120 chain, 0% patches, both generations) (R15) | Table 1 |
-| The event population changed between generations | 2022: ≥1e-7 extended per cycle; Willow: 1.2e-9 (~90× fewer); Willow-105: 0 extended in 379 (~200 expected at the 2022 rate) (R8, R12, R15) | Table 2, Fig. 5 |
-| The hourly events: found, timed, localized | Rate equal to the reported one; shot-resolved onsets and ms decay; 68% regions (R11) | Fig. 4a–b |
-| They live in the chip plane | Cross-fold test, all six events (R11) | Fig. 4d |
-| The error type points to measure-qubit dephasing (amplitude needs larger shifts than reported) | Real events sit in the simulated measure-qubit-dephasing cloud, not the data-qubit one; decoupling leakage < 10% (R11, R13) | Fig. 4c |
+| The event population changed between generations | 2022: ≥1e-7 extended per cycle; Willow: 1.2e-9 (~90× fewer); Willow-105: 0 extended in 379 (~200 expected at the 2022 rate) (R8, R12, R15) | Table 2, Fig. 4 |
+| The hourly events: found, timed, localized | Rate equal to the reported one; shot-resolved onsets and ms decay; 68% regions (R11) | Fig. 5a–b |
+| They live in the chip plane | Cross-fold test, all six events (R11) | Fig. 5d |
+| The error type points to measure-qubit dephasing (amplitude needs larger shifts than reported) | Real events sit in the simulated measure-qubit-dephasing cloud, not the data-qubit one; decoupling leakage < 10% (R11, R13) | Fig. 5c |
 | The located event is useful | Pre-registered two-pass decoding: −7.9% (d=7, p = 2e-5) and −8.8% (d=11, p = 0.003), 73–80% of the oracle gain (R7) | Sec. 4.5, Table 3 |
 | Uses (one paragraph) | Source forensics (R6), stable response map (R14) | Discussion |
 
@@ -183,11 +183,11 @@ running quantum processor.*
       update the abstract's 1.2–1.4× and Fig. 2a.
 - [ ] References: vallero2025 title; volume and pages for mcewen2024gap, harrington2025 and
       kurilovich2026; check whether the arXiv-only ones are published.
-- [ ] Decision: a ~200-word "Relation to prior work" paragraph in the introduction, drawing on §5
-      (proposed by the babbage side).
-- [ ] Fig. 4 (lead) declutter, per the babbage suggestions; Fig. 5 says "three" faulty qubits in
-      the text but labels four in panel e.
-- [ ] Methods: update for the sandwich bound, R13 and the classifier.
+- [ ] "Relation to prior work" paragraph in the introduction (approved; references being
+      verified).
+- [x] Methods updated for the sandwich bound, R13 and the classifier; text and Fig. 4 agree on
+      four recurring faulty qubits.
+- [ ] Fig. 5 (hourly events) declutter for two-column print: events numbered 1–6, 2×2 grid.
 - [ ] Before arXiv: authors and affiliations, an arXiv endorsement for quant-ph, a final
       read-through, and the arXiv bundle (tex, figure PDFs, main.bbl).
 
