@@ -27,6 +27,7 @@ inverts syndromes to locate impacts or to image the chip.
 | `exp2_detect.py` | detection thresholds calibrated on no-impact shots (FAR 1%); localization; footprint-model mismatch |
 | `exp3_tomography.py` | **main result**: recover a hidden χ map and a hidden radioactive source from an impact stream; baseline = naive centroid |
 | `exp5_array.py` | **chip tiled with 3×3 patches (d=7) on one substrate**: joint localization across patches vs central patch only; hidden source placed in a gap between patches |
+| `crb.py`, `exp6_crb.py` | Fisher information / Cramér–Rao bounds: p0 scaling, code distance, arrays, muon-track resolvability |
 | `exp4_decode.py` | burst-aware decoding: baseline DEM vs a DEM reweighted from the located impact vs the true-impact oracle |
 
 Run from the repo root:
@@ -83,6 +84,16 @@ Results are written to `results/`.
     25 impacts and 0.22 after 400**, vs about 9 for a single patch. This fixes the exp3 failure:
     tiling solves the off-patch problem.
   - Runtime was 89 min on a shared machine (heavy contention).
+
+- **exp6 (done, `results/exp6_crb.txt`).** Cramér–Rao bounds.
+  - *Near-optimal estimator:* 3×3 array CRB 1.44 vs exp5 empirical 1.42; single d=11 patch
+    0.86 vs 1.22 (n=8).
+  - *Lower p0 helps mostly weak bursts:* amp 0.01 goes 6.1 → 3.1 spacings from p0 = 3e-3 to 1e-4.
+  - *Array coverage:* the median CRB over the chip is 5.9 for 1×1, 2.8 for 2×2, 1.4 for 3×3 and
+    1.1 for 4×4.
+  - *Muon tracks:* single-event elongation is NOT resolvable at realistic zenith angles (needs
+    more than ~75° at λ = 6). This drops single-event track reconstruction; a population-level
+    version stays open.
 
 ## Open issues and next steps
 

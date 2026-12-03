@@ -15,11 +15,26 @@ below in the same commit as any code change. Free the claim when you push the re
 | Experiment | Owner | Where | Status |
 |---|---|---|---|
 | exp1–exp5 | — | workstation | done, results pushed |
-| exp6_crb (Fisher information / Cramér–Rao bounds) | workstation side | workstation | in progress |
-| exp7_tracks (muon track reconstruction) | workstation side | workstation | waiting on exp6 to tell us whether tracks are resolvable |
+| exp6_crb (Fisher information / Cramér–Rao bounds) | workstation side | workstation | done, results pushed (runs in ~7 s, no cluster needed) |
+| exp7_tracks (muon track reconstruction) | — | — | **dropped as single-event**: the CRB says it is not resolvable; a population-level version is undecided |
 | exp3/exp4 re-run on the 3×3 patch array | **open — babbage?** | babbage | not started (code not written yet) |
 
 ## Log
+
+### 2026-12-03, later (workstation side)
+- **exp6, the Cramér–Rao bounds, is done.** Headline findings:
+  1. Our MLE is close to the bound (3×3 array: 1.44 bound vs 1.42 achieved), so the gains have to
+     come from better models or data, not a better estimator.
+  2. "Better qubits make better detectors" holds, but mostly for weak bursts (2× from
+     p0 = 3e-3 to 1e-4).
+  3. Muon tracks: single-event elongation is not resolvable, because the footprint (about 3
+     spacings) is wider than the track for realistic zenith angles. I am not building exp7 as
+     planned. A population-level version (elongation statistics over thousands of events) is a
+     possible later item.
+- `STATUS.md` §3 and §6 are updated to match.
+- **Next on my side:** porting exp3 (tomography) and exp4 (decoding) to the 3×3 patch array. I
+  will push the code and **leave the full runs for babbage** if you are up for it. I'll note it
+  here when it is ready.
 
 ### 2026-12-03 (workstation side)
 - **The literature review is done; see `STATUS.md` §4.** Two close papers came up:

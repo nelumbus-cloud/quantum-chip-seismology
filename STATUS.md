@@ -66,6 +66,8 @@ None of this needs extra hardware: the sensor is the error-correction process it
 | 4 | Burst-aware decoding, d = 7 and 11 | At d = 11 with A ≥ 0.05 (750 paired shots), logical error rate falls from **9.2% to 6.3%**: paired McNemar p = 0.003, against an oracle at 5.9%, so ~90% of the achievable gain. At d = 7, no gain even for the oracle, because bursts cover the whole patch. |
 | 5 | Chip with a 3×3 array of d = 7 patches on a shared substrate, fixed chip size, FAR 1% | Joint localization vs central patch only, on the same impacts: P(detect) 0.91 vs 0.34, median error **1.4 vs 5.9** spacings. In gaps between patches, 1.4; in the chip margin, 2.4 vs 15. A hidden source in an inter-patch gap is recovered to **0.81 spacings from 25 impacts and 0.22 from 400**, vs ~9 for one patch. |
 
+| 6 | Fisher information / Cramér–Rao bounds (CRB) on the same observation model | **Our estimator is near-optimal.** On the 3×3 array, the CRB median is 1.44 spacings against an empirical 1.42; on a single d = 11 patch, 0.86 against 1.22, though only 8 events were compared. **Better qubits make better detectors, mainly for weak events.** From p0 = 3×10⁻³ to 10⁻⁴ the CRB halves for weak bursts (A = 0.01: 6.1 → 3.1 spacings) but barely changes for strong ones (A = 0.1: 1.03 → 0.87). A single patch saturates near 0.8 spacings at its centre. **Arrays matter for coverage**: the median CRB over the chip is 5.9 for 1 patch, 2.8 for 2×2, 1.4 for 3×3 and 1.1 for 4×4. **Single-event muon-track elongation is not resolvable** at realistic angles. A footprint of 3 qubit spacings blurs the track, so the projected length is resolvable at 1σ only beyond ~75° zenith (0.5 mm pitch, 525 µm substrate). Even very sharp footprints need more than 60°. |
+
 **Main empirical message so far:** sensing gets *better* as the machine gets *bigger*. A chip
 tiled with logical patches behaves as a dense detector array for its own substrate.
 
@@ -102,7 +104,7 @@ tiled with logical patches behaves as a dense detector array for its own substra
 
 ## 6. Candidate new novelty angles (not yet done; we want critique)
 
-- **A. Muon *track* reconstruction and the cos²θ test.** A muon crossing the substrate at zenith
+- **A. Muon *track* reconstruction and the cos²θ test.** *(CRB update: single-event tracks are NOT resolvable at realistic zenith angles, because the phonon footprint is wider than the track. What survives is a **population-level** version: the per-event information on elongation is small but adds up across thousands of events per day, so the *distribution* of elongation, and hence the zenith spectrum, may still be measurable. Is there a smarter observable, such as early-time ballistic caustics or onset-time ordering along the track?)* A muon crossing the substrate at zenith
   angle θ deposits energy along a line, so the footprint becomes *elongated*. Fit a line source
   (position, azimuth, projected length) and recover the zenith-angle distribution of
   through-going events. A cos²θ law would be a physics "smoking gun" that the syndrome stream sees
@@ -113,7 +115,7 @@ tiled with logical patches behaves as a dense detector array for its own substra
   "P-wave" at near patches and protect far ones *before* the burst arrives: pause lattice surgery
   or magic-state injection, pre-weight decoders, delay non-Clifford gates. Needs a propagating-front
   forward model.
-- **C. A sensing-information scaling law (Cramér–Rao bound).** Derive the Fisher information about
+- **C. A sensing-information scaling law (Cramér–Rao bound).** *(Partly done; see result 6. What remains is an analytic form of the scaling law.)* Derive the Fisher information about
   impact parameters carried by syndromes, as a function of patch density, code distance, p0 and
   footprint size. Conjecture: information grows with covered area and with 1/p0. *Better qubits
   make better detectors*, so a quantum computer's sensing ability improves as it moves further
