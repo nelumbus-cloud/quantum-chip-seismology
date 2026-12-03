@@ -6,3 +6,6 @@ venv/
 .env
 .DS_Store
 *.log
+
+# Conference proceedings (copyrighted, not for redistribution)
+data/qce2026/

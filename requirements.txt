@@ -1,3 +1,5 @@
 numpy
+stim
+pymatching
 scipy
 matplotlib

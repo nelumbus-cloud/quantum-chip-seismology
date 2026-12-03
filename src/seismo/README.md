@@ -1,0 +1,54 @@
+# QEC chip seismology
+
+**Idea.** A running surface code measures syndromes all the time, and today they are used only to
+correct errors. Particle impacts (cosmic-ray muons, radioactivity) send phonon bursts through the
+substrate. These temporarily raise error rates in a pattern that depends on where the hit landed.
+We run error correction backwards: from the detection events alone, we
+
+1. **locate each impact** (position, onset round, strength), so every QEC computer is also a free
+   particle detector;
+2. **image the substrate** from many impacts: a susceptibility map (phonon traps, defective
+   regions) and the positions of radioactive hotspots, like seismic tomography;
+3. **feed the location back into the decoder** by reweighting the detector error model (DEM)
+   around the burst.
+
+**Novelty check (Dec 2026).** Prior work detects bursts by syndrome-rate thresholds
+(arXiv 2405.00146; McEwen et al. 2021), correlates them with separate muon detectors
+(2402.04245, 2402.03208), or models phonon spread forward (2402.15471). We found no work that
+inverts syndromes to locate impacts or to image the chip.
+
+## Code
+
+| file | what |
+|---|---|
+| `forward.py` | impact → space-time depolarizing field (exp or power-law footprint, optional susceptibility map χ) → stim surface-code circuit |
+| `inverse.py` | maximum-likelihood locator. `StepLocator` is the fast aggregated-binomial form for step-like bursts (τ ≫ window, the realistic regime) |
+| `exp1_localize.py` | first feasibility test (exponential footprint, short bursts) |
+| `exp2_detect.py` | detection thresholds calibrated on no-impact shots (FAR 1%); localization; footprint-model mismatch |
+| `exp3_tomography.py` | **main result**: recover a hidden χ map and a hidden radioactive source from an impact stream; baseline = naive centroid |
+| `exp4_decode.py` | burst-aware decoding: baseline DEM vs a DEM reweighted from the located impact vs the true-impact oracle |
+
+Run from the repo root:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m src.seismo.exp2_detect     # ~minutes on 30 cores
+```
+
+Results are written to `results/`.
+
+## Status
+
+- **exp1 (done, early model).** Strong bursts are located to about 1 qubit spacing at d=13,
+  2–3× better than the centroid. The threshold was uncalibrated, so false alarms were 7–38%;
+  this is fixed in exp2.
+- **exp2.** Running.
+- **exp3, exp4.** Written and smoke-tested; not yet run at full scale.
+
+## Open issues and next steps
+
+- Use a physically grounded footprint (G4CMP phonon simulation, as in 2402.15471) in place of the
+  power-law stand-in.
+- Rounds are about 1 µs and phonons cross a chip in about 2 µs, so onset-time differences are
+  barely resolvable. Localization currently relies on the spatial amplitude profile.
+- Extend beyond the memory experiment to lattice-surgery workloads and qLDPC codes.
