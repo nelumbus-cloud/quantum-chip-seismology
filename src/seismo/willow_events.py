@@ -89,7 +89,7 @@ def onset(raw_row):
 
 def main():
     xy = site_coords()
-    files = sorted(glob.glob(os.path.join(SCAN, "*.npz")))
+    files = sorted(glob.glob(os.path.join(SCAN, "[XZ]_[0-9][0-9].npz")))
     events, n_shots, null_max = [], 0, []
     lf = os.path.join(SCAN, "logical.npz")
     logical = dict(np.load(lf)) if os.path.exists(lf) else {}

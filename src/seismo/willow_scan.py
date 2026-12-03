@@ -17,6 +17,7 @@ Run:  .venv/bin/python -m src.seismo.willow_scan [n_workers]      (resumable; sk
 """
 from __future__ import annotations
 
+import glob
 import io
 import json
 import os
@@ -82,7 +83,20 @@ def index():
     return json.load(open(f))
 
 
-def reduce_block(key):
+def reduce_block(key, tries=3):
+    """Retry wrapper: a corrupted transfer is re-downloaded; persistent failures are reported, not raised."""
+    for k in range(tries):
+        try:
+            return _reduce_block(key)
+        except (zlib.error, ValueError, OSError) as e:
+            for f in glob.glob(os.path.join(OUT, f".{key}.part")):
+                os.remove(f)
+            err = e
+            time.sleep(15 * (k + 1))
+    return key, f"FAILED after {tries} tries: {err}", 0.0
+
+
+def _reduce_block(key):
     out = os.path.join(OUT, f"{key}.npz")
     if os.path.exists(out):
         return key, "cached", 0.0
