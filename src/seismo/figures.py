@@ -32,8 +32,8 @@ def fig2():
     fig, (a, b) = plt.subplots(1, 2, figsize=(7.1, 2.9), gridspec_kw=dict(width_ratios=[1.35, 1], wspace=0.55))
     names = [r["name"].replace(" (middle)", "\n(middle)") for r in rows]
     y = np.arange(len(rows))[::-1]
-    for key, col, lab, mk in (("naive", fs.GREY, "independent-detector CRB", "|"), ("sandwich", fs.DARK, "sandwich (Godambe) bound", "D"),
-                              ("rmse", fs.BLUE, "achieved RMSE (locator)", "o")):
+    for key, col, lab, mk in (("naive", fs.GREY, "naive bound", "|"), ("sandwich", fs.DARK, "sandwich bound", "D"),
+                              ("rmse", fs.BLUE, "locator RMSE", "o")):
         a.scatter([r[key] for r in rows], y, color=col, marker=mk, s=28 if mk != "|" else 80, zorder=3, label=lab,
                   lw=1.4 if mk == "|" else 0)
     for yy, r in zip(y, rows):
@@ -48,12 +48,9 @@ def fig2():
     x = np.arange(3)
     b.bar(x - 0.18, [reg[r][3] for r in k], 0.34, color=fs.NEUTRAL, edgecolor=fs.DARK, lw=0.6, label="one patch's syndromes")
     b.bar(x + 0.18, [reg[r][1] for r in k], 0.34, color=S1, edgecolor=fs.DARK, lw=0.6, label="all nine patches (array)")
-    for xi, r in zip(x, k):
-        b.annotate(f"det {100 * reg[r][2]:.0f}%", (xi - 0.18, reg[r][3]), xytext=(0, 2), textcoords="offset points", ha="center", fontsize=6.3, color=INK2)
-        b.annotate(f"det {100 * reg[r][0]:.0f}%", (xi + 0.18, reg[r][1]), xytext=(0, 2), textcoords="offset points", ha="center", fontsize=6.3, color=fs.BLUE)
     b.set_xticks(x); b.set_xticklabels(["on a\npatch", "in a gap", "outside\nthe array"])
-    b.set_ylabel("median error (qubit spacings)"); b.set_ylim(0, 20); b.set_yticks([0, 5, 10, 15])
-    b.legend(fontsize=6.8, loc="upper left")
+    b.set_ylabel("median error (spacings)"); b.set_ylim(0, 16); b.set_yticks([0, 5, 10, 15])
+    b.legend(["one patch", "all nine patches"], fontsize=6.8, loc="upper left")
     title(b, "b  A tiled chip is a detector array")
     fs.save(fig, R("fig2_accuracy"))
 
@@ -69,10 +66,8 @@ def fig3():
     k = ["iso", "trap", "aniso"]
     a.bar(x - 0.18, [vals[v][0] for v in k], 0.34, color=S1, edgecolor=fs.DARK, lw=0.6, label="likelihood locator")
     a.bar(x + 0.18, [vals[v][1] for v in k], 0.34, color=fs.NEUTRAL, edgecolor=fs.DARK, lw=0.6, label="centroid (REI-style)")
-    for xi, v in zip(x, k):
-        a.annotate(f"{vals[v][0]:.2f}", (xi - 0.18, vals[v][0]), xytext=(0, 2), textcoords="offset points", ha="center", fontsize=6.3, color=fs.BLUE)
     a.set_xticks(x); a.set_xticklabels([lab[v] for v in k], fontsize=6.5); a.set_ylabel("median error (spacings)")
-    a.legend(fontsize=6.5, loc="upper left")
+    a.legend(["locator", "centroid"], fontsize=6.5, loc="upper left"); a.set_ylim(0, 9.5)
     title(a, "a  Phonon/QP transport model")
     # b: R13 frequency-shift phase sweep (eps = 0)
     res = json.load(open(R("willow_deltaf.json")))["res"]
@@ -81,24 +76,18 @@ def fig3():
         med = [np.median([r["err"] for r in res if r["theta"] == t and r["lam"] == lam and r["eps"] == 0]) for t in th]
         b.plot(th, med, marker=mk, ms=4, color=col, lw=1.6, label=f"footprint λ = {lam:g}")
     b.axvline(1.0, color=INK2, lw=1, ls=":")
-    b.annotate("phase wraps", (1.0, 0.04), xytext=(3, 0), textcoords="offset points", fontsize=6.5, color=INK2)
     b.axvspan(0, 1.4 / np.pi, color="#EEEEEE", lw=0)
-    b.annotate("Willow\nrange", (0.03, 0.08), fontsize=6.5, color=INK2)
-    b.set_xlabel("peak phase per cycle (π)"); b.set_ylabel("median error (pitch)"); b.set_ylim(0, 2.2)
-    b.legend(fontsize=6.5, loc="upper left", bbox_to_anchor=(0.17, 1.0))
+    b.set_xlabel("peak phase per cycle (π)"); b.set_ylabel("median error (pitch)"); b.set_ylim(0, 2.2); b.set_yticks([0, 0.5, 1, 1.5, 2])
+    b.legend(["λ = 1.5", "λ = 3"], fontsize=6.5, loc="upper left", bbox_to_anchor=(0.17, 1.0))
     title(b, "b  Frequency-shift bursts")
     # c: R10 footprint scale
     txt = open(R("exp12_scale_faults.txt")).read()
     rows = [tuple(map(float, m.groups())) for m in re.finditer(r"^\s+[\d.]+\s+([\d.]+)\s+\d+\s+([\d.]+)\s+([\d.]+)", txt, re.M)]
     lam_sp, pdet, err = zip(*rows)
     c.plot(lam_sp, err, marker="o", ms=4, color=S1, lw=1.6, label="median error (spacings)")
-    for i_, (x_, p_, e_) in enumerate(zip(lam_sp, pdet, err)):
-        c.annotate(f"{100 * p_:.0f}%", (x_, e_), xytext=(3 if i_ == 0 else -2, 6), textcoords="offset points", fontsize=6.3,
-                   color=INK2, ha="left" if i_ == 0 else "right")
     c.set_xscale("log"); c.set_xticks(lam_sp); c.set_xticklabels(["0.75" if v < 0.8 else f"{v:g}" for v in lam_sp])
     c.set_xlabel("footprint λ (spacings)"); c.set_ylabel("median error (spacings)"); c.set_ylim(0, 10)
     c.minorticks_off()
-    c.annotate("fixed energy; labels:\ndetection probability", (0.7, 8.2), fontsize=6.3, color=INK2)
     title(c, "c  Footprint scale")
     fs.save(fig, R("fig3_robustness"))
 
@@ -132,8 +121,7 @@ def fig1():
     for sp in a.spines.values(): sp.set_visible(False)
     cax = a.inset_axes([0.12, -0.06, 0.76, 0.035])
     cb = fig.colorbar(sc, cax=cax, orientation="horizontal")
-    cb.set_label("excess detections per check", fontsize=6.8); cb.ax.tick_params(labelsize=6.3); cb.outline.set_linewidth(0.6)
-    a.legend(loc="upper center", bbox_to_anchor=(0.5, 1.02), ncol=2, fontsize=6.5, handletextpad=0.2, columnspacing=0.8)
+    cb.set_label("excess detections", fontsize=6.8); cb.ax.tick_params(labelsize=6.3); cb.outline.set_linewidth(0.6)
     title(a, "a  Checks as pixels")
     b = fig.add_subplot(gs[1])
     d_ = np.hypot(loc.sites[loc.site_of, 0] - imp.x0, loc.sites[loc.site_of, 1] - imp.y0)
@@ -144,20 +132,16 @@ def fig1():
     on = ev[near] > 0
     b.scatter(tt[on] + np.random.default_rng(0).uniform(-0.3, 0.3, on.sum()), dd[on], s=3, color=S1, lw=0, alpha=0.8)
     b.axvline(imp.t0 - 0.5, color=fs.RED, lw=1.2, ls="--")
-    b.annotate("onset", (imp.t0 - 0.5, 15.2), xytext=(4, 0), textcoords="offset points", color=fs.RED, fontsize=7)
     b.set_xlabel("QEC round"); b.set_ylabel("distance from impact\n(coordinate units)")
     b.set_xlim(-0.5, T - 0.5)
     title(b, "b  Detections near the impact")
     c_ = fig.add_subplot(gs[2]); c_.axis("off")
-    steps = ["syndromes of every patch\n(already measured for decoding)",
-             "per-check counts after onset\n(sufficient statistic)",
-             "likelihood inversion,\ncalibrated by the sandwich bound",
-             "position · onset · strength · footprint\nclass: impact / measure / data qubit"]
+    steps = ["syndromes", "counts after onset", "likelihood fit", "position, onset,\nstrength, class"]
     for i, t_ in enumerate(steps):
         y = 0.9 - i * 0.26
-        c_.add_patch(FancyBboxPatch((0.0, y - 0.09), 1.0, 0.18, boxstyle="round,pad=0.01", fc="#E6EEF7" if i < 3 else "#F6CFCB",
+        c_.add_patch(FancyBboxPatch((0.15, y - 0.08), 0.7, 0.16, boxstyle="round,pad=0.01", fc="#E6EEF7" if i < 3 else fs.BLUE,
                                     ec="none", transform=c_.transAxes))
-        c_.text(0.5, y, t_, ha="center", va="center", fontsize=6.6, color=INK, transform=c_.transAxes)
+        c_.text(0.5, y, t_, ha="center", va="center", fontsize=7.5, color=INK if i < 3 else "white", transform=c_.transAxes)
         if i < 3:
             c_.annotate("", xy=(0.5, y - 0.1), xytext=(0.5, y - 0.08 - 0.0), xycoords="axes fraction",
                         arrowprops=dict(arrowstyle="-|>", color=INK2, lw=1))

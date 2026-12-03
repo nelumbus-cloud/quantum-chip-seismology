@@ -82,14 +82,14 @@ statistical limit and on real hardware. Four results support this:
 Finally, the located event is directly useful: decoding with it lowers the logical error rate of
 burst-hit shots (Sec.~\ref{sec:payoff}).
 
-\begin{figure}[t]
+\begin{figure}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{fig1_concept.pdf}
 \caption{\textbf{Syndromes as a sensor array.} (a) A simulated impact (star) in the gap between
 patches of a $3\times3$ chip of distance-7 surface codes; each square is a stabilizer check,
 coloured by its excess detections after onset; cross: position recovered from the syndromes alone;
 dashed circle: footprint scale. (b) Detection events of checks near the impact, by round and
-distance, with the onset. (c) The inversion pipeline.}
+distance; dashed line: onset. (c) The inversion pipeline.}
 \label{fig:concept}
 \end{figure}
 
@@ -123,14 +123,15 @@ patches are located to $1.4$ spacings (one patch: $4.5$), and impacts outside th
 $1.4$ ($3\times3$) and $1.1$ ($4\times4$). Lower physical error rates help most for weak events: the
 bound for a weak burst halves from $p_0=3\times10^{-3}$ to $10^{-4}$.
 
-\begin{figure}[t]
+\begin{figure}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{fig2_accuracy.pdf}
 \caption{\textbf{Accuracy.} (a) RMS position error of the locator (circles) against the
 independent-detector Cram\'er--Rao bound (bars) and the sandwich bound (diamonds), 200
 circuit-level shots per impact position on a $3\times3$ chip of distance-7 patches. (b) Median
-error and detection probability (1\% false-alarm rate) for 300 random impacts, located from the
-central patch's syndromes alone or from all nine patches jointly, by impact region.}
+error for 300 random impacts, located from the central patch's syndromes alone or from all nine
+patches jointly, by impact region. Detection probability at a 1\% false-alarm rate rises from 41\%
+to 94\% (on a patch), 47\% to 95\% (in a gap) and 15\% to 83\% (outside the array).}
 \label{fig:accuracy}
 \end{figure}
 
@@ -158,14 +159,16 @@ $\theta\lesssim0.45\pi$.
 chip-wide ones worst (Fig.~\ref{fig:robust}c): phonon-trapped chips are the favourable regime.
 Single-qubit faults (leakage- or TLS-like) trigger the footprint detector in only 2--6\% of cases.
 
-\begin{figure}[t]
+\begin{figure}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{fig3_robustness.pdf}
 \caption{\textbf{Robustness.} (a) Median localization error on impacts from a phonon/quasiparticle
-transport model, for the likelihood locator and a centroid baseline. (b) Median error vs peak
+transport model, for the likelihood locator (1.33, 1.35, 1.26 spacings) and a centroid baseline
+(6.4--7.4). (b) Median error vs peak
 per-cycle phase for frequency-shift bursts on the Willow chain (data-qubit leakage $\varepsilon=0$);
-grey: the physical range of the device. (c) Median error vs true footprint scale at fixed energy;
-labels give detection probability.}
+grey band: the physical range of the device; dotted line: $\theta=\pi$, beyond which the flip
+probability wraps. (c) Median error vs true footprint scale at fixed deposited energy; detection
+probability falls from 96--98\% ($\lambda\le3$) to 59\% ($\lambda=12$) and 21\% ($\lambda=24$).}
 \label{fig:robust}
 \end{figure}
 
@@ -191,7 +194,7 @@ faults; there, events lighting every check are labelled \emph{two-fault}.
 
 Table~\ref{tab:validation} gives the validation and Table~\ref{tab:taxonomy} and Fig.~\ref{fig:taxonomy} apply it to public data.
 
-\begin{table}[t]
+\begin{table}[!tbp]
 \centering
 \caption{\textbf{Classifier validation by injection} (true class $\to$ assigned class). Real: injected into quiet stretches of real runs.}
 \label{tab:validation}
@@ -229,7 +232,7 @@ are rare: about one large event is expected in the $2.4\times10^9$ cycles of the
 whose small patches also cover a smaller part of the chip than the distance-29 chain, and the
 $2\times10^{10}$ cycles of the chain contain six large ones, all extended.
 
-\begin{table}[t]
+\begin{table}[!tbp]
 \centering
 \caption{\textbf{Event taxonomy from syndromes alone.} Counts per class. Extended counts are lower
 bounds where the background is high (2022). On distance-3 patches strong impacts and two
@@ -250,18 +253,21 @@ Willow distance-29 repetition code & $2\times10^{10}$ & 23 (6 large) & 9 & 11 & 
 distance-3 patches, where 31 of 34 strong events light every check.
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{fig5_taxonomy.pdf}
 \caption{\textbf{One event taxonomy across two processor generations.} (a) Share of a patch's
-checks raised per event (strong events, scan $z>8$; bars: medians). On 2022 hardware events raise
-most or all of a patch; on Willow they raise two to four checks whatever the patch size. (b) Class
-composition ($z>5$; Willow distance-29 from the chain classifier, chip-wide counted as extended).
-Hatched: 2022 distance-3 events, where an impact and two simultaneous faults are not separable.
-(c, d) Per-check excess on the patch layout (Google coordinates rotated by $45^\circ$) for the
-strongest 2022 extended event and the strongest Willow data-qubit fault on distance-5 patches.
-(e) Willow single-qubit faults pooled over all 14 patches, placed on the 105-qubit chip; a measure
-qubit and its two data neighbours, and two other data qubits, account for most events.}
+checks raised per event (strong events, scan $z>8$; bars: medians; 2022: 34, 8 and 4 events at
+$d=3$, 5, 25; Willow: 81, 32 and 5 at $d=3$, 5, 7). On 2022 hardware events raise most or all of a
+patch; on Willow they raise two to four checks whatever the patch size. (b) Class composition
+($z>5$; 52, 379 and 48 events; grey: unresolved). Willow distance-29 classes come from the chain
+classifier, with chip-wide counted as impact-like. Hatched: 2022 distance-3 events, where an
+impact and two simultaneous faults are not separable. (c, d) Per-check excess on the patch layout
+(Google coordinates rotated by $45^\circ$) for the strongest 2022 impact-like event (24 of 24
+checks) and the strongest Willow data-qubit fault (4 of 24) on distance-5 patches; circle: the
+identified data qubit. (e) Willow single-qubit faults pooled over all 14 patches on the 105-qubit
+chip; marker area $\propto$ events, light: measure qubits, dark: data qubits. The largest are
+measure qubit (6,6) with 104 events and data qubits (6,7), (8,5) and (10,9) with 77, 61 and 45.}
 \label{fig:taxonomy}
 \end{figure}
 
@@ -295,7 +301,7 @@ $\sim0.5$--$1\pi$ in the $74$~ns window, at or above the largest shifts reported
 device~\cite{kurilovich2026}: either other parts of the circuit convert frequency shifts into
 errors, or the hourly events are larger than typical bursts.
 
-\begin{figure}[t]
+\begin{figure}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{willow_lead_figure.pdf}
 \caption{\textbf{The hourly events of a distance-29 repetition code, from syndromes alone.}
@@ -319,7 +325,7 @@ if no event is detected, the static model is used. The test was pre-registered (
 primary endpoint distance 11, amplitudes $\geq0.05$) after an exploratory run, and compares
 the same shots under three models: static, located and oracle (the true impact's error model).
 
-\begin{table}[t]
+\begin{table}[!tbp]
 \centering
 \caption{\textbf{Decoding with the located event} (pre-registered confirmation, fresh seeds,
 circuit-level noise, impact amplitudes $\geq0.05$). Logical error of burst-hit shots with the
