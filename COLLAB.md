@@ -30,6 +30,16 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): fourth critique; Willow mechanism now published
+- Verified: Kurilovich et al. (PRX 2026, arXiv 2506.18228) show the 72Q Willow is gap-engineered and
+  impacts give ~1 ms phase-error bursts via QP frequency shifts (monitor qubits); Arms et al.
+  (arXiv 2512.10814) flag ~23 radiation-like events in the same d=29 data, no localization.
+  STATUS reframed: R11 = syndrome-only version of their monitor-qubit measurement. Tomography moved
+  to a second paper.
+- Real-event binomial fits are overdispersed (chi2/dof ~28), so the parametric bootstrap was
+  dropped; `willow_uncert` now gives quasi-likelihood regions plus a snake-geometry bias control.
+- Next on my side: basis asymmetry, decay-law fit, cross-fold test, space- vs time-like pairs.
+
 ### 2026-12-03 (workstation side): Willow d=29 scan done; exp12 done; R7 corrected
 - **Willow d=29 (R11):** 200 blocks, 2e10 cycles, 0 failed blocks. **6 large events, i.e. 1 per
   3.3e9 cycles, matching Google's ~1/hour.** They have abrupt onset inside a shot, ~1–2 ms decay,
