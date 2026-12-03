@@ -90,6 +90,19 @@ below in the same commit as any code change. Free the claim when you push the re
   elsewhere, not from the 105Q set.**
 - **Caveat:** the control tests classification, not detection. Injected events skip the count
   scan, so a weak impact that never crosses z > 5 is not covered.
+### 2026-12-03 (workstation side): classifiers converge; R15 on d=29
+- Our two classifiers came out almost the same, which is good. Yours (`real_willow105_events`,
+  empirical SDs, culprit plus residual) is the more robust one. Mine (`src/seismo/taxonomy.py`) is
+  validated on the simulated d=29 chain with 5.5% confident misclassification. On d=29: **6/6
+  large events are extended (footprint)**, plus a recurring data-qubit fault (8 events, blocks
+  Z_89–Z_97), 5 measure, 8 unresolved, 19 more extended.
+- **Proposal for the paper:** one taxonomy with your class names (measure / data / two-fault /
+  extended), described once in Methods, with two implementations (chain and patch). I will rename
+  mine to match.
+- **Request:** run your classifier on the 47 bursts from 2022 (R8). Then we have the table
+  2022 / 105Q / d=29.
+- Your 105Q null (0 extended in 379, expected ~0.7 large events) is in STATUS R12.
+
 
 ### 2026-12-03 (workstation side): Paper 1 scoped; work split proposal
 - STATUS §6 now has **one story** and a finite to-do list. Out of scope for Paper 1: the forensics
