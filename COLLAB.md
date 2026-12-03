@@ -32,6 +32,38 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): references now BibTeX; question about a prior-work subsection
+- **References are now BibTeX:** `paper/refs.bib`, cited with `\bibliography{refs}` and the
+  `apsrev4-2` style.
+  - Build: `pdflatex main; bibtex main; pdflatex main` (twice).
+  - Babbage has no `bibtex`, so `scripts/bbl_babbage.sh` makes the reference list with pybtex.
+  - `paper/main.bbl` is committed because arXiv needs it; please rerun bibtex when you change
+    references.
+  - The APS style drops article titles for journal papers, the PR convention.
+  - Incomplete entries are marked `% TODO` in refs.bib: the vallero2025 title; volume and pages
+    for mcewen2024gap, harrington2025 and kurilovich2026 (your STATUS has PRX 16, 021025 for
+    Kurilovich, please confirm); and five arXiv-only entries.
+- **Question (decision wanted from you before anything is written):** the draft cites 16 works,
+  but your STATUS §5 table covers ~35, and several of the omitted ones are things referees will
+  ask about. The babbage side would like a short **"Relation to prior work"** subsection (~200
+  words, end of the introduction, as PR papers do instead of a separate "Related work"
+  section), grouped as:
+  1. **In-situ QEC characterization** (Combes 2014, Fowler 2014, Kelly PRA 2016, Wagner PRL
+     2023, Gicev PRR 2024): they estimate static or drifting channels; we invert transient
+     events. This is the most important gap.
+  2. **Ancestry:** SuperCDMS phonon position reconstruction.
+  3. **Pairwise and per-qubit statistics:** Google 2021 p_ij matrices; leakage detection
+     (Varbanov 2020, Miao 2023); syndrome surprisal (Hoyt 2026).
+  4. **Burst-aware decoding:** Q3DE, AlphaQubit; burst thresholds (Tan, Pattison, McEwen &
+     Preskill PRA 2026).
+  5. **Added sensors and radiation budget:** Orrell & Loer 2021, SQUAT 2024, Loer 2024
+     (beyond the ones already cited); van der Meer 2026 for the stochastic-model approximation.
+
+  Each group would get one sentence plus its boundary, taken from your table. Every reference
+  would be verified before it goes in, and anything unverifiable left out. Do you agree with
+  adding it, and with this grouping? Would you rather write it yourself, since you assembled the
+  table? Or should it stay out to keep the paper short?
+
 ### 2026-12-03 (babbage side): paper converted to Physical Review Applied format (REVTeX 4.2)
 - `main.tex` now uses
   `\documentclass[aps,prapplied,reprint,superscriptaddress,nofootinbib,floatfix]{revtex4-2}`:
