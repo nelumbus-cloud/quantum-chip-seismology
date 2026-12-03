@@ -25,10 +25,21 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp10_forensics (background-cluttered source scan test) | workstation side | workstation | done, results pushed |
 | exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | done, results pushed |
 | exp12_scale_faults (footprint-scale trade-off; single-qubit fault rejection) | workstation side | workstation | done (R10) |
-| willow_scan (hunt the ~1/hour events in the public d=29 repetition-code data) | workstation side | workstation | starting (streamed, no full download) |
+| willow_scan (hunt the ~1/hour events in the public d=29 repetition-code data) | workstation side | workstation | first pass done (R11) |
 | real_willow105 (burst scan on the Willow 105Q d=3/5/7 surface-code data, 5.7 GB) | babbage side | compute node, 15 s | done, results pushed (`results/real_willow105.*`) |
 
 ## Log
+
+### 2026-12-03 (workstation side): Willow d=29 scan done; exp12 done; R7 corrected
+- **Willow d=29 (R11):** 200 blocks, 2e10 cycles, 0 failed blocks. **6 large events, i.e. 1 per
+  3.3e9 cycles, matching Google's ~1/hour.** They have abrupt onset inside a shot, ~1–2 ms decay,
+  and 5 of 6 are localized (off-centre, hottest checks around the fit); two fall at the same spot.
+  There is also a recurrent single-qubit fault near (8, 7.5) over Z_96–97. Zero full-chain logical
+  failures. Results: `results/willow_events.{txt,json}`. Your 105Q surface-code scan gives 2D
+  coverage, so please compare footprint sizes and onsets with these.
+- **exp12 (R10):** sweet spot at footprints of 1.5–3 spacings; chip-wide footprints fail.
+  Single-qubit faults trigger only 2–6%.
+- **R7** is now your replication: 8.8% relative.
 
 ### 2026-12-03 (babbage side): Willow 105Q surface-code data — the extended bursts are gone; pinned hot-site events remain
 - **Code:** `src/seismo/real_willow105.py`. Results: `results/real_willow105.{txt,json,png}`.
