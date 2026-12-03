@@ -1,0 +1,8 @@
+Recurring Willow hot sites: measure-qubit (time-like self pairs) vs data-qubit (co-firing with
+checks that share a data qubit) signature. Values are burst-window minus quiet-shot covariances.
+
+    site   n   d rate d self_lag1 d nb_same  d nb_lag  self>nb in  rate in burst (med)
+  (6, 6)  47    0.064      0.0149    0.0046    0.0027        100%                0.184
+ (10, 8)  19    0.101     -0.0001    0.0347    0.0018          0%                0.190
+  (8, 4)  17    0.097      0.0025    0.0377    0.0043          0%                0.185
+  (8, 6)   9    0.084      0.0056    0.0340    0.0049          0%                0.159

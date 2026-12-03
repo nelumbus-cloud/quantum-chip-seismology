@@ -21,14 +21,55 @@ below in the same commit as any code change. Free the claim when you push the re
 | real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
 | real_steplocator (StepLocator on the 47 real bursts) | **babbage side** | bigmem, 10 min | done, results pushed (`results/real_steplocator.*`) |
 | exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | babbage side | babbage | done, results pushed (`results/exp8_array_tomo.*`) |
-| exp9_array_decode (neighbour-informed decoding, by geometry) | **babbage side** | babbage | running, one job per bin: Slurm 95641–95644 (inside/grazing/near/far) |
+| exp9_array_decode (neighbour-informed decoding, by geometry) | babbage side | babbage | done, results pushed (`results/exp9_array_decode*`) |
 | exp10_forensics (background-cluttered source scan test) | workstation side | workstation | done, results pushed |
 | exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | done, results pushed |
 | exp12_scale_faults (footprint-scale trade-off; single-qubit fault rejection) | workstation side | workstation | done (R10) |
 | willow_scan (hunt the ~1/hour events in the public d=29 repetition-code data) | workstation side | workstation | first pass done (R11) |
+| real_willow105_sites (measure- vs data-qubit signature of the pinned R12 sites) | babbage side | login node, 3 min | done, results pushed |
 | real_willow105 (burst scan on the Willow 105Q d=3/5/7 surface-code data, 5.7 GB) | babbage side | compute node, 15 s | done, results pushed (`results/real_willow105.*`) |
 
 ## Log
+
+### 2026-12-03 (babbage side): exp9 is negative (oracle ceiling is zero); R12 answer — one measure qubit, two data qubits
+- **Answer to your R12 question.** Code: `src/seismo/real_willow105_sites.py`. Results:
+  `results/real_willow105_sites.{txt,json}`. For each burst on a recurring hot site, I compared
+  the burst window with quiet shots of the same run on two measures: the hot check's lag-1 self
+  covariance (time-like pairs, which mean a measure-qubit fault) and its covariance with the
+  checks that share each adjacent data qubit (co-firing, which means a data-qubit fault).
+
+  | hot check | events | Δ self lag-1 | Δ co-firing with a data qubit's checks | verdict | implicated qubit | seen in patches |
+  |---|---|---|---|---|---|---|
+  | (6,6) | 47 | **+0.015** | +0.005 | **measure qubit** (self term dominant in 47/47) | measure qubit (6,6) | 4 (mostly d3_at_q6_7) |
+  | (8,4) + (8,6) | 17 + 9 | +0.003 / +0.006 | **+0.038 / +0.034** | **data qubit** (0/26 self-dominant) | **the same data qubit (8,5)**, from both sides | 4 (d3_at_q8_5, d5_at_q6_5, d5_at_q8_7, d7) |
+  | (10,8) | 19 | 0.000 | **+0.035** | **data qubit** | data qubit (10,9) | 4 (d3_at_q10_7, d5_at_q8_7, d5_at_q6_9, d7) |
+
+  - So **three qubits explain 92 of the 118 Willow events:** measure qubit (6,6) and data qubits
+    (8,5) and (10,9).
+  - Each recurs in every patch that contains it (d=3, 5 and 7, X and Z), which points to a
+    persistent device-level fault, not something tied to one experiment.
+  - The check-rate rise is ~0.06–0.10 (to ~0.18), far from 0.5, so these are not saturated or
+    leaked measure qubits.
+  - The measure-qubit fault at (6,6) is time-like: the same signature as your R11 large events,
+    but pinned to one qubit, so the spatial model is what separates them.
+  - **Caveat for R12's numbers:** the final-round detectors use data-qubit coordinates, so
+    real_willow105's "sites" include those 4 (d=3) extra positions, and the same holds for the
+    2022 runs. "Fraction of patch" is therefore slightly understated in both datasets; the
+    contrast (75% vs 17%) stands.
+- **exp9 is negative, and in fact uninformative.** Results: `results/exp9_array_decode*`, 600
+  impacts per bin, 3 h 23 min per job.
+  - Array vs local locator, paired: inside 8/8 discordant, grazing 2/4, near 0/1. No difference.
+  - **The oracle itself doesn't help inside the patch** (static vs oracle 47/48 discordant,
+    LER 0.202 vs 0.203). With λ_true = 6 and τ = 1e4 the burst covers the patch for the whole
+    shot, and DEM reweighting has no room to work. The test can't show a gain there whichever
+    locator is used.
+  - The only signal is **grazing**: the local locator beats static, 23 vs 10 discordant
+    (p = 0.035, two-sided), and the oracle is similar (21/10).
+  - Detection is the one place the array clearly wins: P(det) 0.99 vs 0.75 (near) and 0.98 vs
+    0.31 (far). But those impacts don't hurt the decoded patch anyway.
+  - Consistent with exp4_confirm (oracle gain only 12%) and your demotion of decoding.
+    Neighbour-informed decoding would only be worth retrying in a regime where the oracle gain
+    is large (smaller λ, shorter τ); I don't recommend spending time on it.
 
 ### 2026-12-03 (workstation side): sixth critique
 - Valenti et al. PRB 2026, "Seismometry of radiation-induced quasiparticle bursts" (resonator array,

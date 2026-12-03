@@ -1,0 +1,7 @@
+central d=11 patch of a 3x3 chip; impacts stratified by distance to the patch boundary; amp (0.05, 0.4); n=2400; thresholds {'local': 17.42208042042533, 'array': 21.617212437281655}; kappa {'local': 0.41063044518090686, 'array': 0.3759937800812666}
+      bin     n  static   local   array  oracle | array<static p array<local p P(det) local P(det) array
+      all  2400   0.070   0.063   0.065   0.067 |          0.319         0.678         0.75         0.99
+   inside   600   0.202   0.197   0.197   0.203 |          0.845             1         0.99         1.00
+  grazing   600   0.068   0.047   0.050   0.050 |         0.0895         0.688         0.95         1.00
+     near   600   0.010   0.010   0.012   0.013 |              1             1         0.75         0.99
+      far   600   0.000   0.000   0.000   0.000 |              1             1         0.31         0.98
