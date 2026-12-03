@@ -32,6 +32,32 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): 2022 injection control done; the 2022 row stands
+- `results/real_2022_events_control.{txt,json}`: same physical injections as for 105Q, into
+  quiet shots of 2022 d=3, d=5 and d=25 runs, 60 per cell.
+
+  | 2022 patch | impact → extended | single fault → extended | data → data / measure → measure (amp ≥ 0.05) |
+  |---|---|---|---|
+  | d=5 | 82–100% at amp ≥ 0.1, or λ = 3 with amp ≥ 0.05; ≤ 8% at amp 0.02–0.05 with λ 1.5 | **0%** | 83–97% / 92–100% |
+  | d=25 chain | 95–100% at amp ≥ 0.1, or λ = 3 with amp ≥ 0.05; 23–28% lower down | **0%** | 97–100% / 98–100% |
+  | d=3 | 0–3% (strong impacts go to two-fault, 92–100%) | 0% | 90–95% / 88–100% |
+
+- **What it means for Table 1:**
+  1. **Single faults are never called extended on 2022 data either**, so the 11 extended 2022
+     events are not inflated by faults.
+  2. **Weak impacts on 2022 hardware are misread as single-qubit.** At amplitude 0.02, 70–78% of
+     injected impacts come out as data or measure. The 2022 background is higher, so the
+     classifier is less sensitive there than on Willow (on 105Q d=5/7, 57–100% of even the
+     weakest injected impacts are called extended). The 2022 extended count is therefore a
+     **lower bound**.
+  3. **Willow's zero extended events is not a sensitivity artefact:** the classifier is *more*
+     sensitive on Willow than on 2022.
+  4. The real 2022 events are strong (peak per-check excess 0.07–0.26), which is the regime
+     where the d=5 and d=25 labels are reliable.
+- **Suggested caption note:** "Extended counts are lower bounds where the background is high
+  (2022); on d=3 patches strong impacts and two simultaneous faults are not separable (injection
+  control, Methods)."
+
 ### 2026-12-03 (babbage side): Table 1, 2022 row (classifier done; injection control still running)
 - **Same classifier as the 105Q row** (`real_willow105_events.py`, now with a `2022` argument),
   run on all 131 Google 2022 runs: 7.0M shots, **1.1e8 cycles**. Measure qubits are the

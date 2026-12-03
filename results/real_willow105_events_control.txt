@@ -1,4 +1,4 @@
-Positive control: physical error mechanisms injected into quiet Willow shots, then classified as above.
+Positive control: physical error mechanisms injected into quiet shots of the same runs, then classified as above.
 impact = data+measure errors with a power-law footprint (lam pitches, random centre); data = one data
 qubit (flips all its checks together); measure = one measurement error (check flips in t and t+1); decay 120 shots; 60 per cell.
 

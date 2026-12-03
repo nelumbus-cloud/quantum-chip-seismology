@@ -1,0 +1,41 @@
+Positive control: physical error mechanisms injected into quiet shots of the same runs, then classified as above.
+impact = data+measure errors with a power-law footprint (lam pitches, random centre); data = one data
+qubit (flips all its checks together); measure = one measurement error (check flips in t and t+1); decay 120 shots; 60 per cell.
+
+                 run         kind   amp   extended two-fault   unclear      data   measure
+bX_d3_r25_center_3_5   impact 1.5  0.02         0%        0%        0%       68%       32%
+bX_d3_r25_center_3_5   impact 1.5  0.05         2%       50%        0%       38%       10%
+bX_d3_r25_center_3_5   impact 1.5  0.10         0%       92%        0%        8%        0%
+bX_d3_r25_center_3_5     impact 3  0.02         0%        5%        0%       78%       17%
+bX_d3_r25_center_3_5     impact 3  0.05         3%       93%        0%        2%        2%
+bX_d3_r25_center_3_5     impact 3  0.10         0%      100%        0%        0%        0%
+bX_d3_r25_center_3_5         data  0.02         0%        0%        0%       70%       30%
+bX_d3_r25_center_3_5         data  0.05         0%        0%        0%       90%       10%
+bX_d3_r25_center_3_5         data  0.10         0%        0%        0%       95%        5%
+bX_d3_r25_center_3_5      measure  0.02         0%        0%        0%       20%       80%
+bX_d3_r25_center_3_5      measure  0.05         0%        0%        0%       12%       88%
+bX_d3_r25_center_3_5      measure  0.10         0%        0%        0%        0%      100%
+bX_d5_r25_center_5_5   impact 1.5  0.02         0%        2%        0%       70%       28%
+bX_d5_r25_center_5_5   impact 1.5  0.05         8%       63%        0%       17%       12%
+bX_d5_r25_center_5_5   impact 1.5  0.10        82%       15%        0%        0%        3%
+bX_d5_r25_center_5_5     impact 3  0.02         5%       33%        0%       38%       23%
+bX_d5_r25_center_5_5     impact 3  0.05        95%        5%        0%        0%        0%
+bX_d5_r25_center_5_5     impact 3  0.10       100%        0%        0%        0%        0%
+bX_d5_r25_center_5_5         data  0.02         0%        0%        0%       48%       52%
+bX_d5_r25_center_5_5         data  0.05         0%        0%        0%       83%       17%
+bX_d5_r25_center_5_5         data  0.10         0%        2%        0%       97%        2%
+bX_d5_r25_center_5_5      measure  0.02         0%        0%        0%       48%       52%
+bX_d5_r25_center_5_5      measure  0.05         0%        0%        0%        8%       92%
+bX_d5_r25_center_5_5      measure  0.10         0%        0%        0%        0%      100%
+Z_d25_r50_center_5_5   impact 1.5  0.02         0%       12%        0%       78%       10%
+Z_d25_r50_center_5_5   impact 1.5  0.05        23%       58%        0%       18%        0%
+Z_d25_r50_center_5_5   impact 1.5  0.10        95%        5%        0%        0%        0%
+Z_d25_r50_center_5_5     impact 3  0.02        28%       50%        0%       17%        5%
+Z_d25_r50_center_5_5     impact 3  0.05       100%        0%        0%        0%        0%
+Z_d25_r50_center_5_5     impact 3  0.10       100%        0%        0%        0%        0%
+Z_d25_r50_center_5_5         data  0.02         0%        0%        0%       68%       32%
+Z_d25_r50_center_5_5         data  0.05         0%        0%        0%       97%        3%
+Z_d25_r50_center_5_5         data  0.10         0%        0%        0%      100%        0%
+Z_d25_r50_center_5_5      measure  0.02         0%        0%        0%       18%       82%
+Z_d25_r50_center_5_5      measure  0.05         0%        0%        0%        2%       98%
+Z_d25_r50_center_5_5      measure  0.10         0%        0%        0%        0%      100%

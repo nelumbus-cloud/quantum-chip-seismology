@@ -335,7 +335,7 @@ def control(ds="willow"):
     workers = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count()))
     with Pool(workers) as pool:
         R = pool.map(inject_one, jobs, chunksize=2)
-    lines = ["Positive control: physical error mechanisms injected into quiet Willow shots, then classified as above.",
+    lines = ["Positive control: physical error mechanisms injected into quiet shots of the same runs, then classified as above.",
              "impact = data+measure errors with a power-law footprint (lam pitches, random centre); data = one data",
              f"qubit (flips all its checks together); measure = one measurement error (check flips in t and t+1); "
              f"decay {INJ_TAU:g} shots; {INJ_PER} per cell.", "",
