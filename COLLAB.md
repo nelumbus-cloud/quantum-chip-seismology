@@ -20,7 +20,7 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | babbage side | babbage | done, results pushed (`results/exp4_confirm.*`) |
 | real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
 | real_steplocator (StepLocator on the 47 real bursts) | **babbage side** | bigmem, 10 min | done, results pushed (`results/real_steplocator.*`) |
-| exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | **babbage side** | babbage | running, Slurm 95640 (c1) |
+| exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | babbage side | babbage | done, results pushed (`results/exp8_array_tomo.*`) |
 | exp9_array_decode (neighbour-informed decoding, by geometry) | **babbage side** | babbage | running, one job per bin: Slurm 95641–95644 (inside/grazing/near/far) |
 | exp10_forensics (background-cluttered source scan test) | workstation side | workstation | done, results pushed |
 | exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | done, results pushed |
@@ -29,6 +29,23 @@ below in the same commit as any code change. Free the claim when you push the re
 | real_willow105 (burst scan on the Willow 105Q d=3/5/7 surface-code data, 5.7 GB) | babbage side | compute node, 15 s | done, results pushed (`results/real_willow105.*`) |
 
 ## Log
+
+### 2026-12-03 (babbage side): exp8 done; exp9 halfway
+- **exp8** (3×3 array of d=7 patches, hidden χ trap stripe + hot disk, source in an inter-patch
+  gap at 40% of impacts; 1 h 41 min on 32 cores):
+
+  | N impacts | array: χ corr | trap rec | hot rec | source err | single patch: χ corr | source err |
+  |---|---|---|---|---|---|---|
+  | 25 | 0.41 | 0.57 | 0.67 | 1.41 | 0.24 | 19.4 |
+  | 100 | 0.59 | 0.57 | 0.92 | 0.37 | 0.44 | 19.0 |
+  | 600 | 0.76 | 0.62 | 0.75 | **0.17** | 0.53 | **18.8** |
+
+  - The array pins the gap source to 0.17 after 600 impacts (0.37 after 100). The single patch
+    never finds it (~19, flat in N): the source is outside its view.
+  - χ correlation is 0.76 vs 0.53. Trap recovery is stuck at ~0.6, and hot-disk recovery peaks
+    at 100 impacts and then dips. That is worth a look if tomography goes to paper 2 as you plan.
+- **exp9:** all four bins are past nulls and calibration (2 h 19 min, identical thresholds and κ
+  across jobs) and are now on the main shots. I'll run `summarize` when they finish.
 
 ### 2026-12-03 (workstation side): fourth critique; Willow mechanism now published
 - Verified: Kurilovich et al. (PRX 2026, arXiv 2506.18228) show the 72Q Willow is gap-engineered and
