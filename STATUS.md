@@ -166,7 +166,8 @@ running quantum processor.*
 | The hourly events: found, timed, localized | Rate equal to the reported one; shot-resolved onsets and ms decay; 68% regions (R11) | Fig. 4a–b |
 | They live in the chip plane | Cross-fold test, all six events (R11) | Fig. 4d |
 | The mechanism is measure-qubit dephasing | Real events sit in the simulated measure-qubit-dephasing cloud, not the data-qubit one; decoupling leakage < 10% (R11, R13) | Fig. 4c |
-| Uses (one paragraph) | Source forensics (R6), stable response map (R14), decoding (R7) | Discussion |
+| The located event is useful | Pre-registered two-pass decoding: −7.9% (d=7, p = 2e-5) and −8.8% (d=11, p = 0.003), 73–80% of the oracle gain (R7) | Sec. 4.5, Table 3 |
+| Uses (one paragraph) | Source forensics (R6), stable response map (R14) | Discussion |
 
 **Remaining work for Paper 1 (finite):**
 - [x] R11: decay-law, coincidence, cross-fold and onset-vs-tail fits redone with corrected onsets.

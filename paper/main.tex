@@ -71,6 +71,8 @@ measure or data qubits, and shows how the event population changed between gener
 (Sec.~\ref{sec:taxonomy});
 (iv) the hourly events of the newest generation are recovered from syndromes alone, timed,
 localized and attributed to measure-qubit dephasing (Sec.~\ref{sec:hourly}).
+Finally, the located event is directly useful: decoding with it lowers the logical error rate of
+burst-hit shots (Sec.~\ref{sec:payoff}).
 
 \begin{figure}[t]
 \centering
@@ -294,6 +296,43 @@ to the hottest check vs checks far in both senses.}
 \label{fig:hourly}
 \end{figure}
 
+\subsection{Payoff: decoding with the located event}
+\label{sec:payoff}
+
+A located event tells the decoder which qubits were noisy and when. We test this in a two-pass
+decoder: locate the burst from the shot's own syndromes, rebuild the detector error model with the
+fitted footprint and strength, and decode again with minimum-weight matching~\cite{pymatching};
+if no event is detected, the static model is used. The test was pre-registered (fixed seeds,
+primary endpoint distance 11, amplitudes $\geq0.05$) after an exploratory run, and compares
+the same shots under three models: static, located and oracle (the true impact's error model).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Decoding with the located event} (pre-registered confirmation, fresh seeds,
+circuit-level noise, impact amplitudes $\geq0.05$). Logical error of burst-hit shots with the
+static error model, with the model rebuilt from the event located in the same shot, and with the
+true impact's model (oracle). Paired McNemar test, one-sided; gap closed = (static $-$ located) /
+(static $-$ oracle).}
+\label{tab:decode}
+\begin{tabular}{lrrrrrrr}
+\toprule
+code & shots & static & located & oracle & reduction (95\% CI) & $p$ & gap closed \\
+\midrule
+distance 7 & 12{,}000 & 0.198 & 0.182 & 0.178 & 7.9\% (4.2--11.4) & $2\times10^{-5}$ & 0.80 \\
+distance 11 (primary) & 12{,}000 & 0.071 & 0.065 & 0.063 & 8.8\% (2.9--14.6) & $0.003$ & 0.73 \\
+distance 15 & 3{,}000 & 0.027 & 0.024 & 0.024 & 8.8\% ($-$15--28) & 0.26 & 0.88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The located event lowers the logical error rate of burst-hit shots by 8--9\% at distances 7 and
+11, and recovers 73--80\% of what perfect knowledge of the impact would give
+(Table~\ref{tab:decode}); at distance 15 the effect is the same size but burst failures are too
+rare in 3{,}000 shots to be significant. The ceiling is low because a burst that covers a patch
+for a whole shot leaves little for reweighting to exploit; for the same reason, locating the event
+from neighbouring patches instead of the patch itself does not help. The decoding gain is therefore
+a modest bonus; the main value of the located event is diagnostic.
+
 %======================================================================
 \section{Discussion}
 \label{sec:discussion}
@@ -308,8 +347,7 @@ Aggregating events turns diagnostics into maps. A tiled chip detects and locates
 source of events (a contamination speck or an injected fault) against background where a single
 patch cannot; the per-qubit response learned from the first half of the real events agrees with
 that learned from the second half ($r=0.55$), although 33 events are too few for it to predict
-better than a flat map; and burst-aware decoding recovers about three quarters of the oracle gain,
-which is itself modest. These are directions for larger datasets.
+better than a flat map. These are directions for larger datasets.
 
 Limitations: a repetition chain samples the chip sparsely, the composite likelihood needs the
 sandwich or empirical calibration we use throughout, and real events are more overdispersed than
