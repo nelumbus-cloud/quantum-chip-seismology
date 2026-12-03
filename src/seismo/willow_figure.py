@@ -51,10 +51,11 @@ def fig_c_d(fig, gs, big):
     for b_ in "XZ":
         c.scatter([], [], s=30, color=C[b_], ec="white", label=f"real event, {b_}-basis run")
     c.axvline(0, color=GRID, lw=0.8, zorder=0); c.axhline(0, color=GRID, lw=0.8, zorder=0)
-    c.set_xlabel("Δ space-like cov. / round\n(data-qubit errors)")
-    c.set_ylabel("Δ time-like cov. / round\n(measurement errors)")
-    c.legend(fontsize=6, loc="upper right", markerscale=1.3, handletextpad=0.2)
-    _title(c, "c  Error type: real vs simulated", x=-0.3)
+    c.set_xlabel("Δ space-like covariance\n(data-qubit errors)", fontsize=7)
+    c.set_ylabel("Δ time-like covariance\n(measurement errors)", fontsize=7)
+    c.tick_params(labelsize=6.5)
+    c.legend(fontsize=6, loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=1, markerscale=1.3, handletextpad=0.2)
+    _title(c, "c  Real vs simulated", x=-0.3)
     dd = fig.add_subplot(gs[2, 2:])
     ph = {e["event"]: e for e in json.load(open(os.path.join(ROOT, "results/willow_physics.json")))["events"]}
     names = [f"{e['block']}:{e['shot']}" for e in big]
@@ -66,7 +67,8 @@ def fig_c_d(fig, gs, big):
     for xi, f_, a_ in zip(x, fold, far):
         dd.annotate(f"×{f_ / a_:.1f}", (xi - 0.18, f_), xytext=(0, 2), textcoords="offset points", ha="center", fontsize=6.5)
     dd.set_xticks(x); dd.set_xticklabels([n.split(":")[0] for n in names])
-    dd.set_ylabel("excess detections\nper round per check")
+    dd.set_ylabel("excess detections\nper round per check", fontsize=7)
+    dd.tick_params(labelsize=6.5)
     dd.legend(fontsize=6.5)
     _title(dd, "d  Cross-fold test: the events live in the chip plane", x=-0.12)
 
@@ -78,8 +80,8 @@ def main():
     unc = {e["event"]: e for e in json.load(open(os.path.join(ROOT, "results/willow_uncert.json")))["events"]}
     ev = json.load(open(os.path.join(ROOT, "results/willow_events.json")))
     big = sorted([e for e in ev["events"] if e["z_total"] >= 17], key=lambda e: -e["z_total"])
-    fig = plt.figure(figsize=(7.1, 5.9))
-    gs = fig.add_gridspec(3, 5, width_ratios=[1.35, 0.12, 1, 1, 1], height_ratios=[1, 1, 1.25], wspace=0.3, hspace=0.55)
+    fig = plt.figure(figsize=(7.1, 7.6))
+    gs = fig.add_gridspec(3, 5, width_ratios=[1.35, 0.3, 1, 1, 1], height_ratios=[1, 1, 1.15], wspace=0.35, hspace=0.75)
     ax = fig.add_subplot(gs[:2, 0])
     ax.plot(order[:, 0], order[:, 1], color=GRID, lw=2, zorder=1)
     ax.scatter(dq[:, 0], dq[:, 1], s=7, facecolor="white", edgecolor=INK2, lw=0.6, zorder=2, label="data qubit")
@@ -93,14 +95,16 @@ def main():
         ax.annotate(e["block"], (u["x0"], u["y0"]), xytext=off, textcoords="offset points", color=INK, fontsize=6.5,
                     bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85), zorder=5)
     ax.scatter([8.0], [7.5], marker="x", s=36, color=INK, lw=1.2, zorder=4)
-    ax.annotate("recurrent\nsingle-qubit fault", (8.0, 7.5), xytext=(6, 3), textcoords="offset points", fontsize=6.3, color=INK2)
+    ax.annotate("recurrent fault", (8.0, 7.5), xytext=(11.8, 10.2), textcoords="data", ha="right", fontsize=6.3, color=INK2,
+                arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
     for b in "XZ":
         ax.scatter([], [], s=36, color=C[b], label=f"event centre, {b}-basis run")
     ax.plot([], [], ls="--", color=INK2, label="68% region")
     ax.set_aspect("equal"); ax.set_xlim(-1.5, 12); ax.set_ylim(-2.5, 11)
-    ax.set_xlabel("chip x (qubit pitch)"); ax.set_ylabel("chip y (qubit pitch)")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=6, handletextpad=0.3, columnspacing=0.8)
-    _title(ax, "a  Six hourly events, from syndromes alone", x=-0.16)
+    ax.set_xlabel("chip x (qubit pitch)", fontsize=7); ax.set_ylabel("chip y (qubit pitch)", fontsize=7)
+    ax.tick_params(labelsize=6.5)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.27), ncol=1, fontsize=6, handletextpad=0.3, columnspacing=0.8)
+    _title(ax, "a  Six hourly events", x=-0.16)
     for i, e in enumerate(big):
         a = fig.add_subplot(gs[i // 3, 2 + i % 3])
         d = np.load(os.path.join(ROOT, f"data/willow_scan/{e['block']}.npz")); raw, idx = d["raw"], list(d["raw_idx"])
@@ -121,9 +125,10 @@ def main():
         if i % 3 == 0: a.set_ylabel("detections / round", fontsize=7)
         if i == 4: a.set_xlabel("consecutive shots (1,002 rounds ≈ 1 ms each)", fontsize=7)
     fig_c_d(fig, gs, big)
-    fig.text(0.375, 0.925, "b", fontsize=11, fontweight="bold", color=INK)
-    fig.text(0.40, 0.925, "Detections per round, three consecutive shots\n(25-round mean; dotted: baseline; grey: between shots)",
-             fontsize=8, color=INK)
+    p0 = fig.axes[1].get_position()
+    fig.text(p0.x0 - 0.06, p0.y1 + 0.035, "b", fontsize=11, fontweight="bold", color=INK, va="bottom")
+    fig.text(p0.x0 - 0.03, p0.y1 + 0.035, "Detections per round, three consecutive shots "
+             "(25-round mean; dotted: baseline; grey: between shots)", fontsize=7, color=INK, va="bottom")
     out = os.path.join(ROOT, "results/willow_lead_figure.png")
     fs.save(fig, out[:-4])
     print(out)

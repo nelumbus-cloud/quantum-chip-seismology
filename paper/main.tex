@@ -25,7 +25,7 @@ Cram\'er--Rao bound, with accuracy improving with array size. The estimator surv
 does not model, including phonon/quasiparticle transport with traps and the coherent,
 phase-wrapping frequency-shift errors of gap-engineered qubits. We apply the same pipeline to
 public data from two generations of superconducting processors. Extended bursts, frequent on 2022
-hardware, are about two orders of magnitude rarer per cycle on the newer generation, and most of
+hardware, are nearly a hundred times rarer per cycle on the newer generation, and most of
 its remaining events trace to a few faulty qubits that the syndromes identify. Without monitor
 qubits, we also recover the rare hourly events that limit its repetition code: they switch on
 abruptly, decay within about a millisecond and are mostly localized in the chip plane. Their error
@@ -218,8 +218,11 @@ On 2022 processors without gap engineering~\cite{mcewen2022}, events light 60--1
 patch's checks (all eight on distance-3 patches; median 62\% on distance 5 and 73\% on the
 distance-25 chain), and on the codes where the classifier is validated, 10 of 12 strong events are
 extended. On the newer generation, the 105-qubit surface-code data contain no extended event among
-379 candidates, where the 2022 rate would predict about 200; nearly all are single-qubit faults, and
-three qubits, one measure and two data qubits, account for most of them, each recurring in every
+379 candidates, where the 2022 rate would predict about 200. Per cycle, extended events occur at
+$\gtrsim1\times10^{-7}$ on 2022 hardware (11 in $1.1\times10^8$ cycles, a lower bound because of the
+higher background) and at $1.2\times10^{-9}$ on the Willow chain (23 in $2\times10^{10}$): about $90\times$
+fewer, before correcting for the different areas the codes cover. The 105-qubit candidates are
+nearly all single-qubit faults, and three qubits, one measure and two data qubits, account for most of them, each recurring in every
 patch that contains it. Willow's zero is not a sensitivity effect: on its lower background the
 classifier detects weak impacts better than on 2022 data. The extended events of this generation
 are rare: about one large event is expected in the $2.4\times10^9$ cycles of the 105-qubit data,
@@ -294,7 +297,7 @@ errors, or the hourly events are larger than typical bursts.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{willow_lead_figure.png}
+\includegraphics[width=\linewidth]{willow_lead_figure.pdf}
 \caption{\textbf{The hourly events of a distance-29 repetition code, from syndromes alone.}
 (a) Fitted centres of the six large events with 68\% regions on the chip; grey line: the chain;
 cross: a recurring single data-qubit fault. (b) Detections per round over three consecutive shots
@@ -351,7 +354,10 @@ The syndromes of a running code are a calibrated, zero-overhead sensor array: th
 near the statistical limit, survive the physics that real events carry, tell impacts from faulty
 qubits, and recover, on the newest public hardware, the events that set the logical error floor
 together with their mechanism. The same per-check counts that drive the estimator can be
-accumulated beside the decoder in real time; the full inversion runs offline.
+accumulated beside the decoder in real time: one addition per check per round, which takes a few
+microseconds per round for 432 checks even in unoptimised single-core Python and would be trivial in
+the decoder's hardware. The full inversion runs offline, in minutes per event on one core, against
+events that arrive about hourly.
 
 Aggregating events turns diagnostics into maps. In simulation, a tiled chip detects and locates
 a weak localized source of events (a contamination speck or an injected fault) against background,
@@ -376,7 +382,7 @@ released with the paper.
 \bibitem{mcewen2022} M.~McEwen \emph{et al.}, ``Resolving catastrophic error bursts from cosmic rays in large arrays of superconducting qubits,'' \emph{Nat. Phys.} \textbf{18}, 107 (2022).
 \bibitem{wilen2021} C.~D.~Wilen \emph{et al.}, ``Correlated charge noise and relaxation errors in superconducting qubits,'' \emph{Nature} \textbf{594}, 369 (2021).
 \bibitem{mcewen2024gap} M.~McEwen \emph{et al.}, ``Resisting high-energy impact events through gap engineering in superconducting qubit arrays,'' \emph{Phys. Rev. Lett.} (2024).
-\bibitem{google2024below} Google Quantum AI and collaborators, ``Quantum error correction below the surface code threshold,'' \emph{Nature} (2024), arXiv:2408.13687.
+\bibitem{google2024below} Google Quantum AI and collaborators, ``Quantum error correction below the surface code threshold,'' \emph{Nature} \textbf{638}, 920 (2025).
 \bibitem{kurilovich2026} V.~D.~Kurilovich \emph{et al.}, ``Correlated phase error bursts in a gap-engineered superconducting qubit array,'' \emph{Phys. Rev. X} (2026), arXiv:2506.18228.
 \bibitem{celi2026} E.~Celi \emph{et al.}, ``Measuring quasiparticle dynamics for particle impact reconstruction in a superconducting qubit chip,'' arXiv:2604.13176 (2026).
 \bibitem{valenti2026} F.~Valenti \emph{et al.}, ``Seismometry of radiation-induced quasiparticle bursts in superconducting devices,'' \emph{Phys. Rev. B} \textbf{113}, 174504 (2026).

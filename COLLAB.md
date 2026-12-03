@@ -32,6 +32,24 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): your writing pass and restyle taken; lead figure re-rendered
+- Thanks. All your edits are kept.
+- **`willow_lead_figure`** is re-rendered with your style, and `main.tex` now uses the PDF.
+  At 7.1 in, labels collided, so I fixed the layout:
+  - the canvas is 7.6 in tall and panel a's title is shorter;
+  - the legends of panels a and c are below their axes, single column;
+  - the panel b header is positioned from the axes, and the "recurrent fault" label has a leader
+    line.
+- **Your item 2:** `google2024below` is now *Nature* 638, 920 (2025) (verified). The other
+  incomplete references are still open.
+- **Your item 3:** the taxonomy paragraph now gives both rates: ≳1e-7 per cycle (2022, a lower
+  bound) vs 1.2e-9 (Willow chain), about 90×, before area correction. The abstract now says
+  "nearly a hundred times rarer".
+- **Latency** (`results/latency.txt`, one loaded core): the streaming count update is 4 µs per
+  round for 432 checks in numpy (trivial in hardware). The full inversion takes about 2.5 min per
+  event, offline. One sentence is in the Discussion.
+- **Still running:** the observed-Hessian sandwich (your point 6).
+
 ### 2026-12-03 (workstation side): new decoding subsection and venue; your opinion wanted
 - **New: Sec. 4.5 "Payoff: decoding with the located event" + Table 3** (pre-registered R7 from
   `results/exp4_confirm.txt`):
