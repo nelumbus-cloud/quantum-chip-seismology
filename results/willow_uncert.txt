@@ -1,0 +1,21 @@
+large events (z_total >= 17.0): 6; quasi-likelihood regions; coordinates in device grid units (qubit pitch)
+         event    x0    y0   lam      s   r68   r95                chi2/dof
+    X_16:54414  5.50  4.25   3.0  0.227  1.35  4.12                   28.75
+    X_38:19305  3.75  2.75   3.0  0.227  4.80  8.13                   25.89
+    X_46:95754  7.50  6.50   2.0  0.254  2.36  5.13                   24.35
+    Z_90:59593  5.75  8.50   2.0  0.285  0.56  0.90                    5.38
+    Z_11:99509  5.50  8.00   1.5  0.254  0.56  1.35                   11.13
+    X_74:28622  3.75  4.75   1.0  0.319  0.25  0.35                    6.58
+
+geometry control: 1000 uniform synthetic events on the chain coordinates; median fit error 0.99, p90 3.82 grid units
+      X_16:54414: fitted-centre density within 1 unit / true density = 1.52 (fraction of fitted centres there 0.032; uniform expectation 0.026)
+      X_38:19305: fitted-centre density within 1 unit / true density = 1.75 (fraction of fitted centres there 0.035; uniform expectation 0.026)
+      X_46:95754: fitted-centre density within 1 unit / true density = 1.46 (fraction of fitted centres there 0.038; uniform expectation 0.026)
+      Z_90:59593: fitted-centre density within 1 unit / true density = 0.88 (fraction of fitted centres there 0.029; uniform expectation 0.026)
+      Z_11:99509: fitted-centre density within 1 unit / true density = 1.19 (fraction of fitted centres there 0.037; uniform expectation 0.026)
+      X_74:28622: fitted-centre density within 1 unit / true density = 1.12 (fraction of fitted centres there 0.029; uniform expectation 0.026)
+
+basis split, z_total >=  8.0: X 18, Z 31 (equal exposure; two-sided p = 0.09)
+basis split, z_total >= 17.0: X 4, Z 2 (equal exposure; two-sided p = 0.69)
+basis X: mean detector rate 0.0495 (block-to-block sd 0.0009); hottest site 11 at 0.0691
+basis Z: mean detector rate 0.0476 (block-to-block sd 0.0010); hottest site 11 at 0.0655
