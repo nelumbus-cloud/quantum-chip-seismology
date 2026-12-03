@@ -52,8 +52,8 @@ Accuracy is quoted in data-qubit spacings.
 | **R2. The estimator is near-optimal.** | The Cramér–Rao bound for the same observation model matches what we achieve on a multi-patch chip (1.44 vs 1.42 spacings median). Single-patch estimates are within ~1.4× of the bound. |
 | **R3. A multi-patch chip is a detector array, and sensing improves with machine size.** | A chip tiled with 3×3 distance-7 patches, compared with one patch on the same impacts: detection 91% vs 34%, median error **1.4 vs 5.9** spacings. Impacts in the gaps between patches are located to 1.4. Chip-wide theoretical accuracy improves from 5.9 spacings (1 patch) to 2.8 (2×2), 1.4 (3×3) and 1.1 (4×4). |
 | **R4. Better qubits make better detectors, mostly for weak events.** | Lowering the physical error rate from 3×10⁻³ to 10⁻⁴ halves the best achievable error for weak bursts (6.1 → 3.1 spacings) but barely changes strong ones (1.03 → 0.87). Weak events are the majority in a falling energy spectrum. |
-| **R5. Substrate tomography works.** | With a hidden map containing a phonon-trap stripe and a defective region, the recovered susceptibility map correlates with the truth at 0.59 (25 impacts), 0.74 (100) and 0.80 (600). Real chips see thousands of impacts per day. Region-level classification is still coarse. |
-| **R6. Radioactive sources can be located.** | A hidden source placed in a gap between patches, with no patch above it, is recovered to **0.8 spacings from 25 impacts and 0.22 from 400** on a multi-patch chip. A single patch cannot do it (~9 spacings). |
+| **R5. Substrate *flat-fielding* works; true tomography not yet shown.** | With a hidden map containing a phonon-trap stripe and a defective region, the recovered susceptibility map correlates with the truth at 0.59 (25 impacts), 0.74 (100) and 0.80 (600). Real chips see thousands of impacts per day. Region-level classification is still coarse. **Limitation (from external review):** the model is a *local per-qubit gain* χ(x). A real phonon trap is an absorber in the transport, casting a *shadow* on the far side, and a local gain cannot represent that. This is site calibration, not tomography. A defective region may also already show up in quiet-time syndrome statistics. See §6, transmission tomography. |
+| **R6. Radioactive sources can be located (no background clutter yet).** | A hidden source placed in a gap between patches, with no patch above it, is recovered to **0.8 spacings from 25 impacts and 0.22 from 400** on a multi-patch chip. A single patch cannot do it (~9 spacings). **Missing:** a realistic uniform background of cosmic and ambient events, minimum detectable source activity, and the physical regime (only near-chip or surface α/β emitters produce compact clusters; ambient gammas have cm-scale mean free paths in Si). |
 | **R7. Burst-aware decoding helps at larger distance.** | Distance 11, moderate-to-strong bursts: logical error rate falls from 9.2% to 6.3% when the decoder is reweighted around the impact located from the same shot (paired test p = 0.003). Perfect knowledge of the impact gives 5.9%, so we capture ~90% of the possible gain. At distance 7 there is no gain even with perfect knowledge, because the burst covers the whole patch. |
 | **R8. Real hardware data contains localizable bursts (first pass).** | In a public 2022 superconducting-processor QEC dataset (before gap engineering), shots are in acquisition order, so impacts appear as runs of high-activity shots that decay over ~200 shots. **Distance-25 repetition code** (500k shots): 4 bursts, 3 impact-like, whose fitted footprint centres sit at **distinct positions**, one inside the array and two off it. **Surface-code runs** (distances 3 and 5): 44 bursts in 39 of 130 runs, a rate consistent with the repetition code. **Control:** shuffling shot order removes every burst. Within one shot, bursts are step-like, which is the regime our locator assumes. *Caveats:* the fit so far is aggregated least squares, not the full single-shot likelihood; the shot rate is inferred, not measured. |
 | **N1. Negative result: single-event muon tracks are not resolvable.** | A muon crossing the substrate at an angle should leave an elongated footprint. The Cramér–Rao analysis shows the phonon footprint is wider than the track for realistic zenith angles, so elongation is resolvable only beyond ~75°, where muons are rare. This saved us building a reconstruction that could not work. |
@@ -78,13 +78,21 @@ Accuracy is quoted in data-qubit spacings.
 | Burst detection by syndrome-rate thresholds (magic-state factories; in-situ benchmarking) | Detects a burst and treats it as an erasure | Detection only |
 | Gicev et al., *PRR* 2024 (syndrome-based error structure) | Reveals *static* spatially inhomogeneous noise from syndromes | Static noise, not impact-driven substrate response |
 | Syndrome fingerprinting of quantum processors | Identifies the device from syndrome statistics | The same "syndromes leak information" spirit, with a different goal |
-| Phonon/quasiparticle simulations (G4CMP-based); phonon downconversion and gap engineering | Forward physics and mitigation | Forward direction only. Useful to us as a realistic simulator. |
+| Phonon/quasiparticle simulations (G4CMP-based); phonon downconversion (Iaia et al., *Nat. Commun.* 2022; Martinis, *npj QI* 2021) | Forward physics and mitigation | Forward direction only. Useful to us as a realistic simulator. |
+| **McEwen et al., *PRL* 2024, gap engineering** (arXiv 2402.15644); Willow (Google, *Nature* 2024/25) | Gap engineering suppresses QP-induced bursts: "essentially no bursts detected" in that work; a 2025 Yale study reports ~5× fewer | **The biggest threat to our premise** (see §8): on gap-engineered chips, impacts may no longer produce syndrome bursts. |
+| **Combes et al. 2014**, "In-situ characterization of quantum devices with error correction" (arXiv 1405.5656); Fowler et al. 2014 (arXiv 1405.1454); Kelly et al., *PRA* 2016 (in-situ calibration during repetitive error detection); Wagner et al., *PRL* 2023 (Pauli channels from syndromes) | **The conceptual lineage:** syndromes as a continuous in-situ diagnostic | Static or slowly drifting *noise-channel* estimation. **Our boundary: inversion of transient physical events**, and imaging the substrate from them. We must cite this line and draw the boundary explicitly. |
+| **SuperCDMS phonon-based position reconstruction** (e.g., Anderson et al., *J. Low Temp. Phys.* 2014, arXiv 1405.4215; SNOLAB low-mass detector design, arXiv 1611.04083) | Cryogenic dark-matter detectors have reconstructed (x, y) impact positions from sparse phonon sensors on Si/Ge crystals for ~20 years, including to fiducialize surface contamination | **We must cite this as the methodological ancestor.** Our twist: the "phonon sensors" are stabilizer checks of a running computer, they are dense, and the readout is binary syndrome data. |
+| Harrington et al. 2024 (arXiv 2402.03208) | External scintillators in coincidence with a qubit array, tagging muons vs local radioactivity | External detectors; our method needs none. Natural ground truth for validation. |
+| Vepsäläinen et al., *Nature* 2020; Cardani et al., *Nat. Commun.* 2021 (underground) | Environmental radioactivity limits coherence | Motivates source finding and particle ID; no localization. |
+| Qubit-based phonon/particle sensors (e.g., a quasiparticle-amplifying transmon; *citation unverified*) | Dedicated qubit sensors | Purpose-built sensors, not a running computer's QEC. |
 
 ## 5. Novelty claims, ranked by how defensible we think they are
 
-1. **Substrate tomography from an impact stream.** Static chip maps inferred from many impacts.
-   *High:* no method exists, and one paper only names the possibility.
-2. **Radioactive-source localization from QEC data.** *High.*
+1. **Radioactive-source localization and fault-injection forensics from QEC data.** *High, once
+   tested against realistic background clutter* (a scan statistic, minimum detectable activity).
+2. **Substrate imaging from an impact stream.** *Medium as currently modelled (flat-fielding).
+   High if upgraded to transmission tomography* (imaging absorbers in transport, including in
+   gaps with no qubits) **and** validated on a forward simulator different from the inverse model.
 3. **The multi-patch chip as a detector array**, with sensing that improves as machines grow
    (R3, R4) and a Cramér–Rao bound backing it. *Medium-high.*
 4. **Calibrated parametric localization with reported accuracy and a near-optimal estimator**
@@ -94,16 +102,16 @@ Accuracy is quoted in data-qubit spacings.
 6. **Burst-aware decoding as such** (R7). *Low:* Q3DE, REI and Nayak et al. all have versions,
    and Nayak's gains are larger. It appears in the paper only as a downstream use.
 
-**Framing we intend to use:** *"Error correction as an imaging system."* Prior work asks "how do
+**Framing we intend to use (revised after review):** *"Quantum chip seismology."* Each stabilizer is a pixel, each logical patch is a seismometer *station*, and the chip is the *network*. Our resolution is sub-logical-qubit, about one data-qubit spacing. Earlier wording: *"Error correction as an imaging system."* Prior work asks "how do
 we survive bursts?". We ask "what do bursts tell us about the machine?", and show that the answer
 gets better as machines scale.
 
 ## 6. Candidate angles not yet pursued (open to critique)
 
-- **Earthquake early warning.** Phonons travel at ~km/s across centimetre-scale chips, so distant
+- **Earthquake early warning.** *(Demoted after review: acoustic phonons cross 1 cm of Si in ~1.2–1.7 µs, about one QEC round and faster than decoding latency. Only viable for >5 cm wafer-scale chips or for protecting long operations during the 100–500 µs quasiparticle recovery tail.)* Phonons travel at ~km/s across centimetre-scale chips, so distant
   patches are hit several rounds after near ones. Detect the leading edge and protect far patches
   *before* the burst arrives: pause lattice surgery, delay non-Clifford gates, pre-weight decoders.
-- **Population-level muon physics.** Single tracks are unresolvable (N1), but the information on
+- **Population-level muon physics.** *(Demoted after review: sub-millimetre tracks in a 0.5 mm wafer are swamped by Si(100) crystalline phonon focusing.)* Single tracks are unresolvable (N1), but the information on
   elongation adds up over thousands of events. Can the *distribution* of elongations recover the
   cos²θ zenith spectrum, a physics "smoking gun" on real data? Are there better observables, such
   as early-time ballistic caustics or onset ordering?
@@ -114,16 +122,39 @@ gets better as machines scale.
   correlated across modules break independence assumptions.
 - **Blind in-situ materials metrology.** Infer the burst footprint itself (phonon attenuation
   length, quasiparticle diffusion, recovery-time maps) with no dedicated sensors.
-- **Forensics.** Tell natural radiation from a deliberate fault-injection source (fixed position,
-  anomalous rate or spectrum).
+- **Forensics (promoted: the strongest angle per review).** Pose source finding as a
+  Neyman–Pearson / space-time *scan test*: a stationary uniform Poisson background (cosmic and
+  ambient) vs a localized excess (an accidental hot contaminant, or a deliberate fault-injection
+  attack on a cloud QPU). Minimal demonstration: time to detection at 1% false-alarm rate vs
+  signal-to-background ratio, for an array vs a single patch.
+- **Transmission (ray-path) tomography: real seismology.** Replace the local gain χ(x) with a
+  source-receiver model, where the attenuation between impact and qubit integrates an absorption
+  field α along the path. This can image a phonon trap **inside a gap with no qubits**, using
+  impacts on one side and patches on the other, like cross-well seismic tomography or CT. Fitting
+  footprint orientation could separate anisotropic ballistic phonon transport (Si(100) phonon
+  focusing) from isotropic diffusive quasiparticle transport.
+- **In-situ calorimetry and particle ID.** Unfold the burst-strength spectrum, corrected for
+  position-dependent efficiency, with standard regularized unfolding. Vertical muons give a Landau
+  peak (~150–200 keV in 0.5 mm Si), gammas a Compton continuum, surface ²¹⁰Po alphas a ~5.3 MeV
+  line. Output: what fraction of the error floor is muons (needs underground or veto), gammas
+  (needs shielding) or alphas (needs cleaner packaging).
+- **Active seismology ("thumper truck").** Inject controlled phonon/QP probes at known positions
+  and times (high-power readout pulses, flux-line heating, local microwave bursts) to calibrate the
+  substrate response. This breaks the susceptibility-vs-energy degeneracy, and it **survives gap
+  engineering**, since the probe strength is under our control.
+- **qLDPC codes as coded-aperture imaging.** Non-local checks multiplex distant regions, so an
+  impact gives a sparse, non-local syndrome signature, like a coded-aperture telescope. Code
+  locality trades spatial resolution against compressed-sensing coverage.
 
 ## 7. Path to a full paper
 
 **Working title options**
-- *"Every logical qubit is a pixel: quantum error correction as an in-situ particle detector and
-  substrate imager"*
-- *"Quantum chip seismology: imaging superconducting substrates with the syndromes of a running
-  quantum computer"*
+- **Preferred:** *"Quantum Chip Seismology: Zero-Overhead Fault Telemetry, Substrate
+  Diagnostics, and Cross-Patch Decoding from QEC Syndromes"* (systems venue)
+- Journal variant: *"Quantum chip seismology: imaging superconducting substrates with the
+  syndromes of a running quantum computer"*
+- *(Dropped: "Every logical qubit is a pixel". It undersells the resolution, because each
+  stabilizer is a pixel and each patch is a station.)*
 
 **Draft abstract (to sharpen).** Fault-tolerant quantum computers measure error syndromes
 continuously, but use them only for decoding. We show that the same syndromes form a dense sensor
@@ -155,7 +186,18 @@ double as continuous, hardware-free chip diagnostics.
 6. Decoding: logical error rate for static / own-patch / neighbour-informed / perfect-knowledge
    decoding.
 
-**Must-do before submission**
+**Must-do before the ACM QCS submission (from external review; cut speculative angles for QCS)**
+- [ ] **Non-circular footprint robustness:** generate data with a 2D phonon/QP
+      diffusion–absorption PDE (G4CMP if time allows) and invert with our parametric model.
+      This addresses the inverse-crime objection.
+- [ ] **Direct baselines:** REI-style centroid localization; Nayak-style field estimation for
+      decoding.
+- [ ] **Background-cluttered source finding (forensics scan test):** time to detection vs
+      signal-to-background ratio; minimum detectable activity.
+- [ ] **Neighbour-informed decoding stratified by impact geometry** (inside / gap / grazing).
+      The gain is expected only where the target patch sees just the tail.
+
+**Must-do before submission (general)**
 - [ ] Finish multi-patch tomography and neighbour-informed decoding (in progress).
 - [ ] **Burst-model robustness:** repeat key results with physically simulated footprints
       (phonon/quasiparticle transport) or several distinct burst models. Reviewers will attack
@@ -166,6 +208,10 @@ double as continuous, hardware-free chip diagnostics.
 - [ ] Sensitivity to layout (gap size, margins), burst duration and drift.
 
 **Would lift it to a top journal**
+- [ ] **Out-of-sample prediction on real hardware:** split real bursts chronologically into
+      halves A and B, infer a chip response, attenuation or recovery map from A, and show a
+      significant likelihood gain predicting the unseen footprints in B. Contrast a pre- and a
+      post-gap-engineering device.
 - [~] **Real-hardware validation:** bursts were found and coarsely localized in public data
       (R8). Still to do: full single-shot likelihood localization on real events; real-data
       multi-patch maps; a newer gap-engineered dataset with independently reported bursts as
@@ -183,6 +229,17 @@ double as continuous, hardware-free chip diagnostics.
   realistic footprints are in.
 
 ## 8. Known weaknesses and threats to validity
+
+- **Gap engineering may remove the signal (the top threat).** On gap-engineered chips, impacts
+  may no longer cause syndrome bursts (McEwen et al. 2024 report essentially none; others report
+  ~5× fewer). Possible answers:
+  1. Impact rate scales with substrate area: wafer-scale machines see 100–1000× more impacts.
+  2. R4: better qubits recover sensitivity to the weaker residual bursts.
+  3. Non-gap-engineered platforms and other qubit modalities.
+  4. *Measuring how well gap engineering works* is itself a use case.
+  5. Active seismology, which does not depend on natural bursts.
+
+  We need a quantitative answer, ideally on a gap-engineered dataset.
 
 - **Footprint realism.** The burst shape is phenomenological. Robustness so far: fitting the wrong
   family barely hurt in one test.

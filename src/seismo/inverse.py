@@ -133,14 +133,17 @@ class StepLocator:
                     best = Fit(float(X[i]), float(Y[i]), int(t0), float(s[i]), float(lam), gain)
         return best
 
-    def locate_refined(self, events, lo, hi, lams, shape="exp", w_site=None, step=2.0) -> Fit:
+    def locate_refined(self, events, lo, hi, lams, shape="exp", w_site=None, step=2.0, t_step=1) -> Fit:
+        """Coarse grid (spatial `step`, onset `t_step`) then a fine pass (0.5 spacing, onset +-t_step).
+        Defaults (step=2, t_step=1) reproduce the exp2-exp5 search; exp8/exp9 use step=3, t_step=2
+        (~4x faster) to fit cluster time limits."""
         xs = np.arange(lo, hi + 1e-9, step)
-        f = self.locate(events, xs, xs, range(self.n_rounds), lams, shape, w_site)
+        f = self.locate(events, xs, xs, range(0, self.n_rounds, t_step), lams, shape, w_site)
         if not np.isfinite(f.x0):
             return f
         fx = np.arange(f.x0 - step, f.x0 + step + 0.01, 0.5)
         fy = np.arange(f.y0 - step, f.y0 + step + 0.01, 0.5)
-        ft = range(max(0, f.t0 - 1), min(self.n_rounds, f.t0 + 2))
+        ft = range(max(0, f.t0 - t_step), min(self.n_rounds, f.t0 + t_step + 1))
         return self.locate(events, fx, fy, ft, (f.lam,), shape, w_site)
 
 
@@ -154,3 +157,20 @@ def locate_refined(events, dcoords, b, tau, lo, hi, n_rounds, lams=(3.0,), shape
     fy = np.arange(f.y0 - 2, f.y0 + 2.01, 0.5)
     ft = np.arange(max(0, f.t0 - 1), min(n_rounds, f.t0 + 2))
     return locate(events, dcoords, b, tau, fx, fy, ft, (f.lam,), shape, w)
+
+
+def rei_centroid(events, sites, site_of, n_rounds):
+    """REI-style baseline (Vallero et al. 2025, arXiv 2506.16834), adapted to a single shot.
+
+    Per-site defect rate over the whole window; keep sites with rate > alpha = 1/(rounds+1);
+    position = centroid of kept sites weighted by rate^2. Returns (x, y) or (nan, nan).
+    """
+    ns = len(sites)
+    k = np.bincount(site_of, weights=events, minlength=ns)
+    n = np.bincount(site_of, minlength=ns)
+    rate = k / np.maximum(n, 1)
+    keep = rate > 1.0 / (n_rounds + 1)
+    if keep.sum() < 2:
+        return np.nan, np.nan
+    w = rate[keep] ** 2
+    return float((w * sites[keep, 0]).sum() / w.sum()), float((w * sites[keep, 1]).sum() / w.sum())

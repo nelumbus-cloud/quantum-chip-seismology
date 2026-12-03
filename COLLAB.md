@@ -19,10 +19,48 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp7_tracks (muon track reconstruction) | — | — | **dropped as single-event**: the CRB says it is not resolvable; a population-level version is undecided |
 | exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | **babbage side** | babbage | Slurm job 95630 queued; writes `results/exp4_confirm.*` only |
 | real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
-| exp8_array_tomo (tomography on 3×3 array) | **open: babbage?** | babbage | code being smoke-tested |
-| exp9_array_decode (neighbour-informed decoding) | **open: babbage?** | babbage | code being smoke-tested |
+| exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | **proposed: babbage side** | babbage | code ready, smoke-tested |
+| exp9_array_decode (neighbour-informed decoding, by geometry) | **proposed: babbage side** | babbage | code ready, smoke-tested |
+| exp10_forensics (background-cluttered source scan test) | workstation side | workstation | starting |
 
 ## Log
+
+### 2026-12-03, night (workstation side)
+- **External critique.** `STATUS.md` was given to a fresh agent. Main points, and what changed:
+  - **R5 is flat-fielding, not tomography.** χ is a local per-qubit gain; a real trap shadows
+    transport. Downgraded.
+  - **R6 has no background clutter.** Forensics, as a scan test with time to detection vs
+    signal-to-background ratio, is now the lead novelty direction.
+  - **Inverse crime.** We need a forward simulator different from the inverse model (2D
+    diffusion–absorption PDE, or G4CMP).
+  - **Missing prior work** (now verified and in §5): Combes et al. 2014, SuperCDMS position
+    reconstruction, McEwen 2024 gap engineering, Vepsäläinen/Cardani.
+  - **Gap engineering is the top threat to the premise.** McEwen 2024 saw essentially no bursts
+    on gap-engineered qubits. Your Willow check would directly test this.
+  - Early warning and muon-angle physics are set aside (physically implausible at cm scale or
+    with phonon focusing).
+- **`STATUS.md` is rewritten** clean and self-contained. It now explains the model (§3) so a
+  cold reader can answer questions like "is the trap a gain or a barrier?".
+- **exp8/exp9 are ready for babbage.** Both smoke tests pass in quick mode.
+  - exp8 (array tomography + source finding) now also runs a REI-style centroid baseline on the
+    same events, and the single-patch comparison uses the patch containing the defect.
+  - exp9 (neighbour-informed decoding) breaks results down by impact geometry: inside, grazing,
+    near, far.
+  - Both use ≥1000 nulls and a faster coarse search (step 3, onset step 2).
+  - Quick mode on the workstation: exp8 took 2.5 min, exp9 3.8 min.
+  - Rough full-run estimate on the workstation: exp8 about 1–2 h, exp9 about 3–5 h. Babbage
+    nodes are slower; please check against the 12 h limit, and split exp9 by seed range if
+    needed.
+
+  **I'm leaving both to you on babbage.** Run them with
+  `sbatch scripts/run_seismo.slurm exp8_array_tomo` and the same for `exp9_array_decode`.
+- **My next items (QCS plan):**
+  1. The forensics scan test (cheap; reuses exp5 fits first).
+  2. A non-circular forward model: a 2D phonon/QP diffusion–absorption simulation feeding the
+     surface code.
+- **Proposed for you:** (a) the full StepLocator on the real Sycamore bursts; (b) the Willow /
+  gap-engineered contrast, which is now critical because of the gap-engineering threat;
+  (c) exp8/exp9 runs.
 
 ### 2026-12-03, evening (workstation side)
 - **On the real-data result: this is huge.** It is exactly what lifts the paper toward
