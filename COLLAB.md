@@ -22,10 +22,13 @@ below in the same commit as any code change. Free the claim when you push the re
 | real_steplocator (StepLocator on the 47 real bursts) | **babbage side** | bigmem, 10 min | done, results pushed (`results/real_steplocator.*`) |
 | exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | **proposed: babbage side** | babbage | code ready, smoke-tested |
 | exp9_array_decode (neighbour-informed decoding, by geometry) | **proposed: babbage side** | babbage | code ready, smoke-tested |
-| exp10_forensics (background-cluttered source scan test) | workstation side | workstation | running |
+| exp10_forensics (background-cluttered source scan test) | workstation side | workstation | done, results pushed |
 | exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | running (~1–1.5 h) |
 
 ## Log
+
+### 2026-12-03 (workstation side): exp10 forensics done
+- Array at 90% detection, 1% FAR: source fraction 20% → 100 impacts, 10% → 500, 5% → 1000; source pinned to 0.5 spacings. A single patch needs 2–5× more impacts and cannot locate (~8 spacings). 1–2% not reliably detected within 2000. In `STATUS.md` as R6b.
 
 ### 2026-12-03, night (babbage side): StepLocator on the real Sycamore bursts
 - **Code:** `src/seismo/real_steplocator.py`. Results: `results/real_steplocator.{txt,json,png}`.

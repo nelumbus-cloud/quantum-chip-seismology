@@ -111,6 +111,7 @@ invert with an exponential one) and the real-data first pass (R8).
 | **R4** | **Better qubits make better detectors, mostly for weak bursts.** | Lowering p0 from 3×10⁻³ to 10⁻⁴ halves the CRB for weak bursts (A = 0.01: 6.1 → 3.1 spacings) and barely changes strong ones (A = 0.1: 1.03 → 0.87). |
 | **R5** | **Flat-fielding of local susceptibility works (not tomography).** | Single distance-11 patch, hidden χ map with a low-χ stripe and a high-χ disk: the recovered map correlates with the truth at 0.59 (25 impacts), 0.74 (100) and 0.80 (600). Region classification is still coarse. Caveat: see §3. A local high-χ "defect" may already be visible in quiet-time syndrome statistics. |
 | **R6** | **A hidden source can be located, without background clutter so far.** | A 3×3 array with 40% of impacts clustered around a source in a gap between patches, with no patch above it: located to **0.8 spacings from 25 impacts and 0.22 from 400**. A single patch cannot (~9). **Not yet tested:** a realistic uniform background with a weak source, minimum detectable activity. Physical regime: only emitters very close to the chip (interposer or packaging, or surface α/β) give compact clusters. Ambient gammas have cm-scale mean free paths in Si and look uniform. |
+| **R6b** | **Forensics against background clutter: the array detects and pins a weak source; a single patch cannot locate it.** | A source in a gap between patches on top of a uniform impact background, with a scan test (likelihood ratio for uniform + cluster vs uniform, maximized over position and width; threshold from background-only streams at **1% false-alarm rate**). Detection and localization errors are resampled per chip region from the measured pipeline (R3). **Array, 90% detection:** a source contributing 20% as many impacts as the background is caught after 100 impacts, 10% after 500, 5% after 1,000. Once detected, the source is located to **0.5 spacings**. **Single patch:** needs 2–5× more impacts and **cannot locate** the source (error ~8 spacings); it only senses a rate excess. **1–2% sources:** not reliably detected within 2,000 impacts (36% at 2% and 2,000). *For scale:* an unmitigated chip of this size sees roughly 0.1–0.5 impacts/s, so 1,000 impacts is about 0.5–3 hours. *Caveats:* the null density is uniform, not yet weighted by position-dependent detection efficiency (which should raise power); errors are resampled from a few hundred measured events. |
 | **R7** | **Burst-aware decoding helps at larger distance.** | Distance 11, A ≥ 0.05: logical error rate falls from 9.2% to 6.3% when the decoder is reweighted around the impact located from the same shot (paired test p = 0.003). Perfect knowledge of the impact gives 5.9%. Distance 7: no gain even with perfect knowledge, because the burst covers the whole patch. A pre-registered replication with ~4× more shots and distance 15 is running. |
 | **R8** | **Real hardware data contains localizable bursts (first pass).** | A public 2022 superconducting-processor QEC dataset (before gap engineering), with shots in acquisition order, so a burst appears as consecutive high-activity shots decaying over ~200 shots. **Distance-25 repetition code** (500k shots): 4 bursts, 3 impact-like, whose fitted footprint centres are at **distinct positions**, one inside the array and two off it. **Surface-code runs** (distances 3 and 5): 44 bursts in 39 of 130 runs, a rate consistent with the repetition code. **Control:** shuffling shot order removes all bursts. Within a shot, bursts are step-like, as our model assumes. *Caveats:* coarse least-squares fits, not yet the full likelihood; the shot rate is inferred. |
 | **N1** | **Negative result: single-event muon tracks are not resolvable.** | An inclined muon should elongate the footprint, but the CRB shows the ~3-spacing footprint swamps the track. Elongation becomes resolvable only beyond ~75° zenith, where muons are rare. |
@@ -143,9 +144,10 @@ invert with an exponential one) and the real-data first pass (R8).
 
 ## 6. Novelty claims, as they stand now
 
-1. **Source localization and fault-injection forensics from QEC data.** *High*, provided it holds
-   up against realistic background clutter (planned: a scan test, time to detection vs
-   signal-to-background ratio).
+1. **Source localization and fault-injection forensics from QEC data.** *High.* It holds up
+   against background clutter down to ~5% source fraction (R6b), and only an array can locate the
+   source. Open: efficiency-weighted statistic, weaker sources, a sequential (onset) version for
+   deliberate injection.
 2. **A tiled chip as an impact-detector array, with a CRB-backed scaling law** (R2–R4).
    *Medium-high.*
 3. **Calibrated parametric localization with reported accuracy, near-optimal** (R1, R2).
@@ -225,8 +227,9 @@ correction can double as continuous, hardware-free chip telemetry.
    parametric locator. Full G4CMP-based simulation would strengthen this further.
 2. **Baselines:** a REI-style centroid for localization; Nayak-style field estimation for
    decoding.
-3. **Forensics with background clutter:** detection power at 1% false-alarm rate vs
-   signal-to-background ratio, for an array vs a single patch; minimum detectable activity.
+3. **Forensics with background clutter:** first pass done (R6b). Next: an efficiency-weighted
+   GLRT, per-event localization covariance, weaker sources (0.5–2%), and a sequential version for
+   sudden-onset injection.
 4. **Neighbour-informed decoding by impact geometry.**
 5. **Real data:** the full likelihood locator on real bursts.
 
