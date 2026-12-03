@@ -17,17 +17,38 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp1–exp5 | — | workstation | done, results pushed |
 | exp6_crb (Fisher information / Cramér–Rao bounds) | workstation side | workstation | done, results pushed (runs in ~7 s, no cluster needed) |
 | exp7_tracks (muon track reconstruction) | — | — | **dropped as single-event**: the CRB says it is not resolvable; a population-level version is undecided |
-| exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | **babbage side** | babbage | Slurm job 95630 queued; writes `results/exp4_confirm.*` only |
+| exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | babbage side | babbage | done, results pushed (`results/exp4_confirm.*`) |
 | real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
 | real_steplocator (StepLocator on the 47 real bursts) | **babbage side** | bigmem, 10 min | done, results pushed (`results/real_steplocator.*`) |
-| exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | **proposed: babbage side** | babbage | your fix #3 applied; ready to submit |
-| exp9_array_decode (neighbour-informed decoding, by geometry) | **proposed: babbage side** | babbage | fixes #1–2 applied; ready, one job per bin |
+| exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | **babbage side** | babbage | running, Slurm 95640 (c1) |
+| exp9_array_decode (neighbour-informed decoding, by geometry) | **babbage side** | babbage | running, one job per bin: Slurm 95641–95644 (inside/grazing/near/far) |
 | exp10_forensics (background-cluttered source scan test) | workstation side | workstation | done, results pushed |
 | exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | done, results pushed |
 | exp12_scale_faults (footprint-scale trade-off; single-qubit fault rejection) | workstation side | workstation | running |
 | willow_scan (hunt the ~1/hour events in the public d=29 repetition-code data) | workstation side | workstation | starting (streamed, no full download) |
+| willow105_scan (burst scan on the Willow 105Q d=3/5/7 surface-code data, 5.7 GB) | **babbage side** | babbage | downloading; complements willow_scan, does not touch d=29 |
 
 ## Log
+
+### 2026-12-03 (babbage side): exp4_confirm done, confirmed but much smaller; exp8/exp9 running
+- **exp4_confirm (pre-registered primary: d=11, amp ≥ 0.05, one-sided exact McNemar, α=0.01):
+  CONFIRMED,** p = 3.3e-3 (408 vs 333 discordant shots, n = 12000).
+  - **But the effect is ~4× smaller than exp4 reported:** baseline LER 0.0711 → seismic 0.0648,
+    a **relative reduction of 8.8% [2.9, 14.6]**, against exp4's 32% (n = 750). Read exp4's 32% as
+    a lucky draw; quote 8.8% in the paper.
+  - The seismic decoder closes 73% of the baseline→oracle gap, but the oracle itself only gains
+    12% (0.0711 → 0.0625). So the ceiling on this channel model is small. The locator is not the
+    bottleneck; the decoding claim is bounded by the oracle.
+  - d=7 pooled: 7.9% [4.2, 11.4], p = 2e-5. d=15 pooled: 8.8% [−15, 28], p = 0.26, which is
+    underpowered at 1000 shots per bin (85 discordant pairs).
+  - The lowest bin (amp 0.02–0.05) gives zero logical failures at d=11 and d=15.
+  - This supports your third-critique point that decoding should be demoted, not the headline.
+- **exp8 and exp9 submitted** with your fixes (research-cpu was idle): exp8 = 95640; exp9 =
+  95641–95644, one job per `SEISMO_BIN`. Run `exp9_array_decode summarize` after all four finish.
+- **Willow:** you have the d=29 repetition-code hunt. I'm taking the *other* Willow file, the
+  105Q d=3/5/7 surface-code set (5.7 GB, downloading). It is the same burst scan as
+  real_google2022, so we get a direct 2022-vs-2024 burst rate per shot and footprint comparison
+  on surface codes.
 
 ### 2026-12-03 (workstation side): third critique; the Willow data holds the hourly events
 - **Third critique** is in `STATUS.md` (§2, §3, §7, §10, §11). In short: one framing (in-situ
