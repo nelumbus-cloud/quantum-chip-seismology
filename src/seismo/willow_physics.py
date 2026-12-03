@@ -67,6 +67,28 @@ def coincidences(B):
     return sp, n * (p[:-1] * p[1:]).sum(), tl, (n - 1) * (p ** 2).sum()
 
 
+def trace3(e, raw, idx):
+    """Previous, peak and next shot concatenated (rounds x sites; the inter-shot gap is short, see the
+    lead figure) and the onset index: first round where the 50-round mean reaches twice the baseline,
+    refined to the best Poisson change point within +-50 rounds. Returns (B, onset, baseline per site)."""
+    pk = e["shot"]
+    pre = [bits(raw[idx.index(s)]) for s in range(pk - 3, pk - 1) if s in idx]
+    base_site = np.mean([b.mean(0) for b in pre], 0)
+    B = np.concatenate([bits(raw[idx.index(s)]) for s in (pk - 1, pk, pk + 1) if s in idx])
+    tot = B.sum(1).astype(float)
+    m50 = np.convolve(tot, np.ones(50) / 50, "valid")
+    first = int(np.argmax(m50 >= 2 * base_site.sum()))
+    cs = np.cumsum(tot)
+    best, t0 = -np.inf, first
+    for t in range(max(20, first - 50), min(len(tot) - 20, first + 50)):
+        a, b_ = cs[t - 1], cs[-1] - cs[t - 1]
+        m1, m2 = a / t, b_ / (len(tot) - t)
+        ll = a * np.log(max(m1, 1e-9)) - a + b_ * np.log(max(m2, 1e-9)) - b_
+        if ll > best:
+            best, t0 = ll, t
+    return B, t0, base_site
+
+
 def main():
     ev = json.load(open(os.path.join(ROOT, "results/willow_events.json")))
     unc = os.path.join(ROOT, "results/willow_uncert.json")
@@ -74,27 +96,23 @@ def main():
     xy = np.array(ev["site_xy"])
     big = sorted([e for e in ev["events"] if e["z_total"] >= Z_BIG], key=lambda e: -e["z_total"])
     L = ["1-3. per large event (rates per round summed over the 28 detectors)",
-         f"{'event':>12} {'best':>7} {'t_scale':>7} {'dLL rec-exp':>11} {'dLL rec-box':>11} | "
+         f"{'event':>12} {'onset':>6} {'best':>7} {'t_scale':>7} {'dLL rec-exp':>11} {'dLL rec-box':>11} | "
          f"{'space x':>7} {'(base)':>6} {'time x':>6} {'(base)':>6} | {'rho 2D':>6} {'rho chain':>9} {'fold exc':>8} {'far exc':>8}"]
     res = []
     for e in big:
         d = np.load(os.path.join(SCAN, f"{e['block']}.npz"))
         raw, idx = d["raw"], list(d["raw_idx"])
-        pk, t0 = e["shot"], e["onset_round"]
-        pre = [bits(raw[idx.index(s)]) for s in range(pk - 3, pk) if s in idx]
-        Bpk, Bnx = bits(raw[idx.index(pk)]), bits(raw[idx.index(pk + 1)]) if pk + 1 in idx else None
-        base_site = np.mean([b.mean(0) for b in pre], 0)
+        pk = e["shot"]
+        B3, t0, base_site = trace3(e, raw, idx)
+        pre = [bits(raw[idx.index(s)]) for s in range(pk - 3, pk - 1) if s in idx]
         base = float(base_site.sum())
-        # 1. decay
-        y = Bpk[t0:].sum(1).astype(float)
+        # 1. decay (from the corrected onset, across shot boundaries)
+        y = B3[t0:].sum(1).astype(float)
         t = np.arange(len(y), dtype=float)
-        if Bnx is not None:
-            y = np.r_[y, Bnx.sum(1)]
-            t = np.r_[t, len(t) + np.arange(N_ROUND)]
         fits = fit_decay(y, base, t)
         bk = max(fits, key=lambda k: fits[k][0])
         # 2. coincidences: event window = onset .. onset + 300 rounds of the peak shot
-        w = Bpk[t0:t0 + 300]
+        w = B3[t0:t0 + 300]
         sp, spe, tl, tle = coincidences(w)
         bs = [coincidences(b) for b in pre]
         sp_b = sum(c[0] for c in bs) / max(sum(c[1] for c in bs), 1e-9)
@@ -111,14 +129,14 @@ def main():
         fe = float(exc[fold].mean()) if fold.any() else np.nan
         fa = float(exc[far].mean()) if far.any() else np.nan
         name = f"{e['block']}:{pk}"
-        L.append(f"{name:>12} {bk:>7} {fits[bk][1]['t_scale']:>7.0f} {fits['recomb'][0] - fits['exp'][0]:>11.1f} "
+        L.append(f"{name:>12} {t0 - N_ROUND:>6} {bk:>7} {fits[bk][1]['t_scale']:>7.0f} {fits['recomb'][0] - fits['exp'][0]:>11.1f} "
                  f"{fits['recomb'][0] - fits['boxcar'][0]:>11.1f} | {sp / spe:>7.2f} {sp_b:>6.2f} {tl / tle:>6.2f} {tl_b:>6.2f} | "
                  f"{r2:>6.2f} {rc:>9.2f} {fe:>8.3f} {fa:>8.3f}")
-        res.append(dict(event=name, decay={k: v[1] | dict(ll=v[0]) for k, v in fits.items()}, best=bk,
+        res.append(dict(event=name, onset3=int(t0) - N_ROUND, decay={k: v[1] | dict(ll=v[0]) for k, v in fits.items()}, best=bk,
                         space_ratio=sp / spe, space_ratio_base=sp_b, time_ratio=tl / tle, time_ratio_base=tl_b,
                         rho_2d=r2, rho_chain=rc, fold_exc=fe, far_exc=fa, hottest=h, excess=exc.tolist(),
                         trace=y.tolist(), base=base))
-    L += ["  t_scale in rounds (~1 us each); 'space x' / 'time x' = observed / independent-expected coincidences in the",
+    L += ["  onset = round within the peak shot (negative: in the preceding shot); t_scale in rounds (~1 us each); 'space x' / 'time x' = observed / independent-expected coincidences in the",
           "  300 rounds after onset; rho = Spearman correlation of per-site excess with closeness to the hottest site",
           "  in 2D vs along the chain; fold exc = mean excess (firings/round) on chain-distant (|di|>=5) but 2D-near (<=2)",
           "  sites; far exc = chain-distant and 2D-far (>4).", "", "4. basis split (equal exposure, 100 blocks each)"]
