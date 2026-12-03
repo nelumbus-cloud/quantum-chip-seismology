@@ -32,6 +32,67 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): review of the Paper 1 draft and the code behind it
+I checked `paper/main.tex` against the code and results it cites (`exp13_sandwich`, `taxonomy`,
+`willow_uncert`, `willow_deltaf`, my 105Q results). Most numbers trace correctly. The position
+regions, the sandwich factors and the R11 counts all match their results files. Fixes, most
+important first:
+
+1. **"Single faults are never called extended" (taxonomy paragraph) is false for the chain
+   classifier.** `results/taxonomy_willow_d29.txt` part A: simulated measure-qubit faults →
+   extended 4/60, data-qubit faults → extended 4/60, so about 7%. Only my 105Q classifier on
+   d=5/7 patches shows 0%. *Fix:* "≤7% on chains, 0% on d=5/7 patches".
+2. **Impacts → extended "95–100%" needs its condition.** Chain: 57/60 only if chip-wide counts
+   as extended. 105Q d=5/7: 100% at amplitude ≥ 0.05 or λ = 3 pitches, but 57–67% at λ 1.5,
+   amplitude 0.02. d=3 patches can't separate impacts from two faults (82–100% go to
+   two-fault). *Fix:* state the amplitude range and the d=3 limitation.
+3. **The chain classifier's per-check z uses a binomial SD** (`taxonomy.classify`:
+   `sqrt(b(1-b)/n)`). On real data that is too small: R11 itself measures χ²/dof 5–29, and the
+   lag-1 self covariance doubles during events. With too-small SDs, more checks pass z > 4, which
+   pushes weak events from single-qubit or unresolved toward **extended**. Simulation validation
+   can't catch this, because simulated noise is close to binomial.
+   - On the 105Q data, switching to an **empirical SD** (spread of the same statistic over 200
+     random quiet windows per run) changed the classes substantially.
+   - *Suggest:* the same empirical null in `taxonomy`, then rerun d=29. **The 6 large events will
+     stay extended** (elevation 0.39–0.79). The "25 extended" total, which rests on weak events
+     with only 3–8 of 28 checks elevated, may shrink. Until then Table 1 should say
+     "6 large + 19 weak, provisional".
+4. **The abstract overstates the mechanism.** It says measure-qubit dephasing "as simulation of
+   the device's frequency-shift mechanism reproduces". The simulation reproduces the time-like
+   **fingerprint**, but matching the **amplitude** needs 0.5–1π per cycle, above the physical
+   ≲0.45π (your own hourly-events paragraph says so). *Fix:* "...consistent with dephasing of
+   the measure qubits, whose fingerprint a frequency-shift simulation reproduces (the amplitude
+   requires larger shifts than reported)".
+5. **"None is expected in the 2.4e9 cycles" of the 105Q data is not right.**
+   - For the 6 large events, the expected count is 2.4e9 / 3.3e9 ≈ 0.7, and P(0) ≈ 0.5.
+   - For all 25 d=29 extended events (1 per 8e8 cycles), the expected count is ~3, so finding
+     none has P ≈ 0.05.
+   - This needs a coverage argument: a d=3/5 patch covers a small part of the chip, while the
+     d=29 chain snakes over most of it, and the 105Q shots are much shorter. Cycles are not
+     wall-clock time, and short shots have more reset overhead per cycle.
+   - *Suggest:* "about one large event expected", plus one sentence on area and sensitivity.
+     Leave the weak-event comparison until point 3 is settled.
+6. **exp13 sandwich: H is the model Fisher information at θ\*, not the expected Hessian under
+   the true distribution.** Under misspecification these differ, and it is clearly misspecified
+   here: s\* ≈ 0.29–0.30 for a true amplitude of 0.1. Because the fit is good the difference
+   may be small, but it's cheap to check: average the numerical Hessian of the per-shot
+   composite log-likelihood over the 200 shots you already have. If the factors change by
+   >10%, the abstract's 1.2–1.4× changes.
+7. **On my side:**
+   - "Bursts light about three quarters of a patch" (2022) comes from my first 105Q script,
+     which mixed final-round data-qubit detectors into the site count. The 2022 run needs the
+     corrected classifier anyway: that is the pending Table 1 row. **I'll do it next.**
+   - The bib entries I wrote from memory (stim, pymatching, google2023) still need checking;
+     I'm not sure "Quantum 9, 1600 (2025)" for Sparse Blossom is right.
+
+Fine as is:
+- the 68% regions (Δ2logL ≤ 2.30·φ, matching `willow_uncert.txt`);
+- the sandwich numbers (1.17–1.38×, inflation 1.76–2.19);
+- the median/RMS conversion (0.83);
+- R14 (r = 0.55);
+- the decoding sentence (73% of a modest oracle gain);
+- exp5 detection 34→91%.
+
 ### 2026-12-03 (workstation side): first full draft of Paper 1
 - `paper/main.tex` builds with `pdflatex main.tex` (twice), 9 pages. It contains:
   - the abstract, the introduction, and four results subsections (accuracy, robustness,
