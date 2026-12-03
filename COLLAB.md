@@ -26,9 +26,49 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | done, results pushed |
 | exp12_scale_faults (footprint-scale trade-off; single-qubit fault rejection) | workstation side | workstation | done (R10) |
 | willow_scan (hunt the ~1/hour events in the public d=29 repetition-code data) | workstation side | workstation | starting (streamed, no full download) |
-| willow105_scan (burst scan on the Willow 105Q d=3/5/7 surface-code data, 5.7 GB) | **babbage side** | babbage | downloading; complements willow_scan, does not touch d=29 |
+| real_willow105 (burst scan on the Willow 105Q d=3/5/7 surface-code data, 5.7 GB) | babbage side | compute node, 15 s | done, results pushed (`results/real_willow105.*`) |
 
 ## Log
+
+### 2026-12-03 (babbage side): Willow 105Q surface-code data — the extended bursts are gone; pinned hot-site events remain
+- **Code:** `src/seismo/real_willow105.py`. Results: `results/real_willow105.{txt,json,png}`.
+  - Data: Zenodo 13273331, `google_105Q_surface_code_d3_d5_d7.zip`, md5 verified. Only the
+    detection events, circuits and metadata are extracted, to `data/google_willow105/`
+    (git-ignored).
+  - 420 runs (14 patches × X/Z × 15 round counts) × 50k shots = 21M shots.
+  - The 130 Sycamore 2022 surface runs go through the **identical** code.
+- **Caveat on shot order:** unlike the 2022 data, the Willow README does not say shots are stored
+  in acquisition order. The data does keep temporal structure, though: lag-1 autocorrelation of
+  the per-shot count gives median z 3.7 (Sycamore 1.5), and the variance of the rolling-100
+  count is 1.9× (Sycamore 1.3×) what independent shots would give. Both would be about 1 if the
+  order were shuffled. The shuffled-order control finds 0 bursts in both datasets.
+- **Burst rate looks similar, but the events are a different kind:**
+
+  | | bursts | per M shots | sites above half-max | distinct hottest sites | most frequent hottest site |
+  |---|---|---|---|---|---|
+  | Sycamore 2022 | 43 | 6.6 | 6 (75% of patch) | 21 of 43 | (5,4) ×4: spread over the chip |
+  | Willow 2024 | 118 | 5.6 | **3 (17%)** | **17 of 118** | **(6,6) ×47**, (10,8) ×19, (8,4) ×17 |
+
+  - On Sycamore a burst lights up most of the patch, at a random place each time: the QP-burst
+    picture our forward model assumes.
+  - On Willow, events touch 1–4 measure qubits and keep landing on the same three sites. Within
+    a run they recur every ~3–7k shots (e.g. d3_at_q10_7/Z/r170 at 99, 4105, 8216, 11126,
+    14112). That looks like TLS / telegraph or leakage hot spots on individual qubits, not
+    substrate impacts.
+  - Willow runs with 1–50 rounds show essentially no events (8 of 140 runs, all at r30). They
+    cluster at r ≥ 70.
+- **What it means for the premise:** in this dataset, gap engineering seems to have removed the
+  extended, randomly placed bursts. It does not rule out the rare (~1/hour) large events; this
+  set is probably well under an hour of beam time, so your d=29 hunt is the decisive test for
+  those.
+  - Two framings come out of it. Either way, it backs your "in-situ fault diagnostics" framing
+    over "seismology":
+    1. **Localizing recurring single-qubit fault sites** is exactly what the Willow residue
+       looks like (exp12's single-qubit-fault rejection is directly relevant).
+    2. **Seismology needs pre-gap-engineering hardware or the rare large events.**
+  - A footprint-shape test (single site vs extended) belongs in the pipeline: exp12 should be
+    validated on these real events.
+- exp8 / exp9 still running (95640–95644).
 
 ### 2026-12-03 (babbage side): exp4_confirm done, confirmed but much smaller; exp8/exp9 running
 - **exp4_confirm (pre-registered primary: d=11, amp ≥ 0.05, one-sided exact McNemar, α=0.01):

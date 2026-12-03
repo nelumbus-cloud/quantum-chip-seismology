@@ -1,0 +1,140 @@
+Burst scan, identical code for both datasets: rolling(100) robust z > 8.0, bursts >2000 shots apart; control = same scan on a random shot order.
+Order check: lag-1 autocorrelation of per-shot counts (z = r*sqrt(n); ~N(0,1) if order is random);
+fano_roll = var(rolling-100 mean) / (var(count)/100); 1 if shots are independent.
+
+                         dataset  runs     shots bursts  shuf runs w/  /Mshot lag1 z med frac z>3 fano med
+   2022 Sycamore surface (d3/d5)   130   6500000     43     0      39    6.62        1.5     0.26     1.27
+  2024 Willow surface (d3/d5/d7)   420  21000000    118     0      47    5.62        3.7     0.54     1.87
+                      Willow d=3   270  13500000     81     0      25    6.00        2.2     0.42     1.44
+                      Willow d=5   120   6000000     32     0      18    5.33        8.0     0.77     3.45
+                      Willow d=7    30   1500000      5     0       4    3.33       10.8     0.77     3.52
+
+Burst footprints (excess per-site rate in the 200 shots after onset vs quiet shots):
+                         dataset sites>half-max frac of patch distinct hottest sites  top hottest (count)
+   2022 Sycamore surface (d3/d5)              6          0.75                     21  (5,4) x4, (5,8) x4, (6,7) x4
+  2024 Willow surface (d3/d5/d7)              3          0.17                     17  (6,6) x47, (10,8) x19, (8,4) x17
+                      Willow d=3              2          0.17                     15  (6,6) x41, (10,8) x12, (8,4) x7
+                      Willow d=5              3          0.08                      9  (8,4) x7, (6,6) x6, (10,8) x6
+                      Willow d=7              4          0.06                      3  (8,4) x3, (8,6) x1, (10,8) x1
+
+Willow runs with a burst:
+                 d3_at_q10_7/Z/r170 shot     99 (onset     40)  +64.4 det/shot (mean 89.4)  max site excess 0.103  sites >half-max 17%
+                 d3_at_q10_7/Z/r170 shot   4105 (onset   4048)  +45.0 det/shot (mean 89.4)  max site excess 0.118  sites >half-max 8%
+                 d3_at_q10_7/Z/r170 shot   8216 (onset   8168)  +58.7 det/shot (mean 89.4)  max site excess 0.109  sites >half-max 8%
+                 d3_at_q10_7/Z/r170 shot  11126 (onset  11067)  +38.5 det/shot (mean 89.4)  max site excess 0.101  sites >half-max 8%
+                 d3_at_q10_7/Z/r170 shot  14112 (onset  14062)  +58.5 det/shot (mean 89.4)  max site excess 0.101  sites >half-max 17%
+                  d3_at_q10_7/Z/r70 shot   5698 (onset   5688)  +27.4 det/shot (mean 35.6)  max site excess 0.058  sites >half-max 17%
+                  d3_at_q10_7/Z/r70 shot   8533 (onset   8478)  +22.0 det/shot (mean 35.6)  max site excess 0.080  sites >half-max 17%
+                  d3_at_q10_7/Z/r70 shot  15652 (onset  15597)  +31.1 det/shot (mean 35.6)  max site excess 0.096  sites >half-max 17%
+                  d3_at_q10_7/Z/r70 shot  21391 (onset  21342)  +19.8 det/shot (mean 35.6)  max site excess 0.126  sites >half-max 8%
+                  d3_at_q10_7/Z/r70 shot  24727 (onset  24674)  +29.5 det/shot (mean 35.6)  max site excess 0.145  sites >half-max 17%
+                  d3_at_q10_7/Z/r90 shot   4677 (onset   4636)  +33.8 det/shot (mean 43.9)  max site excess 0.096  sites >half-max 8%
+                  d3_at_q10_7/Z/r90 shot  10837 (onset  10789)  +39.1 det/shot (mean 43.9)  max site excess 0.107  sites >half-max 17%
+                  d3_at_q10_7/Z/r90 shot  13923 (onset  13867)  +39.8 det/shot (mean 43.9)  max site excess 0.204  sites >half-max 17%
+                  d3_at_q6_7/X/r110 shot   6763 (onset   6761)  +23.8 det/shot (mean 68.1)  max site excess 0.035  sites >half-max 17%
+                  d3_at_q6_7/X/r110 shot  28112 (onset  28054)  +21.5 det/shot (mean 68.1)  max site excess 0.042  sites >half-max 8%
+                  d3_at_q6_7/X/r110 shot  41567 (onset  41487)  +19.7 det/shot (mean 68.1)  max site excess 0.060  sites >half-max 17%
+                  d3_at_q6_7/X/r130 shot  21525 (onset  21478)  +29.6 det/shot (mean 81.2)  max site excess 0.050  sites >half-max 8%
+                  d3_at_q6_7/X/r130 shot  34081 (onset  34067)  +29.8 det/shot (mean 81.2)  max site excess 0.007  sites >half-max 25%
+                  d3_at_q6_7/X/r130 shot  46819 (onset  46772)  +28.0 det/shot (mean 81.2)  max site excess 0.034  sites >half-max 33%
+                  d3_at_q6_7/X/r150 shot   4906 (onset   4759)  +37.9 det/shot (mean 91.5)  max site excess 0.099  sites >half-max 25%
+                  d3_at_q6_7/X/r150 shot  12455 (onset  12400)  +39.3 det/shot (mean 91.5)  max site excess 0.081  sites >half-max 42%
+                  d3_at_q6_7/X/r150 shot  15736 (onset  15656)  +39.3 det/shot (mean 91.5)  max site excess 0.097  sites >half-max 25%
+                  d3_at_q6_7/X/r150 shot  23469 (onset  23410)  +40.6 det/shot (mean 91.5)  max site excess 0.064  sites >half-max 25%
+                  d3_at_q6_7/X/r150 shot  30195 (onset  30032)  +41.0 det/shot (mean 91.5)  max site excess 0.096  sites >half-max 33%
+                  d3_at_q6_7/X/r150 shot  39948 (onset  39890)  +38.7 det/shot (mean 91.5)  max site excess 0.062  sites >half-max 42%
+                  d3_at_q6_7/X/r170 shot  15986 (onset  15936)  +30.6 det/shot (mean 107.4)  max site excess 0.048  sites >half-max 25%
+                  d3_at_q6_7/X/r170 shot  30627 (onset  30465)  +32.4 det/shot (mean 107.4)  max site excess 0.068  sites >half-max 17%
+                  d3_at_q6_7/X/r170 shot  43445 (onset  43318)  +34.9 det/shot (mean 107.4)  max site excess 0.094  sites >half-max 25%
+                  d3_at_q6_7/X/r170 shot  49211 (onset  49098)  +34.2 det/shot (mean 107.4)  max site excess 0.076  sites >half-max 8%
+                  d3_at_q6_7/X/r190 shot   1768 (onset   1651)  +41.7 det/shot (mean 119.6)  max site excess 0.058  sites >half-max 25%
+                  d3_at_q6_7/X/r190 shot   7664 (onset   7437)  +39.2 det/shot (mean 119.6)  max site excess 0.078  sites >half-max 8%
+                  d3_at_q6_7/X/r190 shot  17881 (onset  17854)  +41.8 det/shot (mean 119.6)  max site excess 0.038  sites >half-max 17%
+                  d3_at_q6_7/X/r190 shot  23646 (onset  23339)  +41.5 det/shot (mean 119.6)  max site excess 0.076  sites >half-max 8%
+                  d3_at_q6_7/X/r190 shot  35589 (onset  35540)  +38.7 det/shot (mean 119.6)  max site excess 0.054  sites >half-max 17%
+                  d3_at_q6_7/X/r190 shot  42127 (onset  42061)  +39.4 det/shot (mean 119.6)  max site excess 0.076  sites >half-max 17%
+                  d3_at_q6_7/X/r210 shot  11744 (onset  11528)  +42.3 det/shot (mean 119.1)  max site excess 0.073  sites >half-max 17%
+                  d3_at_q6_7/X/r250 shot   6750 (onset   6632)  +46.6 det/shot (mean 141.2)  max site excess 0.062  sites >half-max 25%
+                  d3_at_q6_7/X/r250 shot  39584 (onset  39491)  +48.6 det/shot (mean 141.2)  max site excess 0.073  sites >half-max 25%
+                  d3_at_q6_7/Z/r110 shot  27334 (onset  27290)  +24.6 det/shot (mean 67.3)  max site excess 0.035  sites >half-max 25%
+                  d3_at_q6_7/Z/r130 shot   2595 (onset   2531)  +25.4 det/shot (mean 80.7)  max site excess 0.043  sites >half-max 25%
+                  d3_at_q6_7/Z/r130 shot  22428 (onset  22391)  +23.6 det/shot (mean 80.7)  max site excess 0.019  sites >half-max 17%
+                  d3_at_q6_7/Z/r130 shot  25428 (onset  25362)  +32.2 det/shot (mean 80.7)  max site excess 0.077  sites >half-max 8%
+                  d3_at_q6_7/Z/r130 shot  27431 (onset  27359)  +29.0 det/shot (mean 80.7)  max site excess 0.062  sites >half-max 25%
+                  d3_at_q6_7/Z/r130 shot  49614 (onset  49565)  +28.6 det/shot (mean 80.7)  max site excess 0.077  sites >half-max 25%
+                  d3_at_q6_7/Z/r150 shot   8588 (onset   8483)  +39.9 det/shot (mean 91.6)  max site excess 0.093  sites >half-max 33%
+                  d3_at_q6_7/Z/r150 shot  38898 (onset  38849)  +47.6 det/shot (mean 91.6)  max site excess 0.101  sites >half-max 25%
+                  d3_at_q6_7/Z/r150 shot  40899 (onset  40833)  +39.2 det/shot (mean 91.6)  max site excess 0.068  sites >half-max 25%
+                  d3_at_q6_7/Z/r170 shot   6400 (onset   6254)  +33.0 det/shot (mean 107.6)  max site excess 0.088  sites >half-max 17%
+                  d3_at_q6_7/Z/r170 shot  28810 (onset  28767)  +34.1 det/shot (mean 107.6)  max site excess 0.030  sites >half-max 8%
+                  d3_at_q6_7/Z/r170 shot  41300 (onset  41221)  +33.8 det/shot (mean 107.6)  max site excess 0.072  sites >half-max 8%
+                  d3_at_q6_7/Z/r170 shot  47166 (onset  47150)  +36.8 det/shot (mean 107.6)  max site excess 0.014  sites >half-max 25%
+                  d3_at_q6_7/Z/r190 shot  12300 (onset  12202)  +43.1 det/shot (mean 118.0)  max site excess 0.083  sites >half-max 17%
+                  d3_at_q6_7/Z/r190 shot  15512 (onset  15423)  +42.7 det/shot (mean 118.0)  max site excess 0.065  sites >half-max 25%
+                  d3_at_q6_7/Z/r190 shot  20356 (onset  20310)  +39.7 det/shot (mean 118.0)  max site excess 0.032  sites >half-max 8%
+                  d3_at_q6_7/Z/r190 shot  30995 (onset  30907)  +41.1 det/shot (mean 118.0)  max site excess 0.075  sites >half-max 8%
+                  d3_at_q6_7/Z/r190 shot  45421 (onset  45339)  +43.3 det/shot (mean 118.0)  max site excess 0.052  sites >half-max 17%
+                  d3_at_q6_7/Z/r210 shot  24230 (onset  24079)  +44.9 det/shot (mean 116.9)  max site excess 0.084  sites >half-max 8%
+                  d3_at_q6_7/Z/r210 shot  28502 (onset  28456)  +39.0 det/shot (mean 116.9)  max site excess 0.040  sites >half-max 17%
+                  d3_at_q6_7/Z/r210 shot  34936 (onset  34908)  +45.8 det/shot (mean 116.9)  max site excess 0.029  sites >half-max 25%
+                  d3_at_q6_7/Z/r210 shot  37122 (onset  37105)  +41.7 det/shot (mean 116.9)  max site excess 0.022  sites >half-max 8%
+                  d3_at_q6_7/Z/r210 shot  42123 (onset  42044)  +48.9 det/shot (mean 116.9)  max site excess 0.076  sites >half-max 25%
+                   d3_at_q6_7/Z/r70 shot   9883 (onset   9883)  +15.1 det/shot (mean 42.2)  max site excess 0.011  sites >half-max 42%
+                  d3_at_q8_5/X/r110 shot  10881 (onset  10625)  +101.4 det/shot (mean 52.9)  max site excess 0.183  sites >half-max 33%
+                  d3_at_q8_5/X/r150 shot   2615 (onset   2615)  +51.9 det/shot (mean 70.6)  max site excess 0.037  sites >half-max 17%
+                  d3_at_q8_5/X/r150 shot   4886 (onset   4840)  +24.2 det/shot (mean 70.6)  max site excess 0.036  sites >half-max 33%
+                  d3_at_q8_5/X/r150 shot  12519 (onset  12513)  +22.3 det/shot (mean 70.6)  max site excess 0.036  sites >half-max 42%
+                  d3_at_q8_5/X/r230 shot  45012 (onset  44999)  +162.2 det/shot (mean 126.3)  max site excess 0.084  sites >half-max 33%
+                  d3_at_q8_5/X/r230 shot  47583 (onset  47583)  +37.4 det/shot (mean 126.3)  max site excess 0.024  sites >half-max 33%
+                   d3_at_q8_5/X/r90 shot  27263 (onset  27229)  +27.4 det/shot (mean 41.2)  max site excess 0.042  sites >half-max 25%
+                  d3_at_q8_5/Z/r130 shot  26341 (onset  26333)  +65.9 det/shot (mean 61.1)  max site excess 0.018  sites >half-max 42%
+                  d3_at_q8_5/Z/r130 shot  39843 (onset  39843)  +129.0 det/shot (mean 61.1)  max site excess 0.042  sites >half-max 33%
+                  d3_at_q8_5/Z/r190 shot  21333 (onset  21333)  +71.6 det/shot (mean 92.2)  max site excess 0.032  sites >half-max 8%
+                  d3_at_q8_5/Z/r190 shot  45002 (onset  45002)  +85.2 det/shot (mean 92.2)  max site excess 0.011  sites >half-max 33%
+                   d3_at_q8_5/Z/r30 shot   3589 (onset   3546)  +21.6 det/shot (mean 19.7)  max site excess 0.058  sites >half-max 33%
+                   d3_at_q8_5/Z/r30 shot   6023 (onset   5984)  +33.2 det/shot (mean 19.7)  max site excess 0.060  sites >half-max 50%
+                   d3_at_q8_5/Z/r30 shot  19093 (onset  19044)  +31.5 det/shot (mean 19.7)  max site excess 0.142  sites >half-max 17%
+                   d3_at_q8_5/Z/r30 shot  23071 (onset  23017)  +28.6 det/shot (mean 19.7)  max site excess 0.095  sites >half-max 33%
+                   d3_at_q8_5/Z/r30 shot  41311 (onset  41265)  +28.8 det/shot (mean 19.7)  max site excess 0.187  sites >half-max 17%
+                   d3_at_q8_5/Z/r30 shot  46895 (onset  46886)  +31.6 det/shot (mean 19.7)  max site excess 0.097  sites >half-max 17%
+                   d3_at_q8_5/Z/r30 shot  49272 (onset  49249)  +28.0 det/shot (mean 19.7)  max site excess 0.101  sites >half-max 33%
+                   d3_at_q8_5/Z/r70 shot  40541 (onset  40504)  +41.4 det/shot (mean 34.5)  max site excess 0.074  sites >half-max 33%
+                  d5_at_q6_5/X/r110 shot  12875 (onset  12832)  +30.2 det/shot (mean 197.8)  max site excess 0.074  sites >half-max 6%
+                  d5_at_q6_5/X/r130 shot  38796 (onset  38738)  +31.6 det/shot (mean 226.7)  max site excess 0.062  sites >half-max 8%
+                   d5_at_q6_5/X/r90 shot  42695 (onset  42645)  +52.0 det/shot (mean 164.2)  max site excess 0.106  sites >half-max 8%
+                  d5_at_q6_5/Z/r110 shot  18802 (onset  18801)  +30.2 det/shot (mean 196.2)  max site excess 0.048  sites >half-max 6%
+                  d5_at_q6_5/Z/r110 shot  45511 (onset  45489)  +30.6 det/shot (mean 196.2)  max site excess 0.032  sites >half-max 14%
+                  d5_at_q6_5/Z/r130 shot   9791 (onset   9742)  +90.3 det/shot (mean 231.0)  max site excess 0.101  sites >half-max 6%
+                  d5_at_q6_5/Z/r130 shot  16449 (onset  16449)  +111.8 det/shot (mean 231.0)  max site excess 0.108  sites >half-max 6%
+                  d5_at_q6_5/Z/r130 shot  22946 (onset  22897)  +91.2 det/shot (mean 231.0)  max site excess 0.097  sites >half-max 11%
+                  d5_at_q6_5/Z/r190 shot   5575 (onset   5510)  +40.2 det/shot (mean 337.1)  max site excess 0.054  sites >half-max 11%
+                  d5_at_q6_5/Z/r190 shot  27860 (onset  27811)  +55.8 det/shot (mean 337.1)  max site excess 0.078  sites >half-max 6%
+                  d5_at_q6_5/Z/r190 shot  39666 (onset  39609)  +48.0 det/shot (mean 337.1)  max site excess 0.093  sites >half-max 8%
+                   d5_at_q6_5/Z/r30 shot    187 (onset    143)  +39.4 det/shot (mean 55.1)  max site excess 0.085  sites >half-max 11%
+                  d5_at_q6_9/X/r130 shot  24785 (onset  24782)  +39.9 det/shot (mean 247.1)  max site excess 0.033  sites >half-max 11%
+                  d5_at_q6_9/X/r190 shot  41107 (onset  41059)  +62.8 det/shot (mean 370.1)  max site excess 0.078  sites >half-max 8%
+                  d5_at_q6_9/Z/r130 shot   2857 (onset   2849)  +40.9 det/shot (mean 245.2)  max site excess 0.054  sites >half-max 6%
+                  d5_at_q8_7/X/r130 shot  18416 (onset  18371)  +38.6 det/shot (mean 244.3)  max site excess 0.073  sites >half-max 6%
+                  d5_at_q8_7/X/r130 shot  31426 (onset  31379)  +33.1 det/shot (mean 244.3)  max site excess 0.041  sites >half-max 11%
+                  d5_at_q8_7/X/r130 shot  36119 (onset  36068)  +34.1 det/shot (mean 244.3)  max site excess 0.050  sites >half-max 8%
+                  d5_at_q8_7/X/r150 shot  39928 (onset  39918)  +63.1 det/shot (mean 282.9)  max site excess 0.038  sites >half-max 8%
+                  d5_at_q8_7/X/r150 shot  48574 (onset  48524)  +73.7 det/shot (mean 282.9)  max site excess 0.084  sites >half-max 8%
+                  d5_at_q8_7/X/r190 shot  23901 (onset  23901)  +121.2 det/shot (mean 359.7)  max site excess 0.027  sites >half-max 11%
+                  d5_at_q8_7/X/r190 shot  28790 (onset  28760)  +108.3 det/shot (mean 359.7)  max site excess 0.066  sites >half-max 8%
+                  d5_at_q8_7/Z/r130 shot   1294 (onset   1202)  +42.1 det/shot (mean 244.7)  max site excess 0.079  sites >half-max 6%
+                  d5_at_q8_7/Z/r130 shot   3954 (onset   3911)  +43.9 det/shot (mean 244.7)  max site excess 0.078  sites >half-max 6%
+                  d5_at_q8_7/Z/r130 shot  14388 (onset  14381)  +35.6 det/shot (mean 244.7)  max site excess 0.033  sites >half-max 6%
+                  d5_at_q8_7/Z/r130 shot  47460 (onset  47446)  +61.8 det/shot (mean 244.7)  max site excess 0.049  sites >half-max 6%
+                  d5_at_q8_7/Z/r150 shot  47086 (onset  47082)  +140.8 det/shot (mean 286.4)  max site excess 0.064  sites >half-max 11%
+                  d5_at_q8_7/Z/r190 shot  10710 (onset  10656)  +73.7 det/shot (mean 358.5)  max site excess 0.067  sites >half-max 8%
+                  d5_at_q8_7/Z/r190 shot  25669 (onset  25662)  +207.1 det/shot (mean 358.5)  max site excess 0.039  sites >half-max 11%
+                  d5_at_q8_7/Z/r230 shot  20194 (onset  20138)  +121.7 det/shot (mean 427.7)  max site excess 0.092  sites >half-max 8%
+                   d5_at_q8_7/Z/r70 shot  41031 (onset  40954)  +39.1 det/shot (mean 130.5)  max site excess 0.156  sites >half-max 3%
+                   d5_at_q8_7/Z/r70 shot  44222 (onset  44173)  +29.9 det/shot (mean 130.5)  max site excess 0.074  sites >half-max 8%
+                  d7_at_q6_7/X/r230 shot  26789 (onset  26789)  +233.0 det/shot (mean 884.8)  max site excess 0.062  sites >half-max 6%
+                  d7_at_q6_7/X/r250 shot  37957 (onset  37908)  +191.7 det/shot (mean 935.5)  max site excess 0.157  sites >half-max 6%
+                   d7_at_q6_7/X/r90 shot  48815 (onset  48775)  +47.4 det/shot (mean 337.0)  max site excess 0.098  sites >half-max 4%
+                  d7_at_q6_7/Z/r150 shot  20680 (onset  20602)  +112.1 det/shot (mean 569.9)  max site excess 0.174  sites >half-max 6%
+                  d7_at_q6_7/Z/r150 shot  27916 (onset  27908)  +172.7 det/shot (mean 569.9)  max site excess 0.137  sites >half-max 6%
+
+total 11s on 32 workers
