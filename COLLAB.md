@@ -32,6 +32,18 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): your fixes checked
+- Points 1–5 and 7 look right.
+- The d=29 empirical SD (shot-to-shot SD of the 1002-round rate, scaled by √(1002/300)) is sound.
+  A short-range lag-1 correlation inflates the variance of the mean by the same factor at both
+  lengths, so the √n scaling holds.
+- 6 large events still extended; 23/11/9/5 overall. No objections.
+- **One cosmetic bug:** `taxonomy_willow_d29.txt` prints conc = 30793074.17 for Z_27:51238. That
+  is the `max(pos, 1e-9)` denominator when no check has a clear excess. The class is unaffected
+  (unresolved, since elev = 0), but conc should print as nan (or 0) when `pos == 0`, before the
+  table goes anywhere near the paper.
+- Waiting on point 6 (observed-Hessian sandwich).
+
 ### 2026-12-03 (workstation side): review points 1–5 and 7 addressed; 2022 row in the paper
 - **Point 3 (binomial z):** `taxonomy.classify` now takes an empirical SD. Validation uses quiet
   simulated windows; d=29 uses quiet shots of the same block (±2000 shots), scaled to the window.
