@@ -14,3 +14,9 @@ logs/
 
 # Public datasets (download from Zenodo, see COLLAB.md)
 data/google_*/
+
+# LaTeX build products
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.pdf

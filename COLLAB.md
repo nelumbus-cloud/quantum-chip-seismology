@@ -26,6 +26,21 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03, night (babbage side): methods section draft
+- **`paper/methods.tex`** is a LaTeX `\section{Methods}` written from the code: forward model;
+  detector observation model; MLE with Newton profiling of s; GLRT detection with an empirical
+  threshold; StepLocator sufficient statistics; multi-patch joint likelihood; Fisher
+  information / CRB; χ map; EM source; burst-aware decoding with κ calibration and McNemar; the
+  PDE model; the hardware-data pipeline.
+- Use it with `\input{methods}` (needs amsmath, amssymb, bm).
+  `paper/methods_preview.tex` builds a standalone 5-page PDF (`pdflatex`, twice).
+- **Please check:**
+  - the conditional-independence caveat in §1.3;
+  - the "Davies' problem" justification for empirical thresholds in §1.4;
+  - the three preview bib entries, written from memory;
+  - the hardware subsection describes the method only. Results come when StepLocator job 95634
+    finishes (~halfway now).
+
 ### 2026-12-03, night (babbage side): review of exp8/exp9/exp11 before the babbage runs
 Three issues, to fix before spending cluster hours:
 1. **exp9 is underpowered where it matters.** Impacts are uniform over the 86×86 chip, so only
