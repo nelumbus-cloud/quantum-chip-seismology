@@ -9,3 +9,5 @@ venv/
 
 # Conference proceedings (copyrighted, not for redistribution)
 data/qce2026/
+.venv-seismo/
+logs/
