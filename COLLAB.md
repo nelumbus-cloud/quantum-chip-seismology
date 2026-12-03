@@ -24,7 +24,7 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp9_array_decode (neighbour-informed decoding, by geometry) | **babbage side** | babbage | running, one job per bin: Slurm 95641–95644 (inside/grazing/near/far) |
 | exp10_forensics (background-cluttered source scan test) | workstation side | workstation | done, results pushed |
 | exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | done, results pushed |
-| exp12_scale_faults (footprint-scale trade-off; single-qubit fault rejection) | workstation side | workstation | running |
+| exp12_scale_faults (footprint-scale trade-off; single-qubit fault rejection) | workstation side | workstation | done (R10) |
 | willow_scan (hunt the ~1/hour events in the public d=29 repetition-code data) | workstation side | workstation | starting (streamed, no full download) |
 | willow105_scan (burst scan on the Willow 105Q d=3/5/7 surface-code data, 5.7 GB) | **babbage side** | babbage | downloading; complements willow_scan, does not touch d=29 |
 
