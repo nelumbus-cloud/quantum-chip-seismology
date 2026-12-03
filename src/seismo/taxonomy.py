@@ -1,7 +1,7 @@
 """One event taxonomy for all datasets, from syndromes alone.
 
 Classes:
-  footprint      a correlated event spread over several checks with a spatial profile (impact-like)
+  extended       a correlated event spread over several checks with a spatial profile (impact-like)
   chip-wide      nearly every check elevated (an extent label; physically a footprint wider than the code)
   unresolved     no check individually elevated (too weak to classify)
   measure-qubit  one check elevated, errors time-like (the same check flips in consecutive rounds)
@@ -17,7 +17,7 @@ Rules (fixed before looking at real events; validated on simulation by `validate
   frac elevated >= CHIP_WIDE                    -> chip-wide
   concentration >= CONC, or at most the hottest check and its data-qubit partner elevated
                                                 -> single-qubit: measure if d_time > d_space else data
-  otherwise                                     -> footprint
+  otherwise                                     -> extended
 
 `classify` is generic: it takes the data-qubit adjacency (pairs of checks sharing a data qubit),
 so the same function applies to repetition chains and surface-code patches.
@@ -71,9 +71,9 @@ def classify(W, bg, pairs):
     elif f["frac_elev"] >= CHIP_WIDE:
         c = "chip-wide"
     elif conc >= CONC or (elev.sum() <= 2 and (elev.sum() == 1 or elev[[h, p]].all())):
-        c = "measure-qubit" if d_time > d_space else "data-qubit"
+        c = "measure" if d_time > d_space else "data"
     else:
-        c = "footprint"
+        c = "extended"
     return c, f
 
 
@@ -81,12 +81,12 @@ def classify(W, bg, pairs):
 def _sim(args):
     from .willow_deltaf import MQ, DQ, NS, ROUNDS, T0, circuit, event_probs
     kind, i = args
-    rng = np.random.default_rng(10_000 * ["footprint", "measure-qubit", "data-qubit"].index(kind) + i)
+    rng = np.random.default_rng(10_000 * ["extended", "measure", "data"].index(kind) + i)
     p_m = np.zeros((ROUNDS, NS)); p_d = np.zeros((ROUNDS, len(DQ)))
-    if kind == "footprint":
+    if kind == "extended":
         x0, y0 = rng.uniform(MQ.min(0), MQ.max(0))
         p_m, p_d = event_probs(x0, y0, rng.uniform(0.3, 1.5), rng.choice([1.5, 3.0]), 0.0)
-    elif kind == "measure-qubit":
+    elif kind == "measure":
         p_m[T0:, rng.integers(NS)] = rng.uniform(0.03, 0.2)
     else:
         p_d[T0:, rng.integers(1, len(DQ) - 1)] = rng.uniform(0.02, 0.1)
@@ -100,7 +100,7 @@ def validate(n=60):
     null = circuit(*z).compile_detector_sampler(seed=7).sample(6).reshape(6, ROUNDS, NS)
     bg = [x[1:T0 + 250] for x in null]
     pairs = [(j, j + 1) for j in range(NS - 1)]
-    jobs = [(k, i) for k in ("footprint", "measure-qubit", "data-qubit") for i in range(n)]
+    jobs = [(k, i) for k in ("extended", "measure", "data") for i in range(n)]
     with Pool(min(30, os.cpu_count())) as pool:
         sims = pool.map(_sim, jobs)
     conf = {}
