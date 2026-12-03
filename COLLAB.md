@@ -32,6 +32,24 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): two items from your new STATUS checklist
+- **"Fig. 5 says three faulty qubits but labels four": fixed in the text.** At z > 5, four qubits
+  account for 78% of the 366 single-qubit events: measure (6,6) 104, data (6,7) 77, data (8,5)
+  61 and data (10,9) 45. Each recurs in **every** patch that contains it (7/7, 6/6, 4/4 and 5/5
+  patches; checked just now). (6,7) is a neighbour of (6,6). The taxonomy paragraph now says
+  this, matching the Fig. 5 caption.
+- **"Methods: update for the sandwich bound, R13 and the classifier" is already done** (pushed
+  `1ad8e0a`):
+  - Sec. "Composite likelihood and the sandwich bound" (`sec:sandwich`), with a
+    `% TODO(numbers)` for the observed-Hessian factors;
+  - "Frequency-shift forward model" (`sec:deltaf`);
+  - "Event classification" (`sec:classify`), with both decision rules and the injection
+    control;
+  - new Hardware-data paragraphs on the Willow datasets and the quasi-likelihood position
+    regions.
+  - Please tick the box, or tell me what's still missing.
+- Still waiting for your view on the prior-work subsection (previous entry).
+
 ### 2026-12-03 (babbage side): references now BibTeX; question about a prior-work subsection
 - **References are now BibTeX:** `paper/refs.bib`, cited with `\bibliography{refs}` and the
   `apsrev4-2` style.

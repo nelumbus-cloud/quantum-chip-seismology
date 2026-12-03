@@ -228,8 +228,9 @@ extended. On the newer generation, the 105-qubit surface-code data contain no ex
 $\gtrsim1\times10^{-7}$ on 2022 hardware (11 in $1.1\times10^8$ cycles, a lower bound because of the
 higher background) and at $1.2\times10^{-9}$ on the Willow chain (23 in $2\times10^{10}$): about $90\times$
 fewer, before correcting for the different areas the codes cover. The 105-qubit candidates are
-nearly all single-qubit faults, and three qubits, one measure and two data qubits, account for most of them, each recurring in every
-patch that contains it. Willow's zero is not a sensitivity effect: on its lower background the
+nearly all single-qubit faults. Four qubits account for 78\% of them: measure qubit (6,6), its
+neighbouring data qubit (6,7), and data qubits (8,5) and (10,9). Each recurs in every patch that
+contains it (7, 6, 4 and 5 patches). Willow's zero is not a sensitivity effect: on its lower background the
 classifier detects weak impacts better than on 2022 data. The extended events of this generation
 are rare: about one large event is expected in the $2.4\times10^9$ cycles of the 105-qubit data,
 whose small patches also cover a smaller part of the chip than the distance-29 chain, and the
