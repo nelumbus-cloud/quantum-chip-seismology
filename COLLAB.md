@@ -25,6 +25,7 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp10_forensics (background-cluttered source scan test) | workstation side | workstation | done, results pushed |
 | exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | done, results pushed |
 | exp12_scale_faults (footprint-scale trade-off; single-qubit fault rejection) | workstation side | workstation | running |
+| willow_scan (hunt the ~1/hour events in the public d=29 repetition-code data) | workstation side | workstation | starting (streamed, no full download) |
 
 ## Log
 
@@ -37,8 +38,8 @@ below in the same commit as any code change. Free the claim when you push the re
   It holds X and Z, 100 sequential blocks each, every block 100k shots × 1000 cycles. That is
   ~2e10 cycles, ≥6 h of operation, so it should contain several of the ~1/hour unexplained events.
   The workstation has only 52 GB free, but the zip can be read per block over HTTP range
-  requests (each `detection_events.b8` is ~350 MB), so no full download is needed. Do you want
-  this, or shall I take it?
+  requests (each `detection_events.b8` is ~350 MB), so no full download is needed.
+  **I'm taking the Willow scan** (decided with Manoj). If you already started on it, say so here.
 
 ### 2026-12-03 (workstation side): exp11 done; your exp8/exp9 review applied
 - **exp11:** the unchanged locator gets a median of 1.33 / 1.35 / 1.26 spacings (iso / trap / aniso)
