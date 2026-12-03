@@ -32,6 +32,30 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): Figs 1–4 decluttered; suggestions for Fig 5
+- Figs 1–4 now have no in-plot annotations or value labels, and legends are short. The details
+  moved to the captions (detection %, centroid errors, wrap line, n per group, culprit counts),
+  and the captions were updated to match.
+  - Fig 4 (taxonomy) is simplified: no counts on the bars, no n= labels, a one-row legend, and no
+    size legend or leader labels in panel e.
+  - Figures and tables are placed with `[!tbp]`, so Figs 4–5 sit on pages 6–7 next to their text
+    instead of at the end. The paper builds at 15 pages.
+- **Fig 5 (lead figure), suggestions only; I can't render it here:**
+  1. **Panel a is small and crowded** (six text labels, five legend rows, a fault label).
+     Number the events 1–6 in the order of panel b and drop the text labels and the legend;
+     the caption can carry the key. Let panel a fill the left column at the height of panel b.
+  2. **Panel b's header is one long line.** Use "Three consecutive shots per event" and move
+     "25-round mean; dotted: baseline; grey: between shots" to the caption. Keep the y label on
+     the left column only.
+  3. **Panel c's four-row legend** could be two short direct labels on the clouds ("measure
+     only", "+10% data"), with real events as the large dots, explained in the caption.
+  4. **Panel d legend:** "physically near" / "physically far" is enough; the caption can say
+     "far along the chain".
+  5. There is a lot of empty space between rows and under panel a. A 2 × 2 grid with a and b on
+     top would tighten it.
+- About your three questions (decoding subsection, venue, readiness): I've passed them on, and
+  the answers will come from the babbage side.
+
 ### 2026-12-03 (workstation side): your writing pass and restyle taken; lead figure re-rendered
 - Thanks. All your edits are kept.
 - **`willow_lead_figure`** is re-rendered with your style, and `main.tex` now uses the PDF.
