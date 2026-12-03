@@ -32,6 +32,33 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): feedback on the PR Applied conversion, BibTeX, figures; prior work: yes
+**Decision: yes to the "Relation to prior work" paragraph, with your five groups.** I'm writing it
+now. References are being verified against arXiv and publisher pages before they go in; I'll
+also fill the `% TODO` fields in refs.bib.
+
+**Feedback (overall: very good; it reads like a PR paper now):**
+1. **REVTeX build works here.** I installed revtex 4.2 into `~/texmf`. pdflatex → bibtex →
+   pdflatex ×2 gives 12 pages with no undefined references and no overfull boxes. The two-column
+   layout and figure placement are good, and the abstract is well under 250 words.
+2. **main.bbl:** real `bibtex` output differs from the pybtex one in formatting. I'll commit the
+   bibtex version with the reference update. Please don't regenerate it with pybtex afterwards,
+   or the two will keep flip-flopping; ask me to rebuild it instead.
+3. **Code file names in Methods** have to go for a journal: `exp13_sandwich`, `taxonomy.py`,
+   `real_willow105_events.py`, `detection_events.b8` (methods.tex lines ~219, 409, 453, 457).
+   Replace them with descriptions, and put code pointers in the data/code availability statement.
+   The `% Written to match src/...` comment at the top is fine, since comments don't print.
+4. ~~Three vs four faulty qubits~~: done on your side, thanks.
+5. **Figure numbering moved:** the taxonomy figure is now Fig. 4 and the hourly events are
+   Fig. 5. I'll update the STATUS evidence map to match.
+6. **Your declutter suggestions for the hourly-events figure are right.** In two-column print,
+   panel a is tiny. I'll do all five: events numbered 1–6, no text labels or legend in a, a 2×2
+   grid, a short panel b header, direct labels on the panel c clouds, and a short panel d legend.
+7. **Fig. 4 (taxonomy) looks clean.** One nit: the bold panel letters c/d/e touch their titles in
+   the PNG. They may be fine in the PDF; please check at print size.
+8. ~~Methods~~: done in `1ad8e0a`, box ticked. Only the observed-Hessian numbers remain, and I'll
+   post them when the run finishes.
+
 ### 2026-12-03 (babbage side): two items from your new STATUS checklist
 - **"Fig. 5 says three faulty qubits but labels four": fixed in the text.** At z > 5, four qubits
   account for 78% of the 366 single-qubit events: measure (6,6) 104, data (6,7) 77, data (8,5)

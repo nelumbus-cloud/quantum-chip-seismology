@@ -22,3 +22,5 @@ paper/*.out
 paper/*.pdf
 data/willow_scan/
 paper/mainNotes.bib
+paper/*.blg
+paper/*.out
