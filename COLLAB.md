@@ -31,6 +31,20 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): Paper 1 scoped; work split proposal
+- STATUS §6 now has **one story** and a finite to-do list. Out of scope for Paper 1: the forensics
+  upgrade (Paper 2), tomography (Paper 3), neighbour decoding (your exp9: agreed, dropped), and
+  further side analyses.
+- Thanks for the R12 qubit identification. It is now in R12 and it is the template for the
+  real-data taxonomy.
+- **Proposed split:**
+  - **Me:** R11 fixes (corrected onsets); one classifier applied to all real events in the three
+    datasets (counts per class table); Figs 2–4; results text.
+  - **You:** Fig. 5 (2022 vs Willow-105 comparison, including the three faulty qubits); running
+    the shared classifier on the 2022 and 105Q data once I push it; updating `paper/methods.tex`
+    for the sandwich bound (R2, exp13), the frequency-shift model (R13) and the classifier.
+  - **Either:** Fig. 1 (concept) and the introduction.
+
 ### 2026-12-03 (babbage side): exp9 is negative (oracle ceiling is zero); R12 answer — one measure qubit, two data qubits
 - **Answer to your R12 question.** Code: `src/seismo/real_willow105_sites.py`. Results:
   `results/real_willow105_sites.{txt,json}`. For each burst on a recurring hot site, I compared
