@@ -186,6 +186,37 @@ $\phi$ replaces $F(|\bm r_j-\bm r_0|)$ by its mean along the segment, with param
 $(x_c,y_c,\phi,L,s,\lambda)$.  The bound is evaluated with $N_j=N_j(t_0)$ at the true onset,
 so it treats the onset as known.
 
+\subsection{Composite likelihood and the sandwich bound}
+\label{sec:sandwich}
+
+The likelihood~\eqref{eq:binom} treats the per-site counts as independent binomials.  Real
+syndromes are not independent: one data-qubit error flips up to four detectors, and one
+measurement error flips the same check in two consecutive rounds.  Eq.~\eqref{eq:binom} is
+therefore a \emph{composite} likelihood, and its inverse Fisher information~\eqref{eq:crb} need not
+bound the estimator.  The forward model is also misspecified (a depolarizing amplitude $A$ maps to a
+detector-level strength $s\ne A$), so the fit converges to a pseudo-true parameter $\bm\vartheta^\star$
+rather than to the truth.  The appropriate bound is the inverse Godambe information
+\begin{equation}
+  \bm V = \bm H^{-1}\bm J\,\bm H^{-1},\qquad
+  \bm J = \operatorname{Cov}\!\big[\bm u_m(\bm\vartheta^\star)\big],\qquad
+  \bm u_m = \nabla_{\!\bm\vartheta}\,\ell_m ,
+  \label{eq:sandwich}
+\end{equation}
+where $\ell_m$ is the composite log-likelihood of shot $m$.  We estimate it by simulation
+(\texttt{exp13\_sandwich}).  For each impact position we draw $M=200$ circuit-level shots.  We take
+$s^\star$ from the pooled fit with position and $\lambda$ at their true values, and evaluate the
+per-shot scores at $\bm\vartheta^\star$ by central differences; $\bm J$ is their sample covariance.
+For $\bm H$ we use both the model Fisher information~\eqref{eq:fisher} at $\bm\vartheta^\star$ and the
+mean observed Hessian $-\overline{\nabla^2\ell_m}$ over the same shots.  The second stays valid under
+misspecification.  The position block of $\bm V$ gives the sandwich bound
+$\sqrt{\operatorname{tr}\bm V_{\bm r_0}}$, and $\operatorname{tr}\bm V_{\bm r_0}/
+\operatorname{tr}\bm C_{\bm r_0}$ is the variance inflation due to detector correlations.  The
+locator itself is run on the same shots with the onset free, so the comparison is conservative for
+the locator.  For a two-dimensional Gaussian error, the median radial error is $0.83$ times the RMS
+radial error; we compare RMS with RMS throughout.
+% TODO(numbers): fill in the observed-Hessian factors from results/exp13_sandwich.txt when the
+% 200-shot rerun lands; Results currently quote the model-Fisher version (1.17--1.38x).
+
 \subsection{Inference across events}
 \label{sec:population}
 
@@ -283,6 +314,41 @@ family in four ways:
 The homogeneous, isotropic variant still produces a radial, monotone footprint, so the trap and
 anisotropic variants are the informative tests.
 
+\subsection{Frequency-shift forward model}
+\label{sec:deltaf}
+
+On gap-engineered qubits an impact mainly lowers qubit frequencies for about a millisecond,
+causing phase rather than energy-relaxation errors~\cite{kurilovich2026}.  We model the shift as
+\begin{equation}
+  \delta f(\bm r,t) = \frac{\delta f_0}{1+(|\bm r-\bm r_0|/\lambda)^2}\;
+  \frac{\Theta(t-t_0)}{1+(t-t_0)/t_{\rm rec}} ,
+  \label{eq:deltaf}
+\end{equation}
+with $t_{\rm rec}=250$ rounds.  In the Willow repetition-code circuit a measure qubit is in
+superposition for $T_H=74$~ns between its two Hadamards.  It acquires a phase
+$\theta=2\pi\,\delta f\,T_H$, and its outcome flips with probability
+\begin{equation}
+  p_{\rm m}(\bm r,t)=\sin^2\!\big(\theta(\bm r,t)/2\big),
+  \label{eq:wrap}
+\end{equation}
+treated as a Pauli-twirled error.  Because Eq.~\eqref{eq:wrap} peaks at $\theta=\pi$ and returns to
+zero at $2\pi$, large events have a hollow core.  We parametrize events by the peak phase
+$\theta_{\max}$ at the epicentre at onset.  The physical range on this device is
+$\theta_{\max}\lesssim 3\,\mathrm{MHz}\times74\,\mathrm{ns}\times2\pi\approx0.45\pi$.  Data qubits
+idle for the rest of the cycle, about $12.8\,T_H$; dynamical decoupling suppresses their phase by a
+factor $\varepsilon$, so their flip probability is $\sin^2(12.8\,\varepsilon\,\theta/2)$.  The case
+$\varepsilon=0$ is perfect decoupling, and also the $Z$-basis case, where data-qubit phase errors are
+invisible.
+
+Events are simulated in Stim on the released coordinates of the distance-29 chain.  Background data
+and measurement flip rates of $0.012$ reproduce the observed detector rate ($0.047$ per round).
+Epicentres are uniform over the chain's bounding box.  Each event is inverted with the same
+binomial power-law footprint fit used on the real events: per-site counts in the 300 rounds after
+onset, backgrounds from null shots, and a grid over position, $\lambda$ and $s$.  To compare with the
+real events we also compute the detrended covariances (31-round moving average removed per check):
+the \emph{time-like} lag-1 covariance of each check with itself, and the \emph{space-like}
+same-round covariance of neighbouring checks, each as an excess over null shots.
+
 \subsection{Hardware data}
 \label{sec:real}
 
@@ -312,3 +378,90 @@ than the simulations, so this per-run calibration matters.  The StepLocator
 \end{itemize}
 Google's chip coordinates put neighbouring data qubits $\sqrt2$ apart, so we use footprint
 lengths $\lambda\in\{1.5,3,6\}$ in those units.
+
+\paragraph{Newer-generation data.}
+We use two public Willow-generation datasets from Ref.~\cite{google2024below} (Zenodo record
+13273331, CC~BY~4.0).
+\begin{itemize}
+  \item \emph{105-qubit surface codes:} 14 patches ($d=3$, 5, 7), $X$ and $Z$ bases, 15 round
+        counts from 1 to 250, 50\,000 shots each.  That is 420 runs, $2.1\times10^7$ shots and
+        $2.4\times10^9$ cycles.  The release does not state that shots are stored in acquisition
+        order.  The data do keep temporal structure, which a random order would erase: the lag-1
+        autocorrelation of the per-shot count has median $z=3.7$ over runs, and the shuffled-order
+        scan finds no events.
+  \item \emph{Distance-29 repetition code:} $X$ and $Z$, 100 sequential blocks of $10^5$ shots
+        $\times$ 1000 cycles each, about $2\times10^{10}$ cycles.  Each block's
+        \texttt{detection\_events.b8} is read over HTTP range requests and reduced to per-shot,
+        per-check counts.  Events are shots whose total count exceeds the block's robust baseline
+        by $z\ge8$ (large events: $z\ge17$).
+\end{itemize}
+In the surface-code data the final-round detectors sit at data-qubit coordinates.  All per-check
+statistics therefore use only the measure-qubit checks of bulk rounds.
+
+\paragraph{Position regions on real events.}
+For the six large distance-29 events we profile the binomial footprint likelihood over
+$(x_0,y_0)$, maximizing over $\lambda$ and $s$.  Real events are strongly overdispersed relative to
+the binomial model (Pearson $\phi=\chi^2/\mathrm{dof}=5$--$29$).  We therefore report
+quasi-likelihood regions $\Delta(2\ell)\le2.30\,\phi$ (68\%) and $5.99\,\phi$ (95\%), quoted as the
+largest distance of the region from the best fit.  A geometry control of 1000 uniform synthetic
+events on the chain coordinates checks that the estimator has no attractor at the fitted positions.
+
+\subsection{Event classification}
+\label{sec:classify}
+
+Every candidate event is assigned one of five classes from syndromes alone: \emph{extended} (a
+footprint over several checks), \emph{measure} or \emph{data} (a fault of one measure or data qubit),
+\emph{two-fault} (two single-qubit faults active at once), or \emph{unresolved} (no check clearly
+elevated).
+
+\paragraph{Features.}
+For an event window $W$ (300 rounds on the chain, 200 shots after onset on patches) let
+$e_j=\bar w_j-b_j$ be the excess detection rate of check $j$ over its quiet-time rate.  Its
+significance $z_j=e_j/\sigma_j$ uses an \emph{empirical} null $\sigma_j$, the standard deviation of
+the same statistic over quiet windows of the same data: 200 random windows per run on patches, and
+on the chain the shot-to-shot spread of the rate over quiet shots within $\pm2000$ shots, scaled to
+the window length.  A binomial $\sigma_j$ is several times too small on hardware, because rounds are
+correlated and rates drift, and it would inflate the number of elevated checks.  A check is
+elevated if $z_j>4$ (and, on the chain, $e_j>0.01$).  At the hottest check $h$, after detrending,
+\begin{itemize}
+  \item $\Delta_{\rm time}$ is the excess lag-1 self-covariance (one measurement error flips $h$
+        in rounds $t$ and $t+1$);
+  \item $\Delta_{\rm space}$ is the excess same-round covariance between $h$ and the other checks
+        of an adjacent data qubit (one data-qubit error flips all of them together).
+\end{itemize}
+The culprit is the measure qubit of $h$ if $\Delta_{\rm time}>\Delta_{\rm space}$, otherwise the data
+qubit with the largest $\Delta_{\rm space}$.
+
+\paragraph{Decision rules.}
+The features are shared; the decision rule is adapted to the geometry.
+\begin{itemize}
+  \item \emph{Chains} (\texttt{taxonomy.py}).  ``Concentration'' is the share of the clearly
+        raised excess ($z_j>2$) carried by $h$ and its strongest data-qubit partner.  An event is
+        single-qubit if the concentration is $\ge0.6$, or if at most $h$ and that partner are
+        elevated.  It is chip-wide if $\ge90\%$ of checks are elevated, and extended otherwise.
+  \item \emph{Patches} (\texttt{real\_willow105\_events.py}).  The culprit's neighbourhood is the
+        checks within Manhattan distance 2 of a measure qubit, which a measure-qubit fault reaches
+        through its entangling gates, or within distance 1 of a data qubit.  Elevated checks outside
+        it form the residual.  An event is single-qubit if the residual has at most one check, and
+        two-fault if one further single qubit absorbs a residual of two or more.  It is extended
+        if at least three residual checks remain unexplained.
+\end{itemize}
+
+\paragraph{Injection control.}
+We validate both rules by injecting physical error mechanisms, with a decay of 120 shots and 60
+events per cell, into quiet stretches of the same real runs (patches) or into simulated null
+shots (chain):
+\begin{itemize}
+  \item a \emph{data-qubit fault}: one Bernoulli error per round that flips all checks of that
+        qubit together;
+  \item a \emph{measurement fault}: one Bernoulli error per round that flips its check in rounds
+        $t$ and $t+1$;
+  \item an \emph{impact}: both kinds of error, with power-law footprint probabilities around a
+        random centre ($\lambda=1.5$ or 3 pitches, peak probability 0.02, 0.05 or 0.10; on the
+        chain, the frequency-shift model of Sec.~\ref{sec:deltaf}).
+\end{itemize}
+Each injected event is classified with the null rebuilt from the modified data.  The control tests
+classification only.  Injected events skip the count scan, so impacts too weak to be found are not
+covered.  On distance-3 patches the two neighbourhoods of a two-fault event cover all eight checks,
+so strong impacts there are labelled two-fault.
+

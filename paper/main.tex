@@ -181,20 +181,21 @@ Table~\ref{tab:validation} gives the validation and Table~\ref{tab:taxonomy} app
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Classifier validation by injection} (true class $\to$ assigned class).}
+\caption{\textbf{Classifier validation by injection} (true class $\to$ assigned class). Real: injected into quiet stretches of real runs.}
 \label{tab:validation}
+\small\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{llrrrrr}
 \toprule
 code & injected & extended & measure & data & two-fault & unresolved \\
 \midrule
-distance-29 chain (simulated) & impact (frequency shift) & 56/60$^a$ & 3 & 0 & -- & 1 \\
+$d=29$ chain (sim.) & impact (frequency shift) & 56/60$^a$ & 3 & 0 & -- & 1 \\
  & measure-qubit fault & 0 & 56/60 & 0 & -- & 4 \\
  & data-qubit fault & 0 & 0 & 33/60 & -- & 27 \\
-Willow d=5/7 patches (real quiet data) & impact$^b$ & 57--100\% & -- & -- & 0\% & -- \\
+Willow $d=5,7$ (real) & impact$^b$ & 57--100\% & -- & -- & 0\% & -- \\
  & single-qubit fault & 0\% & 92--100\% & 95--100\% & -- & -- \\
-2022 d=5 / d=25 (real quiet data) & impact$^b$ & 82--100\% & -- & -- & -- & -- \\
+2022 $d=5,25$ (real) & impact$^b$ & 82--100\% & -- & -- & -- & -- \\
  & single-qubit fault & 0\% & 92--100\% & 83--100\% & -- & -- \\
-2022 d=3 (real quiet data) & impact & 0--3\% & -- & -- & 92--100\% & -- \\
+2022 $d=3$ (real) & impact & 0--3\% & -- & -- & 92--100\% & -- \\
 \bottomrule
 \end{tabular}
 \par\smallskip\footnotesize $^a$ 45 extended + 11 chip-wide. $^b$ At amplitude $\geq0.05$ or footprint
@@ -220,6 +221,7 @@ bounds where the background is high (2022). On distance-3 patches strong impacts
 simultaneous faults are not separable (Table~\ref{tab:validation}). Willow distance-29 counts use
 the empirical null; the 105-qubit and 2022 counts use the same rules (Methods).}
 \label{tab:taxonomy}
+\small\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lrrrrrr}
 \toprule
 dataset & cycles & extended & measure & data & two-fault & unresolved \\

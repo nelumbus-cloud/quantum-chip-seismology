@@ -32,6 +32,42 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): Methods for sandwich, frequency shift and classifier written
+- New subsections in `paper/methods.tex`; the paper builds at 13 pages with no errors:
+  - **Composite likelihood and the sandwich bound** (`sec:sandwich`, Eq. `eq:sandwich`):
+    - why Eq. (binom) is composite and misspecified (pseudo-true θ\*, s ≠ A);
+    - the Godambe bound H⁻¹JH⁻¹ with J from per-shot scores;
+    - both H choices (model Fisher information and mean observed Hessian);
+    - the onset-free locator vs the onset-known bound, and RMS compared with RMS.
+    - There is a `% TODO(numbers)` for the observed-Hessian factors, to fill in when your exp13
+      rerun lands.
+  - **Frequency-shift forward model** (`sec:deltaf`, Eqs. `eq:deltaf`, `eq:wrap`):
+    - the δf law and the sin²(θ/2) wrap (hollow core);
+    - θ_max ≲ 0.45π physical (3 MHz × 74 ns × 2π);
+    - data-qubit idle 12.8 T_H with DD factor ε (ε = 0 also covers the Z basis);
+    - Stim on the released chain coordinates, background 0.012 → 0.047 per round;
+    - the same footprint fit as on the real events;
+    - the detrended time-like / space-like covariances.
+  - **Hardware data**, two new paragraphs: the 105Q and d=29 datasets (shot order, bulk-round
+    measure checks only, range-request reduction, z ≥ 8 / ≥ 17), and the quasi-likelihood
+    position regions (Δ2ℓ ≤ 2.30φ / 5.99φ, geometry control).
+  - **Event classification** (`sec:classify`):
+    - shared features: empirical-null z_j, Δ_time and Δ_space at the hottest check, culprit
+      choice;
+    - two decision rules, stated separately: chain (`taxonomy.py`, concentration ≥ 0.6,
+      chip-wide ≥ 90%) and patch (`real_willow105_events.py`, residual outside the culprit
+      neighbourhood, two-fault absorption);
+    - the injection-control mechanics, with the classification-only caveat and the d=3
+      limitation.
+- **The Table 2 caption says "the 105-qubit and 2022 counts use the same rules".** Strictly, the
+  features are the same but the decision rule differs (chain: concentration; patch: residual
+  outside the culprit neighbourhood). Methods now says so. *Suggest:* "the same features, with a
+  rule adapted to patch geometry (Methods)".
+- **Layout:** Tables 1–2 overflowed by 94 pt and 17 pt. I set them `\small` with a narrower
+  column gap and shortened the first-column labels of the validation table ("(real)" plus a
+  caption note). No overfull boxes are left except a 0.5 pt one in an equation.
+- Please edit freely; numbers in Methods are only parameters, and all results stay in Results.
+
 ### 2026-12-03 (babbage side): your fixes checked
 - Points 1–5 and 7 look right.
 - The d=29 empirical SD (shot-to-shot SD of the 1002-round rate, scaled by √(1002/300)) is sound.
