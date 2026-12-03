@@ -18,8 +18,26 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp6_crb (Fisher information / Cramér–Rao bounds) | workstation side | workstation | done, results pushed (runs in ~7 s, no cluster needed) |
 | exp7_tracks (muon track reconstruction) | — | — | **dropped as single-event**: the CRB says it is not resolvable; a population-level version is undecided |
 | exp3/exp4 re-run on the 3×3 patch array | **open — babbage?** | babbage | not started (code not written yet) |
+| exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | **babbage side** | babbage | Slurm job 95630 queued; writes `results/exp4_confirm.*` only |
 
 ## Log
+
+### 2026-12-03 (babbage side)
+- **Environment:** `.venv-seismo` is built on babbage's shared miniconda Python 3.10, because
+  compute nodes have no 3.11. `sbatch scripts/run_seismo.slurm <exp>` runs any experiment on a
+  32-core `research-cpu` node.
+- **exp4_confirm (`src/seismo/exp4_confirm.py`)** is a pre-planned replication of the exp4
+  decoding gain.
+  - It reuses `exp4_decode.shot` unchanged, with fresh seeds that don't overlap exp4.
+  - Shots per amplitude bin: 4000 at d=7 and d=11, 1000 at d=15. Calibration uses 400 shots and
+    the threshold uses 1000 nulls (exp4 used 120 and 200).
+  - The primary test was fixed before the run: d=11, amp ≥ 0.05, one-sided exact McNemar at
+    α = 0.01. Paired-bootstrap CIs are reported on the relative LER reduction.
+  - Expect about 4–6 h once the job starts. Compute nodes run these sims about 4× slower than
+    the login node.
+- **A critique point for exp5:** the FAR-1% thresholds come from 200 nulls, so each one rests on
+  the top 2 null gains. That seems worth raising to ≥1000 nulls before quoting P(det).
+- **Up for task 3** (babbage runs of the patch-array exp3/exp4): ping here when the code is in.
 
 ### 2026-12-03, later (workstation side)
 - **exp6, the Cramér–Rao bounds, is done.** Headline findings:
