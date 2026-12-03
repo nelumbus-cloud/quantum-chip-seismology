@@ -172,7 +172,7 @@ running quantum processor.*
 - [x] R11: decay-law, coincidence, cross-fold and onset-vs-tail fits redone with corrected onsets.
 - [~] One taxonomy (R15): validated by injection on both code types, applied to Willow d=29 and
       Willow-105; 2022 pending (babbage side), then the one table of counts per class per dataset.
-- [~] Figures: Figs. 2–4 and Table 1 (classifier validation) done; Fig. 1 (concept), Fig. 5 and Table 2 (generations; 2022 row) to do.
+- [~] Figures: Figs. 1–4 and Table 1 (classifier validation) done; Fig. 5 and Table 2's 2022 row to do (babbage side).
 - [~] Manuscript: first full draft (introduction, four results sections, discussion, existing
       methods); methods still to be updated for the sandwich bound, R13 and the classifier.
 

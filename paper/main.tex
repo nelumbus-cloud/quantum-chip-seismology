@@ -27,8 +27,8 @@ phase-wrapping frequency-shift errors of gap-engineered qubits. Applied to publi
 superconducting processors of two generations, the same pipeline shows that the frequent extended
 bursts of 2022 hardware are absent on the newer generation, identifies the faulty qubits behind
 most of its remaining events, and recovers the rare hourly events that limit its repetition code
-without monitor qubits: they switch on abruptly, decay within about a millisecond, are spatially
-localized, and are produced by dephasing of the measure qubits, as simulation of the device's
+without monitor qubits: they switch on abruptly, decay within about a millisecond, are mostly
+localized in the chip plane, and are produced by dephasing of the measure qubits, as simulation of the device's
 frequency-shift mechanism reproduces. Error correction can double as continuous, hardware-free
 chip diagnostics.
 \end{abstract}
@@ -53,14 +53,15 @@ qubits~\cite{kurilovich2026}, witness qubits with slow recovery~\cite{celi2026},
 arrays that triangulate phonon arrival times~\cite{valenti2026}, or external scintillators in
 coincidence~\cite{harrington2025,li2025}. Meanwhile every QEC experiment already records, about
 once per microsecond, a dense map of where errors occur: its syndromes. They are used for
-decoding and, in aggregate, for estimating static error models~\cite{arms2025}, but not to
-reconstruct individual physical events.
+decoding and, in aggregate, for estimating detector error models and flagging
+anomalies~\cite{arms2025}, or as a latent field that informs the decoder~\cite{nayak2026}, but
+not to reconstruct individual physical events with calibrated accuracy.
 
 Here we treat the syndrome stream as a sensor network: each stabilizer check is a pixel, each
 logical patch a station, the tiled chip an array. We cast the location, onset, strength and
 footprint of a correlated event as a likelihood inversion of the syndromes, quantify how well it
 can be done, test it against physics the model does not contain, and apply it to public data from
-two processor generations. Four results carry the paper:
+two processor generations (Fig.~\ref{fig:concept}). Four results carry the paper:
 (i) syndromes locate events to about one qubit spacing, near the sandwich-corrected bound, and a
 tiled chip acts as a detector array (Sec.~\ref{sec:accuracy});
 (ii) the estimator survives phonon/quasiparticle transport with traps and anisotropy, and the
@@ -70,6 +71,17 @@ measure or data qubits, and shows how the event population changed between gener
 (Sec.~\ref{sec:taxonomy});
 (iv) the hourly events of the newest generation are recovered from syndromes alone, timed,
 localized and attributed to measure-qubit dephasing (Sec.~\ref{sec:hourly}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig1_concept.png}
+\caption{\textbf{Syndromes as a sensor array.} (a) A simulated impact (star) in the gap between
+patches of a $3\times3$ chip of distance-7 surface codes; each square is a stabilizer check,
+coloured by its excess detections after onset; cross: position recovered from the syndromes alone;
+dashed circle: footprint scale. (b) Detection events of checks near the impact, by round and
+distance, with the onset. (c) The inversion pipeline.}
+\label{fig:concept}
+\end{figure}
 
 %======================================================================
 \section{Results}
@@ -267,6 +279,10 @@ the binomial model ($\chi^2/\mathrm{dof}$ 5--29), which we absorb in quasi-likel
 Ground truth on real hardware --- accelerator-delivered impacts~\cite{mcjunkin2026} or muon
 coincidences~\cite{li2025,harrington2025} --- is the natural next test.
 
+\paragraph{Data and code availability.} All hardware data are public (Zenodo records of
+Refs.~\cite{google2024below,google2023suppressing}). Analysis code and per-event results will be
+released with the paper.
+
 \input{methods}
 
 \begin{thebibliography}{99}
@@ -280,6 +296,7 @@ coincidences~\cite{li2025,harrington2025} --- is the natural next test.
 \bibitem{harrington2025} P.~M.~Harrington \emph{et al.}, ``Synchronous detection of cosmic rays and correlated errors in superconducting qubit arrays,'' \emph{Nat. Commun.} (2025).
 \bibitem{li2025} X.~Li \emph{et al.}, ``Cosmic-ray-induced correlated errors in superconducting qubit array,'' \emph{Nat. Commun.} \textbf{16}, 4677 (2025).
 \bibitem{arms2025} K.~E.~Arms \emph{et al.}, ``Estimating detector error models on Google's Willow,'' arXiv:2512.10814 (2025).
+\bibitem{nayak2026} A.~K.~Nayak \emph{et al.}, ``Iterative decoding of stabilizer codes under radiation-induced correlated noise,'' arXiv:2603.18231 (2026).
 \bibitem{vallero2025} M.~Vallero \emph{et al.}, arXiv:2506.16834 (2025).
 \bibitem{mcjunkin2026} T.~McJunkin \emph{et al.}, ``On-demand correlated errors in superconducting qubits from a particle accelerator,'' arXiv:2603.13124 (2026).
 \bibitem{stim} C.~Gidney, ``Stim: a fast stabilizer circuit simulator,'' \emph{Quantum} \textbf{5}, 497 (2021).

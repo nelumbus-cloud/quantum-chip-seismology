@@ -97,7 +97,70 @@ def fig3():
     fig.savefig(R("fig3_robustness.png"), dpi=200, facecolor="white")
 
 
+def fig1():
+    """Concept: one simulated impact between patches of a 3x3 chip; the syndromes it leaves; the fit."""
+    from matplotlib.patches import Rectangle, Circle, FancyBboxPatch
+    from .chip import Chip
+    from .forward import Impact
+    chip = Chip(d=7, n=3)
+    c = chip.prep()
+    imp = Impact(30.0, 17.0, 8, 0.12, 6.0, 1e4, "power")
+    ev = chip.sample(imp, 2024).astype(float)
+    loc = c["full"]
+    f = loc.locate_refined(ev, chip.lo, chip.hi, (3.0, 6.0, 12.0), "power")
+    post = loc.t >= imp.t0
+    cnt = np.bincount(loc.site_of[post], weights=ev[post], minlength=len(loc.sites))
+    exp_ = np.bincount(loc.site_of[post], weights=c["B"][post], minlength=len(loc.sites))
+    fig = plt.figure(figsize=(12, 4.2))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.1, 1.1, 0.9], wspace=0.35)
+    a = fig.add_subplot(gs[0])
+    for ox, oy in chip.offsets:
+        a.add_patch(Rectangle((ox, oy), 2 * chip.d, 2 * chip.d, fc="#f7f7f7", ec=INK2, lw=0.8))
+    sc = a.scatter(loc.sites[:, 0], loc.sites[:, 1], c=cnt - exp_, cmap="Blues", vmin=0, vmax=max(1, np.percentile(cnt - exp_, 99)),
+                   s=9, marker="s", lw=0)
+    a.scatter([imp.x0], [imp.y0], marker="*", s=160, color=S2, ec="white", lw=0.8, zorder=4, label="true impact")
+    a.scatter([f.x0], [f.y0], marker="+", s=120, color=INK, lw=2, zorder=5, label="located from syndromes")
+    a.add_patch(Circle((imp.x0, imp.y0), imp.lam, fill=False, ls="--", ec=S2, lw=1))
+    a.set_aspect("equal"); a.set_xlim(chip.lo, chip.hi); a.set_ylim(chip.lo, chip.hi)
+    a.set_xticks([]); a.set_yticks([]); a.grid(False)
+    for sp in a.spines.values(): sp.set_visible(False)
+    cb = fig.colorbar(sc, ax=a, orientation="horizontal", fraction=0.05, pad=0.03, aspect=30)
+    cb.set_label("excess detections per check after onset", fontsize=8)
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7.5, frameon=False)
+    title(a, "a  Each check is a pixel, each patch a station")
+    b = fig.add_subplot(gs[1])
+    d_ = np.hypot(loc.sites[loc.site_of, 0] - imp.x0, loc.sites[loc.site_of, 1] - imp.y0)
+    near = d_ < 16
+    T = loc.t.max() + 1
+    order = np.argsort(d_[near])
+    tt, dd = loc.t[near], d_[near]
+    on = ev[near] > 0
+    b.scatter(tt[on] + np.random.default_rng(0).uniform(-0.3, 0.3, on.sum()), dd[on], s=5, color=S1, lw=0)
+    b.axvline(imp.t0 - 0.5, color=S2, lw=1.5, ls="--")
+    b.annotate("onset", (imp.t0 - 0.5, 15.2), xytext=(4, 0), textcoords="offset points", color=S2, fontsize=8)
+    b.set_xlabel("QEC round"); b.set_ylabel("distance of the check from the impact\n(coordinate units)")
+    b.set_xlim(-0.5, T - 0.5)
+    title(b, "b  Detection events near the impact")
+    c_ = fig.add_subplot(gs[2]); c_.axis("off")
+    steps = ["syndromes of every patch\n(already measured for decoding)",
+             "per-check counts after onset\n(sufficient statistic)",
+             "likelihood inversion,\ncalibrated by the sandwich bound",
+             "position · onset · strength · footprint\nclass: impact / measure / data qubit"]
+    for i, t_ in enumerate(steps):
+        y = 0.9 - i * 0.26
+        c_.add_patch(FancyBboxPatch((0.05, y - 0.08), 0.9, 0.16, boxstyle="round,pad=0.01", fc="#eef5fd" if i < 3 else "#fdeee6",
+                                    ec="none", transform=c_.transAxes))
+        c_.text(0.5, y, t_, ha="center", va="center", fontsize=8.5, color=INK, transform=c_.transAxes)
+        if i < 3:
+            c_.annotate("", xy=(0.5, y - 0.1), xytext=(0.5, y - 0.08 - 0.0), xycoords="axes fraction",
+                        arrowprops=dict(arrowstyle="-|>", color=INK2, lw=1))
+    title(c_, "c  From syndromes to events")
+    fig.savefig(R("fig1_concept.png"), dpi=200, bbox_inches="tight", facecolor="white")
+    print("fig1: true", (imp.x0, imp.y0), "fit", (f.x0, f.y0), "t0", f.t0)
+
+
 if __name__ == "__main__":
+    fig1()
     fig2()
     fig3()
     print("ok")
