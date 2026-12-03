@@ -42,7 +42,16 @@ Results are written to `results/`.
 - **exp1 (done, early model).** Strong bursts are located to about 1 qubit spacing at d=13,
   2–3× better than the centroid. The threshold was uncalibrated, so false alarms were 7–38%;
   this is fixed in exp2.
-- **exp2.** Running.
+- **exp2 (done, `results/exp2_detect.txt`).** Realistic regime: power-law footprint, step bursts,
+  impacts anywhere on a substrate one patch-width larger than the code, false-alarm rate 1%.
+  - *Impacts on the patch:* median localization error is 1.1–1.5 qubit spacings at amplitude 0.1,
+    and onset round is within ±1 in about 70% of cases.
+  - *Detection:* P(detect) is 0.65–0.97 at amplitude 0.1 and about 0.3–0.4 at 0.02.
+  - *Footprint-model mismatch* (fit exponential, truth power-law) barely hurts: 1.1–1.7 spacings.
+  - *Caveats:*
+    - The impact region scales with d, so larger d has more distant (weaker) impacts. That is why
+      P(detect) falls with d. Fix: use a fixed substrate size.
+    - Impacts off the patch are poorly localized (median overall error 2–4.5 spacings).
 - **exp3, exp4.** Written and smoke-tested; not yet run at full scale.
 
 ## Open issues and next steps
