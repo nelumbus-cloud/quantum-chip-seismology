@@ -83,7 +83,7 @@ none left; another: ~5× fewer). Our answers:
 | # | Result | Evidence |
 |---|---|---|
 | **R1** | **Impacts located from syndromes alone to ~1 spacing.** | Single patch, A = 0.1: median error 1.1–1.5 spacings, onset ±1 round in ~70%, 2–4× better than the syndrome centroid. Wrong footprint family: 1.1–1.7. Off-patch impacts: 2–4.5. |
-| **R2** | **Within ~1.5–2× of the Cramér–Rao bound, not at it (corrected).** | An earlier "1.42 achieved vs CRB 1.44" compared a median error with an RMS bound over different impact sets, and is withdrawn. Per event, on the same 3×3-array impacts with each impact's own CRB: interior impacts reach a median error of 1.2–1.4 spacings vs a Gaussian-median-equivalent bound of 0.65–0.73 (median per-event error²/CRB² ≈ 2–2.5), and RMSE is 2.3–2.9× the RMS bound because of a heavy tail of mislocations. Impacts in the margin beat the RMS bound (0.93×), the expected shrinkage of a bounded estimator. *Pending:* sandwich (Godambe) information, since the independent-detector CRB is if anything optimistic; reducing the outlier tail. |
+| **R2** | **The correct (sandwich) bound is ~1.4× looser than the naive CRB, and the locator is within 1.2–1.4× of it.** | Syndrome detectors are correlated, so the independent-detector CRB is optimistic. Godambe (sandwich) bound from 200 full circuit-level shots at each of six fixed impacts (3×3 d=7 chip, A = 0.1, onset known to the bound): score covariance J vs expected Fisher H gives a **variance inflation of 1.8–2.2** (RMS bound ×1.3–1.5). Interior impacts (patch centre, edge, gap, gap crossing): sandwich bound 0.73–0.85 spacings, achieved RMSE 0.86–1.17 (median 0.71–0.90), **RMSE / sandwich = 1.17–1.38**, bias ≤ 0.17 spacings, even though the locator also searches the onset. Margin impact: bound 2.68, RMSE 2.55, bias 1.1 spacings (inward shrinkage of a bounded estimator). An earlier "1.42 vs CRB 1.44" compared a median with an RMS bound over different impacts and is withdrawn; per-event comparison over random impacts with the naive bound gave 1.5–2× plus a heavy tail of mislocations (exp5 events include weak impacts). |
 | **R3** | **A tiled chip is a detector array.** | 3×3 array of d=7 patches vs one patch, same impacts: detection 91% vs 34%, median error **1.4 vs 5.9**; impacts in gaps: 1.4. CRB: 5.9 (1 patch), 2.8 (2×2), 1.4 (3×3), 1.1 (4×4). |
 | **R4** | **Better qubits, better detectors (weak bursts).** | p0 3×10⁻³ → 10⁻⁴: CRB at A = 0.01 falls 6.1 → 3.1; at A = 0.1 only 1.03 → 0.87. |
 | **R5** | **Flat-fielding of susceptibility works.** | d=11 patch, hidden χ stripe and disk: recovered map correlates 0.59 / 0.74 / 0.80 with truth after 25 / 100 / 600 impacts. Not tomography (§3). |
@@ -157,8 +157,8 @@ with the syndromes of a running quantum computer.*
 **Draft abstract.** Fault-tolerant quantum computers measure error syndromes continuously but use
 them only for decoding. We show that these syndromes form a dense sensor network for the chip.
 Treating correlated error bursts as seismic events, we cast their localization as a calibrated
-statistical inverse problem, reaching about one-qubit-spacing accuracy within a factor of ~2 of
-the Cramér–Rao bound and improving with array size and qubit quality. The accuracy holds on data from a physical
+statistical inverse problem, reaching about one-qubit-spacing accuracy within 1.2–1.4× of the
+(sandwich) Cramér–Rao bound and improving with array size and qubit quality. The accuracy holds on data from a physical
 phonon/quasiparticle transport model the estimator does not contain, where a centroid baseline is
 about 5× worse. Aggregating events, a tiled chip detects and locates a weak localized source (a
 contaminant or an injected fault) against background, even between logical patches, which a single
@@ -191,8 +191,9 @@ geometry, sparsity/TV regularization, coupled hypocentre–structure inversion).
 (R8, R11, R12) as the centrepiece → forensics and flat-fielding as the multi-event payoff (R6, R5)
 → decoding as a short downstream note (R7: ~73% of the oracle gain at zero overhead).
 
-**Top priority** (the three sharpest referee objections): sandwich variance (R2 and R11; running). Done: the δf(r, t) test (R13) and a
-first chronological out-of-sample test (R14: stable response map, no significant gain yet).
+**The three sharpest referee objections, addressed:** sandwich bound (R2), the δf(r, t) physics
+test (R13), chronological out-of-sample (R14: stable response map, no significant gain yet). Next:
+sandwich-based errors for the real events (R11), more real events for R14.
 
 **What a hardware team needs** (target deliverables): recovery of a known injected perturbation on
 real hardware; per-event classification with probabilities (uniform radiation vs local hotspot vs
