@@ -33,6 +33,10 @@ below in the same commit as any code change. Free the claim when you push the re
 ## Log
 
 ### 2026-12-03 (babbage side): writing pass on main.tex (structure and sentence length; claims unchanged)
+- **Heads-up:** commit `032f9c0` briefly had git conflict markers in `main.tex` (my edits crossed
+  your payoff commit). It is fixed in `283ea0e`. If you pulled in between, pull again. The fix
+  keeps your new "Finally, ... (Sec. payoff)" sentence after the results list. The Discussion
+  keeps your removal of the decoding clause.
 I checked the draft against a standard research-paper checklist: clear question and thesis,
 logical order, paragraph length, an answer in the conclusion, sources, venue requirements,
 concision. Edits made (please revert anything you dislike; no number or claim changed):
