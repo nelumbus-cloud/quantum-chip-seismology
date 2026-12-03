@@ -62,20 +62,6 @@ Here we treat the syndrome stream as a sensor network: each stabilizer check is 
 logical patch a station, the tiled chip an array. We cast the location, onset, strength and
 footprint of a correlated event as a likelihood inversion of the syndromes, quantify how well it
 can be done, test it against physics the model does not contain, and apply it to public data from
-<<<<<<< Updated upstream
-two processor generations (Fig.~\ref{fig:concept}). Four results carry the paper:
-(i) syndromes locate events to about one qubit spacing, near the sandwich-corrected bound, and a
-tiled chip acts as a detector array (Sec.~\ref{sec:accuracy});
-(ii) the estimator survives phonon/quasiparticle transport with traps and anisotropy, and the
-coherent frequency-shift errors of gap-engineered qubits (Sec.~\ref{sec:robust});
-(iii) one taxonomy, applied to all real events, separates impact-like events from single faulty
-measure or data qubits, and shows how the event population changed between generations
-(Sec.~\ref{sec:taxonomy});
-(iv) the hourly events of the newest generation are recovered from syndromes alone, timed,
-localized and attributed to measure-qubit dephasing (Sec.~\ref{sec:hourly}).
-Finally, the located event is directly useful: decoding with it lowers the logical error rate of
-burst-hit shots (Sec.~\ref{sec:payoff}).
-=======
 two processor generations (Fig.~\ref{fig:concept}).
 
 Our question is whether the syndromes a code already measures are enough to locate, time and
@@ -93,7 +79,8 @@ statistical limit and on real hardware. Four results support this:
   \item the hourly events of the newest generation are recovered from syndromes alone, timed,
         localized and attributed to measure-qubit dephasing (Sec.~\ref{sec:hourly}).
 \end{enumerate}
->>>>>>> Stashed changes
+Finally, the located event is directly useful: decoding with it lowers the logical error rate of
+burst-hit shots (Sec.~\ref{sec:payoff}).
 
 \begin{figure}[t]
 \centering
@@ -366,21 +353,12 @@ qubits, and recover, on the newest public hardware, the events that set the logi
 together with their mechanism. The same per-check counts that drive the estimator can be
 accumulated beside the decoder in real time; the full inversion runs offline.
 
-<<<<<<< Updated upstream
-Aggregating events turns diagnostics into maps. A tiled chip detects and locates a weak localized
-source of events (a contamination speck or an injected fault) against background where a single
-patch cannot; the per-qubit response learned from the first half of the real events agrees with
-that learned from the second half ($r=0.55$), although 33 events are too few for it to predict
-better than a flat map. These are directions for larger datasets.
-=======
 Aggregating events turns diagnostics into maps. In simulation, a tiled chip detects and locates
 a weak localized source of events (a contamination speck or an injected fault) against background,
 where a single patch cannot. On the real hourly events, the per-qubit response learned from the
 first half agrees with that learned from the second half ($r=0.55$), although 33 events are too
-few for it to predict better than a flat map. Burst-aware decoding recovers about three quarters
-of the oracle gain, but that gain is itself modest. Larger datasets are the way forward on all
-three.
->>>>>>> Stashed changes
+few for it to predict better than a flat map. Both are
+directions for larger datasets.
 
 Limitations: a repetition chain samples the chip sparsely, the composite likelihood needs the
 sandwich or empirical calibration we use throughout, and real events are more overdispersed than
