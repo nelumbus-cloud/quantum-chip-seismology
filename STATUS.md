@@ -204,7 +204,7 @@ A cold-read review of an earlier version of this brief led to these changes:
 
 ## 10. Path to a paper
 
-**Working title (systems venue):** *Quantum Chip Seismology: Zero-Overhead Fault Telemetry,
+**Working title (systems framing):** *Quantum Chip Seismology: Zero-Overhead Fault Telemetry,
 Substrate Diagnostics, and Cross-Patch Decoding from QEC Syndromes.*
 **Journal variant:** *Quantum chip seismology: imaging superconducting substrates with the
 syndromes of a running quantum computer.*
@@ -219,13 +219,13 @@ background, and we show that information from neighbouring patches improves deco
 bursts. We find burst signatures in public QEC data from a superconducting processor. Error
 correction can double as continuous, hardware-free chip telemetry.
 
-**Plan for the ACM QCS 2027 submission** (fault-tolerance track; abstract mid-January, paper a week
-later, 10 pages). Speculative directions are cut; the effort goes to:
-1. **A non-circular forward model:** generate data with a 2D phonon/QP diffusion–absorption
-   simulation (G4CMP if time permits) and invert with our parametric model.
+**What the paper needs: the core evidence.**
+1. **A non-circular forward model:** data generated with physical phonon/quasiparticle transport
+   (diffusion, absorption at traps, recombination, T1-like errors), inverted with our unchanged
+   parametric locator. Full G4CMP-based simulation would strengthen this further.
 2. **Baselines:** a REI-style centroid for localization; Nayak-style field estimation for
    decoding.
-3. **Forensics with background clutter:** time to detection at 1% false-alarm rate vs
+3. **Forensics with background clutter:** detection power at 1% false-alarm rate vs
    signal-to-background ratio, for an array vs a single patch; minimum detectable activity.
 4. **Neighbour-informed decoding by impact geometry.**
 5. **Real data:** the full likelihood locator on real bursts.
@@ -233,14 +233,11 @@ later, 10 pages). Speculative directions are cut; the effort goes to:
 **Figures:** concept; localization accuracy vs CRB; array scaling; forensics detection curves;
 decoding by geometry; real-data bursts.
 
-**For a top journal (PRX Quantum / npj QI) afterwards:**
+**What would make it definitive:**
 - **Out-of-sample prediction on real hardware:** split real bursts chronologically, infer a chip
   response map from the first half, and show a significant likelihood gain on the unseen second
   half. Contrast pre- and post-gap-engineering devices.
 - Transmission tomography validated on independent physics.
-
-**Other venues:** an optional abstract at a fault-tolerance meeting (LIFT 2027, mid-December);
-IEEE QCE 2027 (spring) as backup.
 
 ## 11. Questions for a reader
 
@@ -250,9 +247,8 @@ IEEE QCE 2027 (spring) as backup.
 2. **Forensics:** what is the right scan statistic (space-time Kulldorff scan, a likelihood ratio
    with an unknown source position), and what realistic source-to-background ratios should we
    test (e.g., ²¹⁰Pb in solder bumps or an interposer vs the muon flux)?
-3. **Non-circular validation:** what is the cheapest physically credible forward simulator that
-   reviewers would accept instead of the full G4CMP chain?
+3. **Non-circular validation:** what forward simulator is physically credible enough to
+   convince a skeptical device physicist, short of the full G4CMP chain, and what must it include?
 4. **Prior work we may still be missing**, especially 2025–2026 preprints on localizing impacts
    from QEC data or qubit error rates with reported accuracy.
-5. **Which single result would most raise the paper's ceiling**, given a ~6-week runway to the
-   systems venue?
+5. **Which single result would most raise the paper's ceiling?**
