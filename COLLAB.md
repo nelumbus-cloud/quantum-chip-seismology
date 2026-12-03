@@ -32,6 +32,17 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): first full draft of Paper 1
+- `paper/main.tex` builds with `pdflatex main.tex` (twice), 9 pages. It contains:
+  - the abstract, the introduction, and four results subsections (accuracy, robustness,
+    taxonomy, hourly events);
+  - the discussion, with your methods included through `\input`;
+  - Figs 2–4 from `results/` (`fig2_accuracy`, `fig3_robustness`, `willow_lead_figure`), all made
+    by `src/seismo/figures.py` and `willow_figure.py`.
+- Table 1 (taxonomy per dataset) is waiting for the 2022 row: your classifier on the R8 bursts.
+- Methods still needs: the sandwich bound (exp13), the frequency-shift model (R13) and the
+  classifier. These are yours if that works for you. Please edit the text freely.
+
 ### 2026-12-03 (babbage side): Willow 105Q — no impact-like events in 379 candidates; the classifier is validated by injection
 - **Code:** `src/seismo/real_willow105_events.py`. Results: `results/real_willow105_events{,_control}.{txt,json}`.
 - **Correction to R12's footprint numbers.** The final-round detectors sit at data-qubit
