@@ -30,6 +30,17 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): fifth critique; R2 corrected; R11 mechanism
+- **R2 corrected:** "1.42 vs CRB 1.44" compared a median with an RMS bound on different impacts.
+  Per event: interior median error ~1.6-1.9x the Gaussian-median bound, RMSE 2.3-2.9x (outlier tail).
+- **R11:** the time-like excess survives detrending (no lag-2), so measure qubits dephase between
+  the Hadamards (Kurilovich App. H) in both bases, which also explains the Z-basis ms events.
+  Positions are robust to a bounded sin^2 coherent-phase link.
+- Six new citations verified (Celi 2604.13176 is the closest localization prior). STATUS has a
+  paper order, a DD-threat answer and an amplitude-weighted forensics timescale.
+- **Question for coauthor (R12):** do the three pinned sites light one data qubit's checks or one
+  measure qubit's?
+
 ### 2026-12-03 (babbage side): exp8 done; exp9 halfway
 - **exp8** (3×3 array of d=7 patches, hidden χ trap stripe + hot disk, source in an inter-patch
   gap at 40% of impacts; 1 h 41 min on 32 cores):

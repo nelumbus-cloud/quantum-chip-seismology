@@ -37,7 +37,15 @@ none left; another: ~5× fewer). Our answers:
   ~3 MHz for ~1 ms (non-exponential recovery from x² recombination) and causes **correlated phase
   errors**, while T1 bursts last only ~10 µs (Kurilovich et al., *PRX* 2026). That work, using
   dedicated monitor qubits with interleaved Ramsey sequences, offers these phase bursts as a
-  plausible origin of the repetition code's "about once per hour" error floor.
+  plausible origin of the repetition code's "about once per hour" error floor. They also show that
+  better dynamical decoupling in the QEC circuit suppresses these phase errors.
+- **So what survives gap engineering plus decoupling?** Echoes cancel idle phase, not
+  frequency-shift errors during two-qubit gates, drive detuning or readout detuning at 1–3 MHz
+  shifts, nor residual T1 degradation; and whatever correlated mechanism sets the floor at
+  10⁻¹⁰–10⁻¹² on 10³–10⁵-qubit chips will sit near any detection threshold and need in-situ
+  attribution. The method is general **spatiotemporal fault forensics** (radiation, TLS
+  cascades, contamination, control faults, crosstalk injection, fabrication defects);
+  quasiparticle bursts are the richest testbed, not the premise.
 - **Measured on newer hardware (R11, R12):** frequent extended bursts are gone, but the rare large
   events remain. From **syndromes alone** we find them in public data at the reported rate, with
   abrupt onset, ~1 ms decay and, mostly, a localized footprint, and we separate them from pinned
@@ -75,7 +83,7 @@ none left; another: ~5× fewer). Our answers:
 | # | Result | Evidence |
 |---|---|---|
 | **R1** | **Impacts located from syndromes alone to ~1 spacing.** | Single patch, A = 0.1: median error 1.1–1.5 spacings, onset ±1 round in ~70%, 2–4× better than the syndrome centroid. Wrong footprint family: 1.1–1.7. Off-patch impacts: 2–4.5. |
-| **R2** | **Near-optimal.** | Multi-patch chip: 1.42 achieved vs CRB 1.44 spacings. *Pending:* sandwich-variance check (the CRB uses the independent-detector likelihood). |
+| **R2** | **Within ~1.5–2× of the Cramér–Rao bound, not at it (corrected).** | An earlier "1.42 achieved vs CRB 1.44" compared a median error with an RMS bound over different impact sets, and is withdrawn. Per event, on the same 3×3-array impacts with each impact's own CRB: interior impacts reach a median error of 1.2–1.4 spacings vs a Gaussian-median-equivalent bound of 0.65–0.73 (median per-event error²/CRB² ≈ 2–2.5), and RMSE is 2.3–2.9× the RMS bound because of a heavy tail of mislocations. Impacts in the margin beat the RMS bound (0.93×), the expected shrinkage of a bounded estimator. *Pending:* sandwich (Godambe) information, since the independent-detector CRB is if anything optimistic; reducing the outlier tail. |
 | **R3** | **A tiled chip is a detector array.** | 3×3 array of d=7 patches vs one patch, same impacts: detection 91% vs 34%, median error **1.4 vs 5.9**; impacts in gaps: 1.4. CRB: 5.9 (1 patch), 2.8 (2×2), 1.4 (3×3), 1.1 (4×4). |
 | **R4** | **Better qubits, better detectors (weak bursts).** | p0 3×10⁻³ → 10⁻⁴: CRB at A = 0.01 falls 6.1 → 3.1; at A = 0.1 only 1.03 → 0.87. |
 | **R5** | **Flat-fielding of susceptibility works.** | d=11 patch, hidden χ stripe and disk: recovered map correlates 0.59 / 0.74 / 0.80 with truth after 25 / 100 / 600 impacts. Not tomography (§3). |
@@ -84,8 +92,8 @@ none left; another: ~5× fewer). Our answers:
 | **R8** | **Real 2022 hardware data has localizable bursts.** | Public 2022 superconducting QEC data (pre gap engineering), shots in acquisition order. d=25 repetition code: 4 bursts, 3 impact-like at distinct positions; surface codes (d=3, 5): 44 bursts in 39 of 130 runs. Shuffling shot order removes all bursts. Likelihood locator: 21 of 47 bursts detected shot by shot, per-shot and joint fits agree to 0.56 chip units. *Caveats:* no ground truth; bursts last ~200 shots, so this validates localization, not onset; one noisy site gives a heavy null tail. |
 | **R9** | **Survives physics it was not built for.** | Impacts from a 2D phonon/quasiparticle transport model (reflecting edges, absorbing traps, x² recombination, T1-like errors), inverted with the unchanged locator. 3×3 array: median error **1.33** (homogeneous), **1.35** (trap stripe shadowing), **1.26** (3:1 anisotropy) spacings; REI-style centroid **6.4–7.4**. Onset ±2 rounds for ~80%. Detection 32–38% (many weak impacts). |
 | **R10** | **Footprint scale is a resolution-vs-coverage trade-off; single-qubit faults barely trigger.** | Fixed deposited energy (peak ∝ 1/λ²): median error 0.61 / 0.70 / 1.35 / 2.4 / 5.4 / 8.7 spacings for λ = 0.75 / 1.5 / 3 / 6 / 12 / 24, detection falling to 59% and 21% for chip-wide footprints. Sweet spot: phonon-trapped chips (λ ≈ 1.5–3). Leakage-like and TLS-like single-qubit faults fire the footprint detector only 2–6% of the time (1% on clean data). |
-| **R11** | **The hourly events on gap-engineered hardware, from syndromes alone: found, timed, mostly localized.** | Public Willow-generation d=29 repetition code (28 measure qubits snaking over a 2D grid), **2×10¹⁰ cycles**. **Rate:** 6 large events (≥17σ), **one per 3.3×10⁹ cycles vs the reported ~3×10⁹**. **Time:** abrupt switch-on at a definite round inside a shot (rate ×2.5–3.5), decay over ~1–2 ms. **Space:** 5 of 6 fit a centred footprint far better than a uniform rise (log-likelihood gain 500–940); centres differ, except **two events in different blocks at the same position**; the largest is effectively chip-wide. No logical failure of the full chain. A separate population of ~40 weaker events includes one qubit misbehaving repeatedly (TLS-like), which the spatial model separates. Independent analysis of the same data (Arms et al. 2025) flags 23 radiation-like events with a looser threshold (~4× Google's count) but fits no positions or onsets. **Position uncertainty** (profile likelihood inflated by the measured overdispersion, χ²/dof 5–29): 68% radius 0.25–0.6 qubit pitches for three events, 1.4–4.8 for the other three; the two same-position events (both Z basis) are 0.56 pitches apart, within errors. **Geometry control:** 1,000 uniform synthetic events on the exact chain coordinates show no estimator attractor there (fitted-centre density 0.9–1.2× the true density; 1.1–1.75× at the other event positions). But with six events, two landing within ~0.6–1 pitch of each other by chance has probability ~10–30%, so the repeat is **not significant** on its own. **Physics fingerprints:** (i) **decay** is smooth, not on/off: a boxcar (TLS- or control-like) fits far worse (Δlog L 34–276); recombination-type 1/(1 + t/t_rec) and exponential are not distinguished (scales 200–800 rounds); (ii) **cross-fold test:** checks far apart along the chain but physically close to the hottest check rise 1.6–6× more than chain-distant, physically distant checks, so the events live in the plane, not along the chain; (iii) **error type:** net of chance coincidences, the excess is almost entirely **time-like** (one check flipping in consecutive rounds: ancilla or measurement errors) with little **space-like** excess (data-qubit errors), consistent with frequency shifts dephasing the ancillas and with the correlated measurement errors Arms et al. report; (iv) **basis:** large events 4 X / 2 Z (not significant); the two Z-basis events also last ~1 ms, longer than the ~10 µs T1 bursts expected on gap-engineered qubits, which is open. *Caveats:* sparse 1D sampling of the plane; likelihood gains are composite and uncalibrated; the time-like excess may be inflated by the rate decaying inside the window; the forward model is depolarizing, while the expected physics is coherent phase error. |
-| **R12** | **On newer hardware, frequent extended bursts are gone; pinned single-qubit hot spots remain.** | Public Willow-generation 105-qubit surface-code data (21M shots), identical scan to the 2022 data. Similar rate per shot (5.6 vs 6.6 per million), different events: 2022 bursts light ~75% of a patch at a new place each time (21 hottest sites in 43 bursts); Willow events touch 1–4 checks and mostly land on **three sites** (one hosts 47 of 118). Shuffle control: none. Dataset spans under an hour, so it cannot contain R11's events. **With R11:** extended QP bursts suppressed, leaving recurrent single-qubit faults and rare large localized events, which syndromes alone separate and locate. |
+| **R11** | **The hourly events on gap-engineered hardware, from syndromes alone: found, timed, mostly localized.** | Public Willow-generation d=29 repetition code (28 measure qubits snaking over a 2D grid), **2×10¹⁰ cycles**. **Rate:** 6 large events (≥17σ), **one per 3.3×10⁹ cycles vs the reported ~3×10⁹**. **Time:** abrupt switch-on at a definite round inside a shot (rate ×2.5–3.5), decay over ~1–2 ms. **Space:** 5 of 6 fit a centred footprint far better than a uniform rise (log-likelihood gain 500–940); centres differ, except **two events in different blocks at the same position**; the largest is effectively chip-wide. No logical failure of the full chain. A separate population of ~40 weaker events includes one qubit misbehaving repeatedly (TLS-like), which the spatial model separates. Independent analysis of the same data (Arms et al. 2025) flags 23 radiation-like events with a looser threshold (~4× Google's count) but fits no positions or onsets. **Position uncertainty** (profile likelihood inflated by the measured overdispersion, χ²/dof 5–29): 68% radius 0.25–0.6 qubit pitches for three events, 1.4–4.8 for the other three; the two same-position events (both Z basis) are 0.56 pitches apart, within errors. **Geometry control:** 1,000 uniform synthetic events on the exact chain coordinates show no estimator attractor there (fitted-centre density 0.9–1.2× the true density; 1.1–1.75× at the other event positions). But with six events, two landing within ~0.6–1 pitch of each other by chance has probability ~10–30%, so the repeat is **not significant** on its own. **Physics fingerprints:** (i) **decay** is smooth, not on/off: a boxcar (TLS- or control-like) fits far worse (Δlog L 34–276); recombination-type 1/(1 + t/t_rec) and exponential are not distinguished (scales 200–800 rounds); (ii) **cross-fold test:** checks far apart along the chain but physically close to the hottest check rise 1.6–6× more than chain-distant, physically distant checks, so the events live in the plane, not along the chain; (iii) **error type:** after removing the decay envelope (per-check 31-round moving average), the excess residual covariance is almost entirely **time-like** (lag-1 on the same check doubles, 0.23 → 0.47–0.67 per round) with no **space-like** excess (data-qubit errors), and no positive lag-2, i.e. memoryless per-round flips rather than latching readout or leakage. (iv) **basis:** large events 4 X / 2 Z, and the two Z-basis events also last ~1 ms. (iii) and (iv) have one explanation: in this circuit the **measure qubits** sit in superposition for 74 ns between their two Hadamards, so a frequency shift dephases them and appears as a measurement-type flip in **both** bases; the data qubits are immune in the Z basis (Kurilovich et al., App. H, attribute the Z-basis bursts to exactly this; the time-like reading is our inference from their circuit). (v) **link function:** a saturating coherent-phase response sin²(φ·F/2), with the centre phase bounded by the physical maximum (3 MHz × 74 ns ≈ 1.4 rad), improves the fits modestly and moves the centres by ≤ 1.1 pitches, within the quoted errors, so positions do not hinge on the depolarizing link. *Caveats:* sparse 1D sampling of the plane; likelihood gains are composite and uncalibrated; the scalar overdispersion inflation assumes homogeneous misspecification (per-check bootstrap or beta-binomial pending). |
+| **R12** | **On newer hardware, frequent extended bursts are gone; pinned single-qubit hot spots remain.** | Public Willow-generation 105-qubit surface-code data (21M shots), identical scan to the 2022 data. Similar rate per shot (5.6 vs 6.6 per million), different events: 2022 bursts light ~75% of a patch at a new place each time (21 hottest sites in 43 bursts); Willow events touch 1–4 checks and mostly land on **three sites** (one hosts 47 of 118). Shuffle control: 0 bursts. Dataset spans under an hour, so it cannot contain R11's events. **With R11:** extended QP bursts suppressed, leaving recurrent single-qubit faults and rare large localized events, which syndromes alone separate and locate. |
 | **N1** | **Negative: single-muon tracks are not resolvable.** | The ~3-spacing footprint swamps track elongation except beyond ~75° zenith. |
 
 ## 5. Prior work and our boundary
@@ -103,6 +111,10 @@ none left; another: ~5× fewer). Our answers:
 | Google *Nature* 2021 (p_ij correlation matrices); Varbanov et al. 2020, Miao et al. 2023 (leakage detection) | Pairwise statistics and per-qubit flags; no event position, onset, strength or cross-event inference. |
 | Q3DE (MICRO 2022); burst thresholds treated as erasures; AlphaQubit (*Nature* 2024) | Detection or implicit adaptation for decoding; no localization or forensics. |
 | Vallero et al. 2025, REI (arXiv 2506.16834) | **Closest localization:** rule-based centroid, no likelihood or reported accuracy. Our baseline (5× worse in R9). |
+| **Celi et al. 2026** (arXiv 2604.13176) | **Closest on localization:** binomial likelihood fits plus G4CMP phonon simulation reconstruct the vertex and energy of single impacts, and QP parameters are proposed for materials QA. Uses dedicated T1 witness qubits (five long-recovery fixed-frequency transmons), not QEC, and needs slow T1 recovery, which gap engineering removes. We need no witnesses and work from a running code on gap-engineered hardware. |
+| McJunkin et al. 2026 (arXiv 2603.13124); Li et al. *Nat. Commun.* 16, 4677 (2025) | Ground truth: accelerator-delivered impacts on demand; muon-tagged cosmic-ray bursts with in-fridge muon detectors. Natural benchmarks for our locator. |
+| Tan, Pattison, McEwen & Preskill, *PRA* 113, 022450 (2026); Nho et al. *PRL* 136, 050601 (2026) | Burst vs sustainable thresholds of the surface code (localized vs chip-wide bursts sit in different regimes); recovery of gap-engineered transmons (only ~5× fewer bursts, slow phonon thermalization). |
+| van der Meer et al. 2026 (arXiv 2606.07377) | Coherent vs stochastic error injection on a repetition code: the predicted difference was not seen in hardware (frequency drift makes coherent errors look stochastic), which supports a stochastic forward model as a working approximation. |
 | Nayak et al. 2026 (arXiv 2603.18231) | **Closest overall:** QP density field for decoding. No parametric localization, accuracy, cross-event or source finding; stronger decoding than ours. |
 | Crosstalk fault injection (Ash-Saki 2020; QubitHammer, arXiv 2504.07875; Mehra & Kalev 2026) | They attack or defend; nobody localizes the injector from syndromes. Multi-tenant QEC chips do not exist yet, so forensics is motivated first by hardware QA and contamination. |
 | Braun et al. 2008 (arXiv 0801.1604, IceCube); Kulldorff 1997 | Statistical template for our forensics test. |
@@ -140,25 +152,26 @@ with the syndromes of a running quantum computer.*
 **Draft abstract.** Fault-tolerant quantum computers measure error syndromes continuously but use
 them only for decoding. We show that these syndromes form a dense sensor network for the chip.
 Treating correlated error bursts as seismic events, we cast their localization as a calibrated
-statistical inverse problem, reaching about one-qubit-spacing accuracy close to the Cramér–Rao
-bound and improving with array size and qubit quality. The accuracy holds on data from a physical
+statistical inverse problem, reaching about one-qubit-spacing accuracy within a factor of ~2 of
+the Cramér–Rao bound and improving with array size and qubit quality. The accuracy holds on data from a physical
 phonon/quasiparticle transport model the estimator does not contain, where a centroid baseline is
 about 5× worse. Aggregating events, a tiled chip detects and locates a weak localized source (a
 contaminant or an injected fault) against background, even between logical patches, which a single
 patch cannot do. On public QEC data from a recent superconducting processor, the same estimator
 recovers the rare correlated events that limit the code, at their reported rate of about one per
 hour, without any monitor qubits: they switch on abruptly, decay within a millisecond and are
-mostly spatially localized, as expected from quasiparticle-induced phase-error bursts, and they are
+mostly spatially localized, and their detection events are measurement-type in both bases, as
+expected when quasiparticle-induced frequency shifts dephase the measure qubits; they are
 separated from recurrent single-qubit faults. Error correction can double as continuous,
 hardware-free chip telemetry.
 
 **Knockout result: the hourly events (R11)**, checked against the physics of Kurilovich et al.
 To finish:
-- first pass done: quasi-likelihood position regions, decay law, cross-fold test, space- vs
-  time-like pairs, basis split (R11);
-- likelihood ratios calibrated by permutation;
-- explain the Z-basis millisecond events and the time-like dominance (simulate frequency shifts on
-  ancillas and data qubits in the actual circuit);
+- done: position regions, geometry control, decay law, cross-fold test, detrended time-like
+  dominance, basis mechanism, link-function robustness (R11);
+- per-check bootstrap or beta-binomial errors; likelihood ratios calibrated by permutation;
+- confirm the mechanism by simulation: frequency shifts δf(r, t) on measure and data qubits in the
+  actual released circuit, inverted with our locator;
 - match our weaker events against the 23 of Arms et al.;
 - forward-model test with coherent frequency-shift errors δf(r, t) instead of depolarizing noise;
 - the lead figure: event maps on the chip and onset traces.
@@ -166,8 +179,15 @@ To finish:
 **Second paper:** transmission tomography of an absorber in an uninstrumented gap (2×2 cross-gap
 geometry, sparsity/TV regularization, coupled hypocentre–structure inversion).
 
+**Paper order:** array theory (R1–R4, corrected bound) → physics stress test (R9) → real hardware
+(R8, R11, R12) as the centrepiece → forensics and flat-fielding as the multi-event payoff (R6, R5)
+→ decoding as a short downstream note (R7: ~73% of the oracle gain at zero overhead).
+
 **Still needed:** sandwich-variance check (R2); upgraded forensics (§6.1) with sources at
-0.5–2%; neighbour-informed decoding by impact geometry (running); chronological out-of-sample
+0.5–2%, **amplitude-weighted** (on gap-engineered hardware large events arrive ~hourly, so 1,000
+impacts is ~6 weeks; amplitude conditioning is what makes hours possible); a simulation showing
+an unmodelled high-χ region does not act as an estimator attractor that fakes a source in the
+hotspot scan; whether R12's pinned sites match one data qubit's checks or one measure qubit's; neighbour-informed decoding by impact geometry (running); chronological out-of-sample
 prediction on real bursts (fit on the first half, likelihood gain on the second); a one-paragraph
 real-time feasibility estimate (per-check counters beside the decoder).
 
