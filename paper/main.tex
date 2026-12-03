@@ -92,10 +92,13 @@ the onset, reaches an RMS error within $1.17$--$1.38\times$ of the sandwich boun
 patches, on their edges, in the gaps between them and at gap crossings, with bias below $0.17$
 spacings. Impacts outside the array sit at the bound but are pulled about one spacing inward.
 
-Patches share a substrate, so a tiled chip is one detector array. On a $3\times3$ array of
-distance-7 patches the median error falls from $5.9$ spacings (one patch) to $1.4$ (all patches),
-and detection rises from 34\% to 91\% at a 1\% false-alarm rate; the bound keeps improving with
-array size (Fig.~\ref{fig:accuracy}b). Lower physical error rates help most for weak events: the
+Patches share a substrate, so a tiled chip is one detector array (Fig.~\ref{fig:accuracy}b). On a
+$3\times3$ array of distance-7 patches, with the same impacts and a 1\% false-alarm rate,
+inverting all patches' syndromes jointly instead of one patch's raises detection from 34\% to 91\%
+and cuts the median error from $5.9$ to $1.4$ spacings. Impacts in the uninstrumented gaps between
+patches are located to $1.4$ spacings (one patch: $4.5$), and impacts outside the array to $2.4$
+(one patch: $15$). The bound keeps improving with array size, from $5.9$ spacings for one patch to
+$1.4$ ($3\times3$) and $1.1$ ($4\times4$). Lower physical error rates help most for weak events: the
 bound for a weak burst halves from $p_0=3\times10^{-3}$ to $10^{-4}$.
 
 \begin{figure}[t]
@@ -104,9 +107,8 @@ bound for a weak burst halves from $p_0=3\times10^{-3}$ to $10^{-4}$.
 \caption{\textbf{Accuracy.} (a) RMS position error of the locator (circles) against the
 independent-detector Cram\'er--Rao bound (bars) and the sandwich bound (diamonds), 200
 circuit-level shots per impact position on a $3\times3$ chip of distance-7 patches. (b) Median
-bound over the chip vs array size, with achieved median errors for one patch and the full array.
-Panel (b) compares a median error with the median of per-position RMS bounds and is meant as a
-trend.}
+error and detection probability (1\% false-alarm rate) for 300 random impacts, located from the
+central patch's syndromes alone or from all nine patches jointly, by impact region.}
 \label{fig:accuracy}
 \end{figure}
 
@@ -158,7 +160,25 @@ makes the checks that share it fire together (space-like). We classify every eve
 correctly in 92--100\% (weak data-qubit faults are left unresolved), and single faults are never
 called extended.
 
-Table~\ref{tab:taxonomy} applies it to public data. On a 2022 processor without gap engineering,
+Table~\ref{tab:validation} gives the validation and Table~\ref{tab:taxonomy} applies it to public data.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Classifier validation by injection} (true class $\to$ assigned class).}
+\label{tab:validation}
+\begin{tabular}{llrrrrr}
+\toprule
+code & injected & extended & measure & data & two-fault & unresolved \\
+\midrule
+distance-29 chain (simulated) & impact (frequency shift) & 57/60 & 2 & 0 & -- & 1 \\
+ & measure-qubit fault & 4 & 54/60 & 0 & -- & 2 \\
+ & data-qubit fault & 4 & 0 & 32/60 & -- & 24 \\
+distance-5/7 patches (real quiet data) & impact & 57--100\% & -- & -- & 0\% & -- \\
+ & single-qubit fault & 0\% & 92--100\% & 95--100\% & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+ On a 2022 processor without gap engineering,
 bursts light about three quarters of a patch at a different place each time~\cite{mcewen2022}.
 On the newer generation, the 105-qubit surface-code data contain no extended event among 379
 candidates; nearly all are single-qubit faults, and three qubits, one measure and two data qubits,
@@ -193,7 +213,8 @@ two-level fault. Five of six are localized, with 68\% position regions of $0.25$
 for the three best measured and $1.4$--$4.8$ for the others (profile likelihood inflated by the
 measured overdispersion); the largest is nearly chip-wide. In all six, checks far apart along the
 chain but physically close to the hottest check rise $1.5$--$7\times$ more than chain-distant,
-physically distant checks: the events live in the plane of the chip, not along the code.
+physically distant checks (Fig.~\ref{fig:hourly}d): the events live in the plane of the chip, not
+along the code, which rules out crosstalk along the chain and single-qubit faults.
 
 The excess detections are almost entirely time-like: after removing the decay envelope, the lag-1
 self-covariance of each check doubles while neighbouring checks show no extra co-firing, and
@@ -201,9 +222,10 @@ there is no positive lag-2 correlation. In this circuit the measure qubits sit i
 between their two Hadamards, so a frequency shift dephases them and flips their outcome in
 \emph{both} bases, while data qubits are protected by decoupling; this explains why two of the six
 events appear in the bit-flip (Z-basis) runs with the same millisecond duration. Simulating the
-frequency-shift mechanism on the real chain reproduces this fingerprint, and shows that letting
-even 10\% of the data qubits' idle phase through decoupling would create a space-like excess the
-data do not show. Matching the observed rate increases requires a per-cycle phase of
+frequency-shift mechanism on the real chain reproduces this fingerprint: all six real events fall
+in the cloud of simulated measure-qubit dephasing and outside the cloud obtained when even 10\% of
+the data qubits' idle phase leaks through decoupling (Fig.~\ref{fig:hourly}c). The syndromes thus
+identify the mechanism and bound the device's decoupling quality, with no monitor qubit. Matching the observed rate increases requires a per-cycle phase of
 $\sim0.5$--$1\pi$ in the $74$~ns window, at or above the largest shifts reported for this
 device~\cite{kurilovich2026}: either other parts of the circuit convert frequency shifts into
 errors, or the hourly events are larger than typical bursts.
@@ -214,7 +236,11 @@ errors, or the hourly events are larger than typical bursts.
 \caption{\textbf{The hourly events of a distance-29 repetition code, from syndromes alone.}
 (a) Fitted centres of the six large events with 68\% regions on the chip; grey line: the chain;
 cross: a recurring single data-qubit fault. (b) Detections per round over three consecutive shots
-of each event.}
+of each event. (c) Change of detrended time-like (same check, consecutive rounds) vs space-like
+(neighbouring checks, same round) covariance in the 300 rounds after onset: real events (large
+dots) vs simulated frequency-shift bursts with measure-qubit dephasing only (grey) or with 10\%
+data-qubit dephasing added (violet). (d) Excess on checks far along the chain but physically close
+to the hottest check vs checks far in both senses.}
 \label{fig:hourly}
 \end{figure}
 

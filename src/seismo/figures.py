@@ -35,16 +35,19 @@ def fig2():
     a.set_yticks(y); a.set_yticklabels(names); a.set_xlabel("RMS position error (qubit spacings)")
     a.set_xlim(0, 3); a.legend(loc="lower right", fontsize=7.5, frameon=False)
     title(a, "a  Achieved error vs bounds, per impact position")
-    txt = open(R("exp6_crb.txt")).read()
-    arr = [(int(m.group(1)), float(m.group(2))) for m in re.finditer(r"(\d)x\1 \(\d+ qubits\): median ([\d.]+)", txt)]
-    n, c = zip(*arr)
-    b.plot(n, c, color=S1, lw=2, marker="o", ms=6, label="naive CRB (median of per-position RMS bound)")
-    b.scatter([1, 3], [5.89, 1.42], color=S2, s=50, zorder=3, label="achieved median error (exp5 impacts)")
-    for x_, v in ((1, 5.89), (3, 1.42)):
-        b.annotate(f"{v:.1f}", (x_, v), xytext=(6, 4), textcoords="offset points", fontsize=8, color=INK)
-    b.set_xticks(n); b.set_xticklabels([f"{k}×{k}" for k in n]); b.set_xlabel("array of d=7 patches")
-    b.set_ylabel("position error (qubit spacings)"); b.set_ylim(0, 6.8)
-    b.legend(fontsize=7.5, frameon=False)
+    txt = open(R("exp5_array.txt")).read()
+    reg = {m.group(1): tuple(map(float, m.groups()[1:])) for m in re.finditer(
+        r"^\s*(patch|gap|margin)\s+\d+\s+\|\s+([\d.]+)\s+([\d.]+)\s+[\d.]+\s+\|\s+([\d.]+)\s+([\d.]+)", txt, re.M)}
+    k = ["patch", "gap", "margin"]
+    x = np.arange(3)
+    b.bar(x - 0.18, [reg[r][3] for r in k], 0.34, color=INK2, label="one patch's syndromes")
+    b.bar(x + 0.18, [reg[r][1] for r in k], 0.34, color=S1, label="all nine patches (array)")
+    for xi, r in zip(x, k):
+        b.annotate(f"det {100 * reg[r][2]:.0f}%", (xi - 0.18, reg[r][3]), xytext=(0, 2), textcoords="offset points", ha="center", fontsize=7)
+        b.annotate(f"det {100 * reg[r][0]:.0f}%", (xi + 0.18, reg[r][1]), xytext=(0, 2), textcoords="offset points", ha="center", fontsize=7)
+    b.set_xticks(x); b.set_xticklabels(["impact on a patch", "in a gap\nbetween patches", "outside the array"])
+    b.set_ylabel("median error (qubit spacings)"); b.set_ylim(0, 17)
+    b.legend(fontsize=7.5, frameon=False, loc="upper left"); b.grid(axis="x", visible=False)
     title(b, "b  A tiled chip is a detector array")
     fig.tight_layout()
     fig.savefig(R("fig2_accuracy.png"), dpi=200, facecolor="white")

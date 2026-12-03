@@ -154,11 +154,25 @@ running quantum processor.*
    per-qubit response map (R5, R14), decoding (R7, modest; neighbour-informed decoding is
    negative). Real-time feasibility in one paragraph.
 
+**Evidence map** (what carries the story, and where it sits in the paper):
+
+| Claim | Strongest evidence | In the paper |
+|---|---|---|
+| Syndromes locate events near the statistical limit | Sandwich bound vs achieved error at six positions, 200 circuit-level shots each (R2) | Fig. 2a |
+| A tiled chip is a detector array | Same impacts, one patch vs nine: detection 34 → 91%, median 5.9 → 1.4; gap impacts 4.5 → 1.4 (R3) | Fig. 2b |
+| Survives unmodelled physics | Transport model with traps/anisotropy, 5× better than a centroid (R9); frequency-shift phase sweep on the real chain (R13); footprint-scale trade-off (R10) | Fig. 3a–c |
+| Impacts vs faulty qubits, from syndromes | Injection-validated classifier on both code types (R15) | Table 1 |
+| The event population changed between generations | 2022 extended bursts (R8); Willow-105: 0 extended in 379, three faulty qubits identified (R12, R15) | Table 2, Fig. 5 |
+| The hourly events: found, timed, localized | Rate equal to the reported one; shot-resolved onsets and ms decay; 68% regions (R11) | Fig. 4a–b |
+| They live in the chip plane | Cross-fold test, all six events (R11) | Fig. 4d |
+| The mechanism is measure-qubit dephasing | Real events sit in the simulated measure-qubit-dephasing cloud, not the data-qubit one; decoupling leakage < 10% (R11, R13) | Fig. 4c |
+| Uses (one paragraph) | Source forensics (R6), stable response map (R14), decoding (R7) | Discussion |
+
 **Remaining work for Paper 1 (finite):**
 - [x] R11: decay-law, coincidence, cross-fold and onset-vs-tail fits redone with corrected onsets.
 - [~] One taxonomy (R15): validated by injection on both code types, applied to Willow d=29 and
       Willow-105; 2022 pending (babbage side), then the one table of counts per class per dataset.
-- [~] Figures: Fig. 2 (accuracy), Fig. 3 (robustness), Fig. 4 (hourly events) drafted; Fig. 1 (concept) and Fig. 5 / Table 1 (generations) to do.
+- [~] Figures: Figs. 2–4 and Table 1 (classifier validation) done; Fig. 1 (concept), Fig. 5 and Table 2 (generations; 2022 row) to do.
 - [~] Manuscript: first full draft (introduction, four results sections, discussion, existing
       methods); methods still to be updated for the sandwich bound, R13 and the classifier.
 
