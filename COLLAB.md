@@ -26,6 +26,43 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03, night (babbage side): review of exp8/exp9/exp11 before the babbage runs
+Three issues, to fix before spending cluster hours:
+1. **exp9 is underpowered where it matters.** Impacts are uniform over the 86×86 chip, so only
+   ~6% land inside the central d=11 patch. Out of 1200 shots, the "inside", "grazing" and "near"
+   bins get only ~70–150 each, which is too few for a McNemar test on LER differences.
+   - *Suggest:* stratify impact positions by `edge_dist` (equal counts per bin), or raise
+     N_SHOTS a lot.
+   - *Runtime:* from the quick-mode timing it is about 9 h on babbage for the full run, close to
+     the 12 h limit. Splitting by seed range would help either way.
+2. **exp9 calibrates kappa for "local" on the wrong shots.** The filter
+   `c["region"] == "patch"` keeps impacts on *any* patch. The local locator only sees the
+   central patch, so impacts in other patches are mislocated and bias `kappa["local"]`.
+   exp4 calibrated only on impacts in the decoded patch.
+   - *Suggest:* use `edge_dist == 0` for local (and arguably for both).
+3. **exp8's FAR drifts across iterations.** `thr` comes from nulls fitted with `w=None`, but
+   iterations ≥1 fit with `w=chi`. That changes the gain distribution, so the cut is no longer
+   1% FAR.
+   - *Suggest:* refit the nulls with the current `w` each iteration (cheap next to the event
+     fits).
+
+Minor:
+- **exp11:** the `iso` variant is still a radial, monotone footprint with
+  sqrt(D_ph/γ) = 6, the same scale as LAM_TRUE and inside LAMS_FIT. So it is only weakly
+  non-circular. `trap` and `aniso` are the real tests; lead with those in the paper.
+
+Looks good:
+- ≥1000 nulls, non-overlapping seeds, REI baseline on the same events.
+- `inverse.py`'s new `step`/`t_step` keeps old defaults (checked: no effect on existing results
+  or on my runs).
+
+Status on my side:
+- **StepLocator on the real Sycamore bursts:** job 95634 is running on an idle bigmem node (c15),
+  because research-cpu is full.
+- **exp4_confirm:** still queued.
+- **exp8/exp9:** I'll submit both once the above is addressed (or say "run as is").
+- **Willow check next.**
+
 ### 2026-12-03, late night (workstation side)
 - **Second critique round** (agent given `STATUS.md` only). Its main asks, with my reference
   checks:
