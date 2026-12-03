@@ -26,7 +26,8 @@ coordinates and are single, noisy detectors, which real_willow105's footprint mi
 The shuffled-order control is the same scan on a permuted count series (no event should appear).
 
 Run:  .venv-seismo/bin/python -m src.seismo.real_willow105_events     (~1 min on 32 cores)
-      ... real_willow105_events control   (injection positive control, ~5 min)
+      ... real_willow105_events control   (injection positive control, ~20 min)
+      add the argument 2022 for the Google 2022 Sycamore data (results/real_2022_events*)
 Out:  results/real_willow105_events.{txt,json}, results/real_willow105_events_control.{txt,json}
 """
 from __future__ import annotations
@@ -34,13 +35,14 @@ from __future__ import annotations
 import glob
 import json
 import os
+import re
 import zlib
 from collections import Counter
 from multiprocessing import Pool
 
 import numpy as np
 
-from .real_google2022 import K_ROLL, ROOT, SEP
+from .real_google2022 import DATA as DATA22, K_ROLL, ROOT, SEP
 from .real_willow105 import DATA, WIN, load_dir
 from .real_willow105_sites import cov
 
@@ -83,15 +85,35 @@ def decay_shots(cnt, on, base):
     return float(below[0]) if len(below) else float(len(seg))
 
 
+def runname(d):
+    return os.path.relpath(d, DATA) if os.path.realpath(d).startswith(os.path.realpath(DATA)) else os.path.basename(d)
+
+
+def meta_of(d, c):
+    """Willow runs ship metadata.json. The 2022 runs do not: measure qubits are then the detector
+    positions of bulk round 1, data qubits the remaining circuit qubits; distance / rounds / basis
+    come from the directory name (e.g. surface_code_bX_d3_r05_center_3_5)."""
+    if os.path.exists(f"{d}/metadata.json"):
+        return json.load(open(f"{d}/metadata.json"))
+    dc = c.get_detector_coordinates()
+    meas = sorted({tuple(dc[i][:2]) for i in range(c.num_detectors) if dc[i][2] == 1})
+    allq = sorted({tuple(v[:2]) for v in c.get_final_qubit_coordinates().values()})
+    m = re.search(r"_b([XZ])_d(\d+)_r(\d+)_", os.path.basename(d))
+    return dict(basis=m.group(1), distance=int(m.group(2)), rounds=int(m.group(3)),
+                meas_qubit_coords=[list(q) for q in meas], data_qubit_coords=[list(q) for q in allq if q not in meas],
+                code=os.path.basename(d).split("_code")[0])
+
+
 def setup(d):
     c, det = load_dir(d)
-    meta = json.load(open(f"{d}/metadata.json"))
+    meta = meta_of(d, c)
     dc = c.get_detector_coordinates()
     co = [tuple(dc[i][:3]) for i in range(c.num_detectors)]
     idx = {k: i for i, k in enumerate(co)}
     sites = sorted(tuple(float(v) for v in m) for m in meta["meas_qubit_coords"])
     rounds = sorted({t for _, _, t in co})
-    full = [t for t in rounds if all((a, b, t) in idx for a, b in sites)]
+    full = [t for t in rounds if all((a, b, t) in idx for a, b in sites)
+            and t not in (rounds[0], rounds[-1])]      # bulk rounds only (the 2022 repetition code has full ends)
     sel = np.array([[idx[(a, b, t)] for t in full] for a, b in sites])
     return c, det, meta, sites, sel
 
@@ -158,7 +180,7 @@ def classify(det3, sites, on, quiet_idx, null_sd):
 def analyze(d):
     c, det, meta, sites, sel = setup(d)
     cnt = det.sum(1).astype(float)
-    run = os.path.relpath(d, DATA)
+    run = runname(d)
     if sel.ndim < 2 or sel.shape[1] < 2:           # r01 has no bulk rounds: nothing to classify
         return dict(run=run, distance=meta["distance"], rounds=meta["rounds"], basis=meta["basis"],
                     n_shots=len(cnt), mean_cnt=float(cnt.mean()), events=[], shuf={str(z): 0 for z in Z_LEVELS})
@@ -195,24 +217,36 @@ def analyze(d):
     return out
 
 
-def main():
-    dirs = sorted(os.path.dirname(p) for p in glob.glob(f"{DATA}/*/*/*/detection_events.b8"))
+def main(ds="willow"):
+    if ds == "2022":
+        dirs = sorted(os.path.dirname(p) for p in glob.glob(f"{DATA22}/*_code_*/detection_events.b8"))
+        tag, out = "Google 2022 Sycamore surface (d3/d5) + repetition (d25) codes", "real_2022_events"
+    else:
+        dirs = sorted(os.path.dirname(p) for p in glob.glob(f"{DATA}/*/*/*/detection_events.b8"))
+        tag, out = "Willow 105Q surface-code", "real_willow105_events"
     workers = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count()))
     with Pool(workers) as pool:
         R = pool.map(analyze, dirs, chunksize=1)
     ev = [dict(e, run=r["run"], rounds=r["rounds"], distance=r["distance"]) for r in R for e in r["events"]]
-    lines = [f"Willow 105Q surface-code events on measure-qubit checks only; per-check excess z > {Z_SIG} "
-             f"in the {WIN} shots after onset; {len(R)} runs, {sum(r['n_shots'] for r in R)} shots.", ""]
+    cyc = sum(r["n_shots"] * r["rounds"] for r in R)
+    lines = [f"{tag} events on measure-qubit checks only; per-check excess z > {Z_SIG} "
+             f"in the {WIN} shots after onset; {len(R)} runs, {sum(r['n_shots'] for r in R)} shots, {cyc:.3g} cycles.", ""]
     for zt in Z_LEVELS:
         es = [e for e in ev if e["zscan"] >= zt]
         sh = sum(r["shuf"][str(zt)] for r in R)
         cc = Counter(e["cls"] for e in es)
         lines.append(f"scan z > {zt:g}: {len(es)} events (shuffled control {sh}); " +
                      ", ".join(f"{k} {v}" for k, v in sorted(cc.items())))
-        q = Counter(tuple(e["qubit"]) for e in es if e["qubit"])
-        lines.append("   single-qubit faults by qubit: " + ", ".join(f"{k[0]}({x[0]:g},{x[1]:g}) x{v}"
-                     for (x, v), k in [((k, v), [e['cls'] for e in es if e['qubit'] and tuple(e['qubit']) == k])
-                                        for k, v in q.most_common(8)]))
+        for dd in sorted({e["distance"] for e in es}):
+            ed = [e for e in es if e["distance"] == dd]
+            cd = Counter(e["cls"] for e in ed)
+            lines.append(f"   d={dd:<2} ({ed[0]['n_checks']:>2} checks): {len(ed):>3} events, median significant checks "
+                         f"{np.median([e['n_sig'] for e in ed]):.0f} ({100 * np.median([e['frac_sig'] for e in ed]):.0f}%); "
+                         + ", ".join(f"{k} {v}" for k, v in sorted(cd.items())))
+        q = Counter(tuple(e["qubit"]) for e in es if e["cls"] in ("measure", "data"))
+        lines.append("   single-qubit faults by qubit: " + ", ".join(
+            f"{[e['cls'] for e in es if e['cls'] in ('measure', 'data') and tuple(e['qubit']) == x][0]}({x[0]:g},{x[1]:g}) x{v}"
+            for x, v in q.most_common(8)))
     lines += ["", "Extended / two-fault / unclear events (z > 5):",
               f"{'run':>20} {'onset':>6} {'z':>5} {'class':>8} {'sig/checks':>10} {'resid':>5} {'hot':>9} "
               f"{'centroid':>13} {'max ex':>6} {'d self':>7} {'d nb':>7} {'decay':>6}"]
@@ -222,8 +256,8 @@ def main():
                      f"{e['max_excess']:>6.3f} {e['d_self']:>7.4f} {e['d_nb']:>7.4f} {e['decay']:>6.0f}")
     txt = "\n".join(lines)
     print(txt)
-    open(f"{ROOT}/results/real_willow105_events.txt", "w").write(txt)
-    json.dump(dict(events=ev, shuf={r["run"]: r["shuf"] for r in R}), open(f"{ROOT}/results/real_willow105_events.json", "w"),
+    open(f"{ROOT}/results/{out}.txt", "w").write(txt)
+    json.dump(dict(events=ev, cycles=cyc, shuf={r["run"]: r["shuf"] for r in R}), open(f"{ROOT}/results/{out}.json", "w"),
               default=float)
 
 
@@ -283,14 +317,21 @@ def inject_one(args):
                       for s0 in rng.choice(st2, min(N_NULLWIN, len(st2)), replace=False)])
     qi = rng.choice(np.nonzero(away2)[0], 5000, replace=False)
     e = classify(det3, sites, on, qi, np.clip(nulls.std(0), 1e-4, None))
-    return dict(run=os.path.relpath(d, DATA), kind=kind, amp=amp, lam=lam, cls=e["cls"], n_sig=e["n_sig"],
+    return dict(run=runname(d), kind=kind, amp=amp, lam=lam, cls=e["cls"], n_sig=e["n_sig"],
                 truth=list(map(float, c0)), centroid=e["centroid"])
 
 
-def control():
-    pick = ["d3_at_q8_5/X/r130", "d5_at_q6_5/Z/r130", "d7_at_q6_7/X/r130"]
+def control(ds="willow"):
+    if ds == "2022":
+        pick = [f"{DATA22}/surface_code_bX_d3_r25_center_5_5" if os.path.exists(f"{DATA22}/surface_code_bX_d3_r25_center_5_5")
+                else f"{DATA22}/surface_code_bX_d3_r25_center_3_5",
+                f"{DATA22}/surface_code_bX_d5_r25_center_5_5", f"{DATA22}/repetition_code_bZ_d25_r50_center_5_5"]
+        out = "real_2022_events_control"
+    else:
+        pick = [os.path.join(DATA, r) for r in ("d3_at_q8_5/X/r130", "d5_at_q6_5/Z/r130", "d7_at_q6_7/X/r130")]
+        out = "real_willow105_events_control"
     cells = [(r, k, lam, a) for r in pick for k, lam in KINDS for a in INJ_AMPS]
-    jobs = [(os.path.join(DATA, r), k, a, lam, 1000 * i + j) for i, (r, k, lam, a) in enumerate(cells) for j in range(INJ_PER)]
+    jobs = [(r, k, a, lam, 1000 * i + j) for i, (r, k, lam, a) in enumerate(cells) for j in range(INJ_PER)]
     workers = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count()))
     with Pool(workers) as pool:
         R = pool.map(inject_one, jobs, chunksize=2)
@@ -300,17 +341,19 @@ def control():
              f"decay {INJ_TAU:g} shots; {INJ_PER} per cell.", "",
              f"{'run':>20} {'kind':>12} {'amp':>5}  " + " ".join(f"{c:>9}" for c in ("extended", "two-fault", "unclear", "data", "measure"))]
     for r, k, lam, a in cells:
-        cs = Counter(x["cls"] for x in R if x["run"] == r and x["kind"] == k and x["lam"] == lam and x["amp"] == a)
+        cs = Counter(x["cls"] for x in R if x["run"] == runname(r) and x["kind"] == k and x["lam"] == lam and x["amp"] == a)
         n = sum(cs.values())
         tag = f"{k} {lam:g}" if k == "impact" else k
-        lines.append(f"{r:>20} {tag:>12} {a:>5.2f}  " + " ".join(f"{100 * cs.get(c, 0) / n:>8.0f}%"
+        lines.append(f"{runname(r)[-20:]:>20} {tag:>12} {a:>5.2f}  " + " ".join(f"{100 * cs.get(c, 0) / n:>8.0f}%"
                                                               for c in ("extended", "two-fault", "unclear", "data", "measure")))
     txt = "\n".join(lines)
     print(txt)
-    open(f"{ROOT}/results/real_willow105_events_control.txt", "w").write(txt)
-    json.dump(R, open(f"{ROOT}/results/real_willow105_events_control.json", "w"), default=float)
+    open(f"{ROOT}/results/{out}.txt", "w").write(txt)
+    json.dump(R, open(f"{ROOT}/results/{out}.json", "w"), default=float)
 
 
 if __name__ == "__main__":
     import sys
-    control() if sys.argv[1:] == ["control"] else main()
+    a = sys.argv[1:]
+    ds = "2022" if "2022" in a else "willow"
+    control(ds) if "control" in a else main(ds)

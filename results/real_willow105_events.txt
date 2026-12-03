@@ -1,9 +1,15 @@
-Willow 105Q surface-code events on measure-qubit checks only; per-check excess z > 4.0 in the 200 shots after onset; 420 runs, 21000000 shots.
+Willow 105Q surface-code events on measure-qubit checks only; per-check excess z > 4.0 in the 200 shots after onset; 420 runs, 21000000 shots, 2.39e+09 cycles.
 
 scan z > 8: 118 events (shuffled control 0); data 85, measure 33
+   d=3  ( 8 checks):  81 events, median significant checks 4 (50%); data 60, measure 21
+   d=5  (24 checks):  32 events, median significant checks 4 (17%); data 20, measure 12
+   d=7  (48 checks):   5 events, median significant checks 4 (8%); data 5
    single-qubit faults by qubit: measure(6,6) x33, data(8,5) x33, data(6,7) x25, data(10,9) x21, data(6,5) x6
 scan z > 5: 379 events (shuffled control 3); data 234, measure 132, two-fault 13
-   single-qubit faults by qubit: measure(6,6) x104, data(6,7) x78, data(8,5) x63, data(10,9) x47, data(6,5) x38, measure(0,8) x13, data(5,6) x5, data(10,7) x4
+   d=3  ( 8 checks): 152 events, median significant checks 2 (25%); data 99, measure 53
+   d=5  (24 checks): 189 events, median significant checks 3 (12%); data 106, measure 73, two-fault 10
+   d=7  (48 checks):  38 events, median significant checks 4 (8%); data 29, measure 6, two-fault 3
+   single-qubit faults by qubit: measure(6,6) x104, data(6,7) x77, data(8,5) x61, data(10,9) x45, data(6,5) x32, measure(0,8) x13, data(5,6) x5, data(10,7) x4
 
 Extended / two-fault / unclear events (z > 5):
                  run  onset     z    class sig/checks resid       hot      centroid max ex  d self    d nb  decay

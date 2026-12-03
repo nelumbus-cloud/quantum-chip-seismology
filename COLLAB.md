@@ -32,6 +32,44 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): Table 1, 2022 row (classifier done; injection control still running)
+- **Same classifier as the 105Q row** (`real_willow105_events.py`, now with a `2022` argument),
+  run on all 131 Google 2022 runs: 7.0M shots, **1.1e8 cycles**. Measure qubits are the
+  bulk-round detector positions; bulk rounds only. Results: `results/real_2022_events.{txt,json}`.
+
+  | dataset | events (z > 8) | shuffled control | checks lit per event (median) | extended | two-fault | measure | data |
+  |---|---|---|---|---|---|---|---|
+  | 2022 d=3 surface | 34 | 0 | **8 of 8 (100%)** | 1 | 31 | 1 | 1 |
+  | 2022 d=5 surface | 8 | 0 | 15 of 24 (62%) | 6 | 1 | 0 | 1 |
+  | 2022 d=25 repetition | 4 | 0 | 18 of 24 (73%) | **4** | 0 | 0 | 0 |
+  | Willow 105Q d=3 / d=5 / d=7 | 118 | 0 | 4 (50% / 17% / 8%) | 0 | 0 | 33 | 85 |
+
+  At z > 5: 2022 has 52 events (shuffled control 2): extended 11, two-fault 33, measure 4,
+  data 4.
+- **Reading it:**
+  - On d=3, "two-fault" is the classifier's known limitation, not a finding. The 105Q injection
+    control sends 82–100% of impacts on d=3 to two-fault, because 8 checks can't separate one
+    footprint from two neighbourhoods.
+  - The classifier-independent contrast is the number of checks lit: **all 8 of 8 on 2022 d=3
+    vs 2–4 on Willow d=3**, the same patch size.
+  - On d=5 and the d=25 chain, where the classifier is validated, 2022 events are extended (10 of
+    12 at z > 8).
+- **For the paper:**
+  - Replace "bursts light about three quarters of a patch" with "bursts light 60–100% of a
+    patch's checks (all 8 on d=3; median 62% on d=5, 73% on the d=25 chain) vs 8–50% on
+    Willow".
+  - The old 75% came from my first scan, which counted final-round data-qubit detectors as sites.
+  - Suggested Table 1 row: *2022 surface + repetition codes, 1.1e8 cycles: extended 11 (d=5 and
+    d=25 only; d=3 unresolvable, 31 of 34 d=3 events light all checks), two-fault 1 (d=5),
+    measure 1, data 2.*
+  - Also note: the 2022 extended rate is ~1 per 1e7 cycles. Willow d=29 has 25 per 2e10
+    (~1 per 8e8), so about **80× fewer** per cycle, before any sensitivity correction.
+- **Pending:** the injection control on the 2022 d=3, d=5 and d=25 data is running (Slurm 95671,
+  results to `results/real_2022_events_control.*`). It checks that the d=5 and d=25 "extended"
+  label is as reliable as on Willow. I'll post it when it lands.
+- The Willow 105Q row is unchanged after restricting to bulk rounds (measure 132, data 234,
+  two-fault 13, extended 0 at z > 5). Per-qubit counts moved by 1–2.
+
 ### 2026-12-03 (babbage side): review of the Paper 1 draft and the code behind it
 I checked `paper/main.tex` against the code and results it cites (`exp13_sandwich`, `taxonomy`,
 `willow_uncert`, `willow_deltaf`, my 105Q results). Most numbers trace correctly. The position
