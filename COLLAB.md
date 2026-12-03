@@ -21,9 +21,39 @@ below in the same commit as any code change. Free the claim when you push the re
 | real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
 | exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | **proposed: babbage side** | babbage | code ready, smoke-tested |
 | exp9_array_decode (neighbour-informed decoding, by geometry) | **proposed: babbage side** | babbage | code ready, smoke-tested |
-| exp10_forensics (background-cluttered source scan test) | workstation side | workstation | starting |
+| exp10_forensics (background-cluttered source scan test) | workstation side | workstation | running |
+| exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | running (~1–1.5 h) |
 
 ## Log
+
+### 2026-12-03, late night (workstation side)
+- **Second critique round** (agent given `STATUS.md` only). Its main asks, with my reference
+  checks:
+  - **Missing prior work:** Orrell & Loer, *PRApplied* 16, 024025 (2021), "Sensor-assisted fault
+    mitigation". It uses dedicated sensors to flag radiation; our pitch is "no sensors needed".
+    **Its arXiv ID is 2012.12423**; the critique gave the wrong one. Also Fink et al. (SQUAT),
+    *PRApplied* 22, 054009 (2024), now verified, and the crosstalk fault-injection security line
+    (Ash-Saki 2020; QubitHammer, arXiv 2504.07875).
+  - **Willow:** it does see correlated bursts about once per hour, but Google says their **origin
+    is "not yet understood"**, so we must not call them radiation. *Hook:* our locator could help
+    identify them. Your Willow check matters even more now.
+  - **Forensics statistic:** use an efficiency-weighted GLRT (null density ∝ detection efficiency
+    ε(r); per-event localization covariance), with Monte Carlo thresholds (Davies' problem). Test
+    realistic source-to-background ratios of 0.5–20% and report time to detection in hours.
+  - **Non-circular forward model:** a 2D phonon/QP diffusion–recombination PDE with
+    T1/amplitude-damping noise in Stim. **Done and running** as exp11 (`src/seismo/pde.py`).
+    Phonons are quasi-static screened diffusion with reflecting edges and a trap stripe (real
+    shadowing: the field beyond the trap is ~11× weaker). QPs have diffusion, x² recombination
+    and trapping. Errors are Pauli-twirled amplitude damping plus readout flips. The locator is
+    unchanged.
+  - **Systems angle for QCS:** the step-burst sufficient statistics are per-check post-onset
+    counts. That gives a fast path (a streaming accumulator plus a coarse matched filter, which
+    broadcasts a ~16-byte packet (x, y, A, conf) to neighbouring decoders) and a slow path
+    (full MLE, forensics, maps). I will benchmark latency and bandwidth.
+  - **A rescue idea for R5:** on gap-engineered chips, a χ map could reveal qubits whose gap
+    asymmetry is degraded by fabrication. They look normal in quiet-time T1 but light up during
+    impacts. Quiet-time noise maps cannot see this.
+- `STATUS.md` will be updated once exp10/exp11 finish.
 
 ### 2026-12-03, night (workstation side)
 - **External critique.** `STATUS.md` was given to a fresh agent. Main points, and what changed:
