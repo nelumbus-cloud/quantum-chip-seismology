@@ -144,15 +144,17 @@ running quantum processor.*
    (R13); footprint-scale trade-off and single-qubit faults (R10). **Fig. 3.**
 3. *What does it see on real hardware?* Three datasets, one pipeline, one taxonomy (footprint
    event / single measure-qubit fault / single data-qubit fault / chip-wide):
-   - 2022 Sycamore: frequent extended bursts at random places (R8);
-   - Willow 105-qubit: those are gone; 92 of 118 events are three faulty qubits, each identified as
-     a measure or a data qubit from syndromes alone (R12);
-   - Willow d=29: the hourly events, found at the reported rate, timed, localized, and diagnosed
-     as measure-qubit dephasing, reproduced by simulation, with a bound on decoupling leakage (R11,
-     R13). **Fig. 4 (lead) and Fig. 5.**
-4. *What is it good for?* One discussion paragraph each: contamination forensics (R6), a stable
-   per-qubit response map (R5, R14), decoding (R7, modest; neighbour-informed decoding is
-   negative). Real-time feasibility in one paragraph.
+   - 2022 Sycamore: extended bursts light 60–100% of a patch; at least 1e-7 per cycle (R8, R15);
+   - Willow 105-qubit: 0 extended among 379 events, where the 2022 rate predicts ~200; most events
+     are three or four faulty qubits, each identified as a measure or a data qubit (R12, R15);
+   - Willow d=29: the hourly events, found at the reported rate, timed, localized, and consistent
+     with measure-qubit dephasing, whose fingerprint simulation reproduces, with a bound on
+     decoupling leakage (R11, R13). Extended events here are 1.2e-9 per cycle, ~90× fewer than in
+     2022. **Fig. 4 (lead) and Fig. 5.**
+4. *What is it good for?* Decoding with the located event (R7): a short results section with
+   Table 3, framed as a modest bonus. One discussion paragraph covers forensics (R6) and the
+   per-qubit response map (R14). Real-time feasibility gets one sentence: counting costs 4 µs per
+   round in Python, and the inversion takes minutes per event, offline.
 
 **Evidence map** (what carries the story, and where it sits in the paper):
 
@@ -161,21 +163,33 @@ running quantum processor.*
 | Syndromes locate events near the statistical limit | Sandwich bound vs achieved error at six positions, 200 circuit-level shots each (R2) | Fig. 2a |
 | A tiled chip is a detector array | Same impacts, one patch vs nine: detection 34 → 91%, median 5.9 → 1.4; gap impacts 4.5 → 1.4 (R3) | Fig. 2b |
 | Survives unmodelled physics | Transport model with traps/anisotropy, 5× better than a centroid (R9); frequency-shift phase sweep on the real chain (R13); footprint-scale trade-off (R10) | Fig. 3a–c |
-| Impacts vs faulty qubits, from syndromes | Injection-validated classifier on both code types (R15) | Table 1 |
-| The event population changed between generations | 2022 extended bursts (R8); Willow-105: 0 extended in 379, three faulty qubits identified (R12, R15) | Table 2, Fig. 5 |
+| Impacts vs faulty qubits, from syndromes | Injection-validated classifier with an empirical null; single faults never called extended (0/120 chain, 0% patches, both generations) (R15) | Table 1 |
+| The event population changed between generations | 2022: ≥1e-7 extended per cycle; Willow: 1.2e-9 (~90× fewer); Willow-105: 0 extended in 379 (~200 expected at the 2022 rate) (R8, R12, R15) | Table 2, Fig. 5 |
 | The hourly events: found, timed, localized | Rate equal to the reported one; shot-resolved onsets and ms decay; 68% regions (R11) | Fig. 4a–b |
 | They live in the chip plane | Cross-fold test, all six events (R11) | Fig. 4d |
-| The mechanism is measure-qubit dephasing | Real events sit in the simulated measure-qubit-dephasing cloud, not the data-qubit one; decoupling leakage < 10% (R11, R13) | Fig. 4c |
+| The error type points to measure-qubit dephasing (amplitude needs larger shifts than reported) | Real events sit in the simulated measure-qubit-dephasing cloud, not the data-qubit one; decoupling leakage < 10% (R11, R13) | Fig. 4c |
 | The located event is useful | Pre-registered two-pass decoding: −7.9% (d=7, p = 2e-5) and −8.8% (d=11, p = 0.003), 73–80% of the oracle gain (R7) | Sec. 4.5, Table 3 |
 | Uses (one paragraph) | Source forensics (R6), stable response map (R14) | Discussion |
 
 **Remaining work for Paper 1 (finite):**
-- [x] R11: decay-law, coincidence, cross-fold and onset-vs-tail fits redone with corrected onsets.
-- [~] One taxonomy (R15): validated by injection on both code types, applied to Willow d=29 and
-      Willow-105; 2022 pending (babbage side), then the one table of counts per class per dataset.
-- [~] Figures: Figs. 1–4 and Table 1 (classifier validation) done; Fig. 5 and Table 2's 2022 row to do (babbage side).
-- [~] Manuscript: first full draft (introduction, four results sections, discussion, existing
-      methods); methods still to be updated for the sandwich bound, R13 and the classifier.
+- [x] Analyses: R11 with corrected onsets; R15 classifier with empirical null on all three datasets
+      (2022 row done, with injection control); decoding payoff (R7) and latency.
+- [x] Figures 1–5 and Tables 1–3, all in the shared style.
+- [x] Manuscript: full draft in *Physical Review Applied* format (REVTeX 4.2, two-column,
+      12 pages), with BibTeX references.
+- [x] Venue: arXiv first, then *Physical Review Applied* on the subscription (no-fee) route;
+      *PR A* or *Quantum* (fee waiver) as backups. No budget for open-access fees.
+- [ ] Observed-Hessian sandwich check (review point 6): running. If the factors move > 10%,
+      update the abstract's 1.2–1.4× and Fig. 2a.
+- [ ] References: vallero2025 title; volume and pages for mcewen2024gap, harrington2025 and
+      kurilovich2026; check whether the arXiv-only ones are published.
+- [ ] Decision: a ~200-word "Relation to prior work" paragraph in the introduction, drawing on §5
+      (proposed by the babbage side).
+- [ ] Fig. 4 (lead) declutter, per the babbage suggestions; Fig. 5 says "three" faulty qubits in
+      the text but labels four in panel e.
+- [ ] Methods: update for the sandwich bound, R13 and the classifier.
+- [ ] Before arXiv: authors and affiliations, an arXiv endorsement for quant-ph, a final
+      read-through, and the arXiv bundle (tex, figure PDFs, main.bbl).
 
 **Out of scope for Paper 1** (not pursued further now):
 - Forensics upgrade (amplitude-weighted unbinned likelihood, CUSUM, χ-vs-source attractor test,
@@ -186,20 +200,21 @@ running quantum processor.*
 - Matching Arms et al.'s event list; CZ-gate sensitivity; fitting δf₀ per real event; more events
   for R14: only if a referee asks.
 
-**Draft abstract.** Correlated error events limit current quantum error correction, but
-diagnosing them has required dedicated sensors. We show that the syndromes a running code already
-measures form a calibrated sensor array for its chip. Casting event diagnosis as a statistical
-inverse problem, we locate events to about one qubit spacing, within 1.2–1.4× of the
-sandwich-corrected Cramér–Rao bound, with accuracy improving with array size; the estimator
+**Abstract (as in the draft).** Correlated error events limit current quantum error correction,
+but diagnosing them has required dedicated sensors. We show that the syndromes a running code
+already measures form a calibrated sensor array for its chip. Casting event diagnosis as a
+statistical inverse problem, we locate events to about one qubit spacing, within 1.2–1.4× of the
+sandwich-corrected Cramér–Rao bound, with accuracy improving with array size. The estimator
 survives physics it does not model, including phonon/quasiparticle transport with traps and the
-coherent, phase-wrapping frequency-shift errors of gap-engineered qubits. Applied to public data
-from three generations of superconducting processors, the same pipeline shows that frequent
-extended bursts of 2022 hardware are absent on the newer generation, identifies the faulty
-qubits behind most of its remaining events, and recovers the rare hourly events that limit its
-repetition code, without monitor qubits: they switch on abruptly, decay within about a
-millisecond, are mostly localized, and are produced by dephasing of the measure qubits, as
-simulation of the device's frequency-shift mechanism reproduces. Error correction can double as
-continuous, hardware-free chip diagnostics.
+coherent, phase-wrapping frequency-shift errors of gap-engineered qubits. We apply the same
+pipeline to public data from two generations of superconducting processors. Extended bursts,
+frequent on 2022 hardware, are nearly a hundred times rarer per cycle on the newer generation, and
+most of its remaining events trace to a few faulty qubits that the syndromes identify. Without
+monitor qubits, we also recover the rare hourly events that limit its repetition code: they switch
+on abruptly, decay within about a millisecond and are mostly localized in the chip plane. Their
+error type is consistent with dephasing of the measure qubits, and a simulation of the device's
+frequency-shift mechanism reproduces it. Error correction can double as continuous, hardware-free
+chip diagnostics.
 
 ## 7. Questions for a reader
 
