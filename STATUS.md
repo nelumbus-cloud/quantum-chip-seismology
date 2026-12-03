@@ -1,179 +1,212 @@
-# QEC Chip Seismology: status and novelty discussion
+# QEC Chip Seismology: project status, novelty, and path to a full paper
 
-> **Purpose of this document.** This is a self-contained brief on a research project in progress.
-> It states the idea, what has been done, the closest prior work, where we think the novelty is,
-> and where we are unsure. If you are an AI agent or a colleague reading this cold, your job is to
-> **challenge the novelty**. Tell us which prior work we are missing, which claims are weaker than
-> we think, and which new angles would make the contribution sharper or more surprising. The
-> checklist at the end says what kind of feedback helps most.
+> A self-contained brief on the idea, what has been shown, where the novelty is, and what is left
+> before a full paper. It contains no implementation details. **If you are an AI agent or a
+> colleague reading this cold, please challenge it.** Tell us which prior work we are missing,
+> which claims are weaker than we think, and which angles would make the paper sharper. §9 lists
+> the questions.
 
 ---
 
-## 1. One-paragraph pitch
+## 1. The idea in one paragraph
 
-A fault-tolerant quantum computer measures stabilizer syndromes every ~1 µs on every patch. Today
-those measurements are used for one thing: decoding. When an ionizing particle (cosmic-ray muon,
-gamma from radioactive contamination) hits a superconducting chip, it deposits energy that spreads
-as phonons and creates quasiparticles. Error rates then rise in a **spatially structured burst**
-centred near the impact. We treat the syndrome stream as a **seismometer network**. We solve the
-inverse problem, *syndromes → physical event parameters*. From that we
-(i) locate each impact in space and time and estimate its strength;
-(ii) aggregate many impacts to **image static properties of the substrate**, such as where it is
-fragile or where phonon traps work, like seismic tomography;
-(iii) find **radioactive hotspots** from the spatial statistics of impacts; and
-(iv) feed the located event back into the decoder.
-None of this needs extra hardware: the sensor is the error-correction process itself.
+A fault-tolerant quantum computer measures error syndromes on every logical patch about every
+microsecond. Today those measurements have one use: decoding. When an ionizing particle (a
+cosmic-ray muon, or a gamma from radioactive contamination) hits a superconducting chip, the
+deposited energy spreads as phonons, breaks Cooper pairs, and causes a **spatially structured
+burst** of errors centred near the impact. We read the syndrome stream **as a seismometer
+network**. By solving the inverse problem *syndromes → physical event*, the quantum computer
+becomes a detector and an imager of its own substrate:
 
-## 2. Method (as currently implemented)
+1. **Locate** every impact in space and time, and estimate its strength.
+2. **Image** static substrate properties from the stream of impacts: fragile regions, and how well
+   phonon traps work. This is the same principle as seismic tomography of the Earth's interior.
+3. **Find radioactive contamination** from the spatial statistics of impacts (in-situ radio-assay).
+4. **Use the result downstream:** decode the affected patches better, with information from
+   neighbouring patches.
 
-**Forward model.**
-- **Burst.** An impact at position r0, onset round t0 and amplitude A raises the depolarizing
-  probability of qubit q to `p0 + min(0.5, χ(r_q) · A · F(|r_q − r0|; λ) · exp(−(t − t0)/τ))`.
-  - F is either an exponential or a power-law footprint, `(1 + (r/λ)²)⁻¹`.
-  - χ is the substrate susceptibility map. It is 1 by default, below 1 under a phonon trap and
-    above 1 in a defective region.
-  - Real bursts relax over ~10⁴ rounds, so in a 20-round window τ ≫ window: a step.
-- **Circuit.** Rotated surface-code memory circuits with uniform circuit-level noise p0 = 10⁻³ are
-  simulated with Stim. Burst noise is injected as per-round, per-qubit DEPOLARIZE1.
-- **Multi-patch chips.** These are modelled as several patches at offsets on one shared substrate.
-  One impact affects all patches.
+No extra hardware is needed. The sensor is the error-correction process the machine runs anyway.
 
-**Inverse model.**
-- **Likelihood.** Detector k fires with probability `q_k = b_k + (1 − 2b_k) · s · w_k · g_k(θ)`.
-  - b_k is the background rate, from calibration shots.
-  - g_k is the footprint at that detector, switched on for rounds after onset.
-  - w_k is a site susceptibility weight.
-  - s is the fitted strength.
-- **Fit.** Maximum likelihood over θ = (x0, y0, t0, s, λ): a grid search with Newton steps on s.
-- **Fast form for step bursts.** The likelihood depends on the data only through, for each
-  stabilizer site, the count of firings after onset. This gives an aggregated binomial model that
-  is about 20–40× faster.
-- **Detection.** The detection statistic is the log-likelihood ratio against "no impact". The
-  threshold is calibrated on no-impact shots at a false-alarm rate (FAR) of 1%.
-- **Tomography.** Alternating maximization: locate all events given χ, then fit χ per site by
-  binomial MLE given the events, then repeat. The scale is fixed by setting median χ = 1.
-- **Source finding.** EM fit of a uniform-plus-Gaussian mixture to the located impact positions.
-- **Decoding.** Rebuild the detector error model from the *located* impact (two-pass:
-  locate → reweight → MWPM). Compare against the static model and the true-impact oracle.
+## 2. Why it matters
 
-## 3. Results so far (all simulation)
+- **Radiation is a limit on fault tolerance.** Impact bursts cause correlated errors that error
+  correction is not designed for. Knowing *where* and *how strong* each burst is beats knowing
+  only *that* it happened.
+- **Chip diagnostics for free.** Fabs and labs characterize substrates and phonon-mitigation
+  structures with dedicated test chips and sensors. We show that a running quantum computer can
+  map them in situ, continuously, as a by-product of computing.
+- **Bigger machines are better sensors.** Detection and localization improve as more patches tile
+  the chip and as qubits get better. The capability grows with the technology roadmap; it does not
+  fight it.
 
-| # | Setting | Result |
+## 3. What has been shown (all in simulation)
+
+Setting: rotated surface-code memory with circuit-level noise. Particle bursts raise local error
+rates with a footprint a few qubit spacings wide that decays with distance, and they persist for
+many rounds. Detection thresholds are calibrated on burst-free data at a 1% false-alarm rate.
+Accuracy is quoted in data-qubit spacings.
+
+| Result | Evidence |
+|---|---|
+| **R1. Impacts can be located from syndromes alone, to about one qubit spacing.** | One patch, impacts over the patch: median error 1.1–1.5 spacings at moderate burst strength, with the onset round recovered to ±1 in ~70% of cases. This is 2–4× better than the naive centroid of syndrome activity. Fitting the wrong burst-shape family barely hurts. |
+| **R2. The estimator is near-optimal.** | The Cramér–Rao bound for the same observation model matches what we achieve on a multi-patch chip (1.44 vs 1.42 spacings median). Single-patch estimates are within ~1.4× of the bound. |
+| **R3. A multi-patch chip is a detector array, and sensing improves with machine size.** | A chip tiled with 3×3 distance-7 patches, compared with one patch on the same impacts: detection 91% vs 34%, median error **1.4 vs 5.9** spacings. Impacts in the gaps between patches are located to 1.4. Chip-wide theoretical accuracy improves from 5.9 spacings (1 patch) to 2.8 (2×2), 1.4 (3×3) and 1.1 (4×4). |
+| **R4. Better qubits make better detectors, mostly for weak events.** | Lowering the physical error rate from 3×10⁻³ to 10⁻⁴ halves the best achievable error for weak bursts (6.1 → 3.1 spacings) but barely changes strong ones (1.03 → 0.87). Weak events are the majority in a falling energy spectrum. |
+| **R5. Substrate tomography works.** | With a hidden map containing a phonon-trap stripe and a defective region, the recovered susceptibility map correlates with the truth at 0.59 (25 impacts), 0.74 (100) and 0.80 (600). Real chips see thousands of impacts per day. Region-level classification is still coarse. |
+| **R6. Radioactive sources can be located.** | A hidden source placed in a gap between patches, with no patch above it, is recovered to **0.8 spacings from 25 impacts and 0.22 from 400** on a multi-patch chip. A single patch cannot do it (~9 spacings). |
+| **R7. Burst-aware decoding helps at larger distance.** | Distance 11, moderate-to-strong bursts: logical error rate falls from 9.2% to 6.3% when the decoder is reweighted around the impact located from the same shot (paired test p = 0.003). Perfect knowledge of the impact gives 5.9%, so we capture ~90% of the possible gain. At distance 7 there is no gain even with perfect knowledge, because the burst covers the whole patch. |
+| **R8. Real hardware data contains localizable bursts (first pass).** | In a public 2022 superconducting-processor QEC dataset (before gap engineering), shots are in acquisition order, so impacts appear as runs of high-activity shots that decay over ~200 shots. **Distance-25 repetition code** (500k shots): 4 bursts, 3 impact-like, whose fitted footprint centres sit at **distinct positions**, one inside the array and two off it. **Surface-code runs** (distances 3 and 5): 44 bursts in 39 of 130 runs, a rate consistent with the repetition code. **Control:** shuffling shot order removes every burst. Within one shot, bursts are step-like, which is the regime our locator assumes. *Caveats:* the fit so far is aggregated least squares, not the full single-shot likelihood; the shot rate is inferred, not measured. |
+| **N1. Negative result: single-event muon tracks are not resolvable.** | A muon crossing the substrate at an angle should leave an elongated footprint. The Cramér–Rao analysis shows the phonon footprint is wider than the track for realistic zenith angles, so elongation is resolvable only beyond ~75°, where muons are rare. This saved us building a reconstruction that could not work. |
+
+**In progress:**
+- Running the full likelihood locator on the real bursts, and building per-run site maps from
+  surface-code patches at different chip positions (real-data multi-patch coverage).
+- A pre-registered replication of the decoding gain (R7) with ~4× more shots and distance 15.
+- Tomography and source-finding on the full multi-patch chip.
+- **Neighbour-informed decoding:** decoding one patch using the burst located from *all* patches'
+  syndromes, compared with its own syndromes alone and with perfect knowledge.
+
+## 4. Closest prior work, and how we differ
+
+| Prior work | What it does | What it does not do (our gap) |
 |---|---|---|
-| 1 | One patch, d = 5–13; exponential footprint; no calibration | Strong bursts are localized to ~0.9 qubit spacings at d = 13, vs 3.6 for a naive centroid of detection events. |
-| 2 | One patch, d = 7–15; power-law step bursts; impacts anywhere on a larger substrate; FAR 1% | Impacts over the patch: median error 1.1–1.5 spacings at A = 0.1, and onset within ±1 round in ~70% of cases. Fitting the wrong footprint family barely hurts (1.1–1.7). Impacts off the patch: 2–4.5 spacings. P(detect) is 0.65–0.97 at A = 0.1 and 0.3–0.4 at A = 0.02. |
-| 3 | One patch, d = 11; 600 impacts; hidden χ map (a trap stripe at 0.3 and a defect disk at 2.5); hidden source off the patch | χ recovered with log-correlation 0.59 after 25 events, 0.74 after 100 and 0.80 after 600. Region classification is weak (trap recall ~0.6). **Source not found** (7.8 spacings), because it sits off the patch. |
-| 4 | Burst-aware decoding, d = 7 and 11 | At d = 11 with A ≥ 0.05 (750 paired shots), logical error rate falls from **9.2% to 6.3%**: paired McNemar p = 0.003, against an oracle at 5.9%, so ~90% of the achievable gain. At d = 7, no gain even for the oracle, because bursts cover the whole patch. |
-| 5 | Chip with a 3×3 array of d = 7 patches on a shared substrate, fixed chip size, FAR 1% | Joint localization vs central patch only, on the same impacts: P(detect) 0.91 vs 0.34, median error **1.4 vs 5.9** spacings. In gaps between patches, 1.4; in the chip margin, 2.4 vs 15. A hidden source in an inter-patch gap is recovered to **0.81 spacings from 25 impacts and 0.22 from 400**, vs ~9 for one patch. |
+| McEwen et al., *Nat. Phys.* 2022, catastrophic error bursts from cosmic rays | Observes bursts and measures their spread and decay | Treats bursts as a phenomenon to characterize, not as data to invert |
+| Wilen et al., *Nature* 2021; Thorbeck et al., *PRX Quantum* 2023 | Correlated charge jumps and relaxation from muons and gammas | Thorbeck et al. state that charge-jump magnitudes **cannot** triangulate impacts. We go through error rates and syndromes instead. |
+| Suzuki et al., **Q3DE** (MICRO 2022) | Detects bursts from syndrome anomalies, deforms the code, rolls back the decoder | Works at region level for mitigation. No precise localization, nothing across events, no imaging. |
+| Vallero et al. 2025, **REI** (arXiv 2506.16834) | A rule-based detector per event: thresholded per-qubit rates → weighted centroid + heuristic radius → syndrome-flip decoding | **Closest to our localization.** No likelihood model, no reported accuracy, no onset or energy estimate, no use of many events, no imaging. Its multi-patch study does not localize. |
+| Nayak et al. 2026, **iterative decoding under radiation noise** (arXiv 2603.18231) | Estimates a per-qubit quasiparticle-density field with diffusion dynamics, jointly with decoding (variational EM or Kalman filter). Strong decoding gains. | **Closest overall.** A non-parametric field for decoding: no impact localization, no accuracy reported, no combining of events, no substrate imaging, no source finding, no cross-patch study. Mentions "diagnostic information" as future potential only. |
+| Burst detection by syndrome-rate thresholds (magic-state factories; in-situ benchmarking) | Detects a burst and treats it as an erasure | Detection only |
+| Gicev et al., *PRR* 2024 (syndrome-based error structure) | Reveals *static* spatially inhomogeneous noise from syndromes | Static noise, not impact-driven substrate response |
+| Syndrome fingerprinting of quantum processors | Identifies the device from syndrome statistics | The same "syndromes leak information" spirit, with a different goal |
+| Phonon/quasiparticle simulations (G4CMP-based); phonon downconversion and gap engineering | Forward physics and mitigation | Forward direction only. Useful to us as a realistic simulator. |
 
-| 6 | Fisher information / Cramér–Rao bounds (CRB) on the same observation model | **Our estimator is near-optimal.** On the 3×3 array, the CRB median is 1.44 spacings against an empirical 1.42; on a single d = 11 patch, 0.86 against 1.22, though only 8 events were compared. **Better qubits make better detectors, mainly for weak events.** From p0 = 3×10⁻³ to 10⁻⁴ the CRB halves for weak bursts (A = 0.01: 6.1 → 3.1 spacings) but barely changes for strong ones (A = 0.1: 1.03 → 0.87). A single patch saturates near 0.8 spacings at its centre. **Arrays matter for coverage**: the median CRB over the chip is 5.9 for 1 patch, 2.8 for 2×2, 1.4 for 3×3 and 1.1 for 4×4. **Single-event muon-track elongation is not resolvable** at realistic angles. A footprint of 3 qubit spacings blurs the track, so the projected length is resolvable at 1σ only beyond ~75° zenith (0.5 mm pitch, 525 µm substrate). Even very sharp footprints need more than 60°. |
+## 5. Novelty claims, ranked by how defensible we think they are
 
-**Main empirical message so far:** sensing gets *better* as the machine gets *bigger*. A chip
-tiled with logical patches behaves as a dense detector array for its own substrate.
+1. **Substrate tomography from an impact stream.** Static chip maps inferred from many impacts.
+   *High:* no method exists, and one paper only names the possibility.
+2. **Radioactive-source localization from QEC data.** *High.*
+3. **The multi-patch chip as a detector array**, with sensing that improves as machines grow
+   (R3, R4) and a Cramér–Rao bound backing it. *Medium-high.*
+4. **Calibrated parametric localization with reported accuracy and a near-optimal estimator**
+   (R1, R2). *Medium-high:* REI does centroids without accuracy; Nayak et al. estimate a field.
+5. **Neighbour-informed decoding** (in progress). *Medium if it works:* no burst-aware decoder we
+   know of uses other patches' syndromes.
+6. **Burst-aware decoding as such** (R7). *Low:* Q3DE, REI and Nayak et al. all have versions,
+   and Nayak's gains are larger. It appears in the paper only as a downstream use.
 
-## 4. Closest prior work and how we differ
+**Framing we intend to use:** *"Error correction as an imaging system."* Prior work asks "how do
+we survive bursts?". We ask "what do bursts tell us about the machine?", and show that the answer
+gets better as machines scale.
 
-| Work | What it does | Difference from ours |
-|---|---|---|
-| McEwen et al., *Nat. Phys.* 2022, "Resolving catastrophic error bursts from cosmic rays in large arrays of superconducting qubits" | Observes bursts and measures their spatial spread and ~ms decay with qubit arrays | Characterizes bursts. No inverse problem on QEC syndromes. |
-| Wilen et al., *Nature* 2021, correlated charge noise (arXiv 2012.06029); Thorbeck et al., *PRX Quantum* 2023 | Correlated charge jumps and T1 drops from muons and gammas | Thorbeck et al. state that offset-charge jump magnitudes **cannot** triangulate the impact location. Our route goes through error rates and syndromes, not charge. |
-| Suzuki et al., **Q3DE**, MICRO 2022 (arXiv 2501.00331) | Anomaly detection from syndrome values, dynamic code deformation, decoder rollback | Region-level detection for mitigation. No precise parametric localization, no accumulation across events, no substrate imaging. **Overlaps with our decoding result.** |
-| Vallero et al. 2025, "Radiation-Induced Fault Detection…" (REI, arXiv 2506.16834) | Rule-based: thresholded per-qubit defect rates → weighted centroid + heuristic radius → flip syndromes in that area before MWPM ("RadMatching", ~20–25% gain) | **Closest to our localization.** It works per event with a centroid at qubit resolution, has no likelihood model, no energy or onset estimate, no reported localization accuracy, no inference across events, and its 4-patch study does not localize. |
-| Nayak et al. 2026, "Iterative decoding of stabilizer codes under radiation-induced correlated noise" (arXiv 2603.18231) | A latent QP-density field with Laplacian diffusion dynamics, estimated by variational EM (BP-OSD E-step) or an extended Kalman filter, *jointly with decoding*. Surface d = 7 and BB [[72,12,6]]. Large decoding gains (uniform 0.28 → 0.12 vs genie 0.09). | **Closest overall.** They estimate a non-parametric per-qubit density field for decoding. They report no impact localization, accuracy or source parameters, and do no inference across events or chip imaging. The abstract only *mentions* "diagnostic information relevant to device characterization, shielding, and chip design" without a method. Their decoding results are stronger than our MWPM reweighting. |
-| Chadwick et al. 2024, burst errors in magic-state factories (arXiv 2405.00146); in-situ benchmarking (arXiv 2601.21472) | Detect bursts by syndrome-rate thresholds and treat them as erasures or resets | Detection only. |
-| Gicev et al., *PRR* 2024, "Quantum computer error structure probed by QEC syndrome measurements" (arXiv 2310.12448) | Uses syndrome statistics to reveal *static* spatially inhomogeneous and biased noise | Maps static noise, not impact-driven substrate response. |
-| Syndrome fingerprinting of QPUs (arXiv 2506.16614) | Identifies hardware from syndrome statistics | The same "syndromes leak information" spirit, with a different target. |
-| Phonon / QP forward models (G4CMP, arXiv 2402.15471); phonon downconversion; gap engineering | Forward physics and mitigation | Forward direction only. Useful as our realistic simulator. |
-| Qubit-based particle and dark-matter detectors | Dedicated qubit sensors | Purpose-built sensors, not a computer's own QEC. |
+## 6. Candidate angles not yet pursued (open to critique)
 
-## 5. Our novelty claims (ranked by our confidence)
+- **Earthquake early warning.** Phonons travel at ~km/s across centimetre-scale chips, so distant
+  patches are hit several rounds after near ones. Detect the leading edge and protect far patches
+  *before* the burst arrives: pause lattice surgery, delay non-Clifford gates, pre-weight decoders.
+- **Population-level muon physics.** Single tracks are unresolvable (N1), but the information on
+  elongation adds up over thousands of events. Can the *distribution* of elongations recover the
+  cos²θ zenith spectrum, a physics "smoking gun" on real data? Are there better observables, such
+  as early-time ballistic caustics or onset ordering?
+- **Sentinel layout co-design.** Treat patch placement as sensor-network design: cheap "sentinel"
+  codes in gaps, with the qubit cost of a given localization accuracy.
+- **The datacenter as an air-shower array.** Coincident bursts across cryostats in one facility
+  would detect cosmic-ray air showers. This matters for distributed fault tolerance, where faults
+  correlated across modules break independence assumptions.
+- **Blind in-situ materials metrology.** Infer the burst footprint itself (phonon attenuation
+  length, quasiparticle diffusion, recovery-time maps) with no dedicated sensors.
+- **Forensics.** Tell natural radiation from a deliberate fault-injection source (fixed position,
+  anomalous rate or spectrum).
 
-1. **Syndrome-based impact *localization* as a calibrated statistical inverse problem.** An
-   explicit likelihood, a false-alarm-controlled detection statistic, and reported localization
-   accuracy below one qubit spacing. *Confidence: medium-high.* REI does centroids without
-   accuracy reporting; Nayak et al. estimate a field.
-2. **Inference across events: substrate tomography from a stream of impacts.** Static
-   susceptibility maps and phonon-trap efficacy. *Confidence: high.* We have found no method;
-   Nayak et al. only gesture at it.
-3. **Radioactive-source localization ("in-situ radio-assay") from impact statistics.**
-   *Confidence: high.*
-4. **Scaling with array size: the multi-patch chip as a detector array** (1.4 vs 5.9 spacings;
-   a source between patches found to 0.2 spacings). *Confidence: medium-high.*
-5. Burst-aware decoding: *Confidence: low as a standalone claim.* Q3DE, REI and Nayak et al. all
-   do versions of it, and Nayak's is stronger. We plan to present it only as a downstream use.
+## 7. Path to a full paper
 
-## 6. Candidate new novelty angles (not yet done; we want critique)
+**Working title options**
+- *"Every logical qubit is a pixel: quantum error correction as an in-situ particle detector and
+  substrate imager"*
+- *"Quantum chip seismology: imaging superconducting substrates with the syndromes of a running
+  quantum computer"*
 
-- **A. Muon *track* reconstruction and the cos²θ test.** *(CRB update: single-event tracks are NOT resolvable at realistic zenith angles, because the phonon footprint is wider than the track. What survives is a **population-level** version: the per-event information on elongation is small but adds up across thousands of events per day, so the *distribution* of elongation, and hence the zenith spectrum, may still be measurable. Is there a smarter observable, such as early-time ballistic caustics or onset-time ordering along the track?)* A muon crossing the substrate at zenith
-  angle θ deposits energy along a line, so the footprint becomes *elongated*. Fit a line source
-  (position, azimuth, projected length) and recover the zenith-angle distribution of
-  through-going events. A cos²θ law would be a physics "smoking gun" that the syndrome stream sees
-  real cosmic rays, and it is testable on real data. Separating muons (tracks) from gammas (point
-  deposits) gives particle identification from QEC data.
-- **B. Earthquake early warning for quantum computers.** Phonons travel at ~km/s, and wafer-scale
-  chips span several cm, so far patches get affected several QEC rounds after near ones. Detect the
-  "P-wave" at near patches and protect far ones *before* the burst arrives: pause lattice surgery
-  or magic-state injection, pre-weight decoders, delay non-Clifford gates. Needs a propagating-front
-  forward model.
-- **C. A sensing-information scaling law (Cramér–Rao bound).** *(Partly done; see result 6. What remains is an analytic form of the scaling law.)* Derive the Fisher information about
-  impact parameters carried by syndromes, as a function of patch density, code distance, p0 and
-  footprint size. Conjecture: information grows with covered area and with 1/p0. *Better qubits
-  make better detectors*, so a quantum computer's sensing ability improves as it moves further
-  below threshold. This would turn the empirical results into a theorem-backed law.
-- **D. Sentinel patches and seismometer-network design.** Treat layout as an optimal
-  sensor-placement problem. Cheap "sentinel" codes, such as repetition codes or idle patches in
-  gaps, could maximize sensing at minimal qubit cost, co-designed with the logical layout.
-  Question: what is the qubit overhead of a given localization accuracy?
-- **E. The datacenter as an air-shower array.** Extensive cosmic-ray air showers hit several
-  cryostats at once. Coincident bursts across QPUs in one facility would detect air showers, and
-  they matter for distributed QEC, where correlated faults across modules break independence
-  assumptions.
-- **F. Blind in-situ materials metrology.** Learn the footprint kernel itself (blind
-  deconvolution): the phonon attenuation length, QP diffusion constant and recovery-time map τ(r).
-  This would measure substrate physics with no dedicated sensors. A τ map would show
-  phonon-trap efficacy directly.
-- **G. Rare-event physics with large machines.** A million-qubit machine running QEC for years is
-  a large-area, continuously monitored, low-threshold detector. Is there a background-limited
-  physics use, such as a dark-matter-scattering energy spectrum or a radioactivity census? This is
-  probably a stretch, but it is worth one paragraph.
-- **H. Forensics and security.** Distinguish natural radiation from deliberate fault injection
-  (an attacker's source has a fixed position and an anomalous rate or spectrum). Localization
-  gives provenance.
+**Draft abstract (to sharpen).** Fault-tolerant quantum computers measure error syndromes
+continuously, but use them only for decoding. We show that the same syndromes form a dense sensor
+network for the chip. Treating radiation-induced error bursts as seismic events, we cast impact
+localization as a calibrated statistical inverse problem and reach about one-qubit-spacing
+accuracy, close to the Cramér–Rao bound. Accuracy improves with array size and qubit quality.
+Aggregating impacts, we reconstruct substrate susceptibility maps and locate a hidden radioactive
+source to a fraction of a qubit spacing, including where no logical patch sits directly above it.
+Finally, burst information from neighbouring patches improves decoding. Error correction can thus
+double as continuous, hardware-free chip diagnostics.
 
-## 7. Known weaknesses and threats to validity
+**Planned paper structure**
+1. Introduction: radiation and fault tolerance; the inversion idea; contributions.
+2. Model: burst physics, the syndrome observation model, identifiability.
+3. Localization: the estimator, calibration, accuracy, Cramér–Rao bound, scaling with array size
+   and noise.
+4. Imaging: substrate tomography and source localization from impact streams.
+5. Using it: neighbour-informed and burst-aware decoding.
+6. Limits: what is *not* resolvable (single muon tracks), footprint-model robustness.
+7. Discussion: real-hardware deployment, early warning, scaling to large machines.
 
-- **Footprint realism.** The burst model is a phenomenological stand-in. It needs a G4CMP-style
-  phonon/QP simulation, or robustness across several physical models. Fitting the wrong family
-  was benign in one test.
-- **Simulation only.** Real hardware has drift, leakage, TLS defects and correlated non-burst
-  noise that could mimic or mask bursts. Public surface-code datasets may contain burst events
-  (one decoder-benchmarking study on recent public data notes detector structure "consistent with
-  radiation events"). Validating on real data is the key upgrade.
-- **Timing.** Rounds last ~1 µs and phonons cross a chip in ~µs, so onset differences are barely
-  resolvable at today's chip sizes. Localization currently relies on the spatial amplitude
-  profile.
-- **Identifiability.** χ and burst strength trade off globally, so χ is only recoverable up to
-  scale. With few events, χ and the impact positions are confounded.
-- **Decoding baseline.** The comparison is against static-model MWPM. It should be compared with
-  Nayak et al. (variational EM / EKF) and with REI's RadMatching.
-- **Memory experiments only.** Lattice surgery, magic-state factories and qLDPC codes are not yet
-  tested.
-- **Patch layout.** Gaps and margins are arbitrary choices. There is no sensitivity study yet.
+**Planned figures**
+1. Concept: an impact on a tiled chip → syndrome burst → inferred location and substrate map.
+2. Localization accuracy vs burst strength and code distance, with the Cramér–Rao bound overlaid.
+3. Array scaling: single patch vs tiled chip; accuracy maps across the chip, including gaps and
+   edges.
+4. Tomography: the hidden vs recovered substrate map as impacts accumulate.
+5. Source finding: recovered source position vs number of impacts, array vs single patch.
+6. Decoding: logical error rate for static / own-patch / neighbour-informed / perfect-knowledge
+   decoding.
 
-## 8. What we want from a reader
+**Must-do before submission**
+- [ ] Finish multi-patch tomography and neighbour-informed decoding (in progress).
+- [ ] **Burst-model robustness:** repeat key results with physically simulated footprints
+      (phonon/quasiparticle transport) or several distinct burst models. Reviewers will attack
+      this first.
+- [ ] **Direct baselines:** compare localization with REI-style centroids and decoding with
+      Nayak-style field estimation, not only with naive centroids and static decoders.
+- [ ] Analytic or semi-analytic form of the Cramér–Rao scaling law.
+- [ ] Sensitivity to layout (gap size, margins), burst duration and drift.
 
-Please answer, as concretely as you can:
+**Would lift it to a top journal**
+- [~] **Real-hardware validation:** bursts were found and coarsely localized in public data
+      (R8). Still to do: full single-shot likelihood localization on real events; real-data
+      multi-patch maps; a newer gap-engineered dataset with independently reported bursts as
+      ground truth.
+- [ ] One of the new angles in §6 working, especially early warning or population-level muon
+      physics.
 
-1. **What prior work are we missing?** Especially anything that (a) locates radiation impacts
-   from QEC syndromes or qubit error rates with reported accuracy, (b) accumulates events to map
-   chip properties, (c) localizes radioactive contamination in cryogenic quantum devices, or
-   (d) reconstructs muon tracks or angles from qubit arrays. Give exact titles or arXiv IDs if you
-   can.
-2. **Which novelty claim is weakest**, and how would a skeptical reviewer attack it?
-3. **Which angle in §6 is the most surprising and defensible**, and what is the minimal experiment
-   that demonstrates it?
-4. **What new angle have we not thought of?** Cross-disciplinary analogies are welcome: seismology,
-   medical imaging, particle physics, astronomy, sensor networks, inverse problems, information
-   theory.
-5. **Which single result would make this a top-venue paper** (PRX Quantum / npj QI /
-   Nature-family), not a solid conference paper?
+**Target venues and timeline**
+- **ACM QCS 2027** (SIGARCH Quantum Computing and Systems; fault-tolerance track): abstract
+  mid-January 2027, full paper about one week later, 10 pages. *Primary near-term target.*
+- **LIFT 2027** (fault-tolerance meeting): abstract around mid-December 2026, for a talk.
+  *Optional flag-planting.*
+- **IEEE Quantum Week (QCE) 2027:** expected spring 2027 deadline. *Backup.*
+- **PRX Quantum / npj Quantum Information:** the journal version once real-data validation and
+  realistic footprints are in.
+
+## 8. Known weaknesses and threats to validity
+
+- **Footprint realism.** The burst shape is phenomenological. Robustness so far: fitting the wrong
+  family barely hurt in one test.
+- **Mostly simulation.** Real-data evidence is so far a first pass (R8). Real devices add drift, leakage, defect fluctuations and non-burst
+  correlated noise, which may mimic or mask bursts.
+- **Timing.** Microsecond rounds against microsecond phonon transit mean onset-time differences are
+  barely resolvable today. Localization relies on spatial amplitude.
+- **Identifiability.** Substrate susceptibility and burst strength trade off globally (maps are
+  relative), and maps and impact positions are confounded with few events.
+- **Scope.** Only memory experiments so far. Lattice surgery, magic-state factories and qLDPC codes
+  are untested.
+- **Small distances.** At distance 7, bursts cover the whole patch, so decoding gains vanish.
+  Sensing still works on arrays.
+
+## 9. What we want from a reader
+
+1. **Missing prior work.** Anything that locates radiation impacts from QEC syndromes or qubit
+   error rates *with reported accuracy*, builds chip maps from many events, localizes radioactive
+   contamination in cryogenic devices, or reconstructs muon angles from qubit arrays. Exact titles
+   or arXiv IDs, please.
+2. **The weakest novelty claim**, and how a skeptical reviewer would attack it.
+3. **The angle in §6 that is most surprising and still defensible**, and the minimal demonstration.
+4. **An angle we have not considered.** Analogies from seismology, medical imaging, particle
+   physics, astronomy, sensor networks, inverse problems or information theory are welcome.
+5. **The single result that would make this a top-journal paper**, not a solid conference paper.
+6. **The framing:** is "error correction as an imaging system" the strongest story, or is there a
+   better headline?

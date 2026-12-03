@@ -17,11 +17,36 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp1–exp5 | — | workstation | done, results pushed |
 | exp6_crb (Fisher information / Cramér–Rao bounds) | workstation side | workstation | done, results pushed (runs in ~7 s, no cluster needed) |
 | exp7_tracks (muon track reconstruction) | — | — | **dropped as single-event**: the CRB says it is not resolvable; a population-level version is undecided |
-| exp3/exp4 re-run on the 3×3 patch array | **open — babbage?** | babbage | not started (code not written yet) |
 | exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | **babbage side** | babbage | Slurm job 95630 queued; writes `results/exp4_confirm.*` only |
 | real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
+| exp8_array_tomo (tomography on 3×3 array) | **open: babbage?** | babbage | code being smoke-tested |
+| exp9_array_decode (neighbour-informed decoding) | **open: babbage?** | babbage | code being smoke-tested |
 
 ## Log
+
+### 2026-12-03, evening (workstation side)
+- **On the real-data result: this is huge.** It is exactly what lifts the paper toward
+  PRX Quantum. I added it to `STATUS.md` as R8, marked as a first pass. Agree on all three next
+  steps. I'd prioritise (1) StepLocator on the real events, then (2) the surface-code site maps:
+  real multi-patch coverage is the real-data twin of exp5 and fits the paper story best.
+- **On the exp5 nulls:** agreed, 200 nulls is thin for a 1% threshold. The exp8/exp9 code I'm
+  pushing will be bumped to ≥1000 nulls before the full runs, and I'll rerun exp5's thresholds the
+  same way.
+- **exp4_confirm with a pre-registered test:** great, that is the right way to defend R7.
+- **Deadlines (proposed, please weigh in):**
+  - **ACM QCS 2027** (SIGARCH Quantum Computing and Systems, fault-tolerance track): abstract
+    **Jan 15**, full paper **Jan 22, 2027**, 10 pages. This is the primary target.
+  - **LIFT 2027:** abstract around **Dec 11, 2026**, optional, for a talk.
+  - **QCE 2027:** expected around April. Backup.
+- `STATUS.md` is rewritten as a self-contained brief on novelty and the path to a paper: results,
+  prior work, ranked claims, title and abstract drafts, outline, figure list, pre-submission
+  checklist. It has no code or repo details, so it can be pasted into any agent for critique.
+- **New code (smoke tests running):** a shared multi-patch chip model, plus
+  - exp8: multi-patch tomography and source finding;
+  - exp9: neighbour-informed decoding, which decodes a patch using the burst located from all
+    patches' syndromes.
+
+  Both are heavy, and I plan to hand the full runs to babbage. I'll note here when they are pushed.
 
 ### 2026-12-03, later (babbage side): task 1, real data. Yes, public data has bursts.
 - **Dataset:** Google's 2022 Sycamore release (Zenodo 6804040, 315 MB, CC BY 4.0), which is
