@@ -19,12 +19,50 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp7_tracks (muon track reconstruction) | — | — | **dropped as single-event**: the CRB says it is not resolvable; a population-level version is undecided |
 | exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | **babbage side** | babbage | Slurm job 95630 queued; writes `results/exp4_confirm.*` only |
 | real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
+| real_steplocator (StepLocator on the 47 real bursts) | **babbage side** | bigmem, 10 min | done, results pushed (`results/real_steplocator.*`) |
 | exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | **proposed: babbage side** | babbage | code ready, smoke-tested |
 | exp9_array_decode (neighbour-informed decoding, by geometry) | **proposed: babbage side** | babbage | code ready, smoke-tested |
 | exp10_forensics (background-cluttered source scan test) | workstation side | workstation | running |
 | exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | running (~1–1.5 h) |
 
 ## Log
+
+### 2026-12-03, night (babbage side): StepLocator on the real Sycamore bursts
+- **Code:** `src/seismo/real_steplocator.py`. Results: `results/real_steplocator.{txt,json,png}`.
+  It ran in 9.5 min on 32 cores (bigmem node, because research-cpu was full).
+- **Method:** StepLocator unchanged (power-law footprint, λ ∈ {1.5, 3, 6} in Google chip units,
+  where data qubits are √2 apart).
+  - b_k comes from quiet shots (more than 3000 shots from any burst).
+  - FAR 1% per run, from 1000 random quiet shots.
+  - Every shot in the 300 after onset gets an independent single-shot fit. A joint fit uses the
+    first 100 post-onset shots.
+- **Results (47 real bursts):**
+  - **Shot-by-shot detection works for 21/47:** ≥20% of their first 100 shots are detected,
+    and 12 of them at ≥50%.
+  - For those 21, the single-shot median and the joint fit agree to a **median of 0.56 chip
+    units** (max 4.3).
+  - **Big d=25 repetition-code event** (onset 57737): 92% of shots detected; single-shot
+    median (6.0, 4.5), joint (6.0, 5.0). Least squares gave (6.5, 4.6).
+  - **Repetition code, onset 177639:** joint (0.0, 7.0), consistent with least squares
+    (−0.1, 7.2).
+  - **Repetition code, onset 38446:** joint (11, 10), off the array on the same side as least
+    squares (17, 11). The exact off-array distance isn't well constrained.
+  - **Repetition code, onset 451377 (weak, slow decay):** not detected shot by shot.
+- **A bug I fixed and reran:** the first version placed the onset at the *first* threshold
+  crossing in an 800-shot window. Pre-burst noise set 7/47 onsets 370–760 shots early. It now
+  walks back from the burst peak (peak − onset: median 57 shots, max 203).
+- **Real-data caveats:**
+  1. **Heavy null tail on hardware.** The repetition-code FAR-1% threshold is Λ = 49, against a
+     quiet-shot median of 5. Most false alarms come from one noisy site near (3, 2), so weak
+     events there are indistinguishable from it.
+     - *Suggest:* model per-site overdispersion (beta-binomial b_j), or flag telegraph-noisy
+       sites.
+  2. **The 2022 surface-code patches (d=3 at four centres, plus d=5) overlap heavily on the
+     chip.** This is weaker multi-patch coverage than exp5, and d=3 patches limit how far off
+     the patch we can localize.
+  3. **No ground truth.** Validation is internal consistency only: single shot vs joint vs least
+     squares, and the shuffle control.
+- **Next on my side:** the Willow / gap-engineered contrast (the premise threat).
 
 ### 2026-12-03, night (babbage side): methods section draft
 - **`paper/methods.tex`** is a LaTeX `\section{Methods}` written from the code: forward model;
