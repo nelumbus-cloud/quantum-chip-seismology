@@ -1,20 +1,21 @@
-% Paper 1 draft. Build: pdflatex main.tex (twice). Figures are read from ../results.
-\documentclass[10pt]{article}
+% Paper 1 draft, Physical Review Applied format (REVTeX 4.2).
+% Build: pdflatex main.tex (twice). Figures are read from ../results.
+% REVTeX 4.2 is not in TeX Live 2020 on babbage; it is installed in ~/texmf there.
+\documentclass[aps,prapplied,reprint,superscriptaddress,nofootinbib,floatfix]{revtex4-2}
 \usepackage{lmodern}
 \usepackage[T1]{fontenc}
-\usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,bm}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{../results/}}
 
+\begin{document}
+
 \title{Quantum chip seismology: diagnosing correlated errors from the syndromes of a running quantum processor}
 \author{(authors)}
+\affiliation{(affiliations)}
 \date{Draft, \today}
-
-\begin{document}
-\maketitle
 
 \begin{abstract}
 Correlated error events limit current quantum error correction, but diagnosing them has required
@@ -33,6 +34,8 @@ type is consistent with dephasing of the measure qubits, and a simulation of the
 frequency-shift mechanism reproduces it. Error correction can double as continuous,
 hardware-free chip diagnostics.
 \end{abstract}
+\maketitle
+
 
 %======================================================================
 \section{Introduction}
@@ -82,7 +85,7 @@ statistical limit and on real hardware. Four results support this:
 Finally, the located event is directly useful: decoding with it lowers the logical error rate of
 burst-hit shots (Sec.~\ref{sec:payoff}).
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{fig1_concept.pdf}
 \caption{\textbf{Syndromes as a sensor array.} (a) A simulated impact (star) in the gap between
@@ -91,7 +94,7 @@ coloured by its excess detections after onset; cross: position recovered from th
 dashed circle: footprint scale. (b) Detection events of checks near the impact, by round and
 distance; dashed line: onset. (c) The inversion pipeline.}
 \label{fig:concept}
-\end{figure}
+\end{figure*}
 
 %======================================================================
 \section{Results}
@@ -123,7 +126,7 @@ patches are located to $1.4$ spacings (one patch: $4.5$), and impacts outside th
 $1.4$ ($3\times3$) and $1.1$ ($4\times4$). Lower physical error rates help most for weak events: the
 bound for a weak burst halves from $p_0=3\times10^{-3}$ to $10^{-4}$.
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{fig2_accuracy.pdf}
 \caption{\textbf{Accuracy.} (a) RMS position error of the locator (circles) against the
@@ -133,7 +136,7 @@ error for 300 random impacts, located from the central patch's syndromes alone o
 patches jointly, by impact region. Detection probability at a 1\% false-alarm rate rises from 41\%
 to 94\% (on a patch), 47\% to 95\% (in a gap) and 15\% to 83\% (outside the array).}
 \label{fig:accuracy}
-\end{figure}
+\end{figure*}
 
 \subsection{Robustness to physics the estimator does not model}
 \label{sec:robust}
@@ -159,7 +162,7 @@ $\theta\lesssim0.45\pi$.
 chip-wide ones worst (Fig.~\ref{fig:robust}c): phonon-trapped chips are the favourable regime.
 Single-qubit faults (leakage- or TLS-like) trigger the footprint detector in only 2--6\% of cases.
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{fig3_robustness.pdf}
 \caption{\textbf{Robustness.} (a) Median localization error on impacts from a phonon/quasiparticle
@@ -170,7 +173,7 @@ grey band: the physical range of the device; dotted line: $\theta=\pi$, beyond w
 probability wraps. (c) Median error vs true footprint scale at fixed deposited energy; detection
 probability falls from 96--98\% ($\lambda\le3$) to 59\% ($\lambda=12$) and 21\% ($\lambda=24$).}
 \label{fig:robust}
-\end{figure}
+\end{figure*}
 
 \subsection{One taxonomy across processor generations}
 \label{sec:taxonomy}
@@ -194,7 +197,7 @@ faults; there, events lighting every check are labelled \emph{two-fault}.
 
 Table~\ref{tab:validation} gives the validation and Table~\ref{tab:taxonomy} and Fig.~\ref{fig:taxonomy} apply it to public data.
 
-\begin{table}[!tbp]
+\begin{table*}[!tbp]
 \centering
 \caption{\textbf{Classifier validation by injection} (true class $\to$ assigned class). Real: injected into quiet stretches of real runs.}
 \label{tab:validation}
@@ -215,7 +218,7 @@ Willow $d=5,7$ (real) & impact$^b$ & 57--100\% & -- & -- & 0\% & -- \\
 \end{tabular}
 \par\smallskip\footnotesize $^a$ 45 extended + 11 chip-wide. $^b$ At amplitude $\geq0.05$ or footprint
 3 pitches; weaker, sharper impacts are partly read as single-qubit (Methods).
-\end{table}
+\end{table*}
 
 On 2022 processors without gap engineering~\cite{mcewen2022}, events light 60--100\% of a
 patch's checks (all eight on distance-3 patches; median 62\% on distance 5 and 73\% on the
@@ -232,7 +235,7 @@ are rare: about one large event is expected in the $2.4\times10^9$ cycles of the
 whose small patches also cover a smaller part of the chip than the distance-29 chain, and the
 $2\times10^{10}$ cycles of the chain contain six large ones, all extended.
 
-\begin{table}[!tbp]
+\begin{table*}[!tbp]
 \centering
 \caption{\textbf{Event taxonomy from syndromes alone.} Counts per class. Extended counts are lower
 bounds where the background is high (2022). On distance-3 patches strong impacts and two
@@ -251,9 +254,9 @@ Willow distance-29 repetition code & $2\times10^{10}$ & 23 (6 large) & 9 & 11 & 
 \end{tabular}
 \par\smallskip\footnotesize $^c$ Distance-5 and distance-25 codes only; 10 of 12 at $z>8$. $^d$ Nearly all on
 distance-3 patches, where 31 of 34 strong events light every check.
-\end{table}
+\end{table*}
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{fig5_taxonomy.pdf}
 \caption{\textbf{One event taxonomy across two processor generations.} (a) Share of a patch's
@@ -269,7 +272,7 @@ identified data qubit. (e) Willow single-qubit faults pooled over all 14 patches
 chip; marker area $\propto$ events, light: measure qubits, dark: data qubits. The largest are
 measure qubit (6,6) with 104 events and data qubits (6,7), (8,5) and (10,9) with 77, 61 and 45.}
 \label{fig:taxonomy}
-\end{figure}
+\end{figure*}
 
 \subsection{The hourly events, from syndromes alone}
 \label{sec:hourly}
@@ -301,7 +304,7 @@ $\sim0.5$--$1\pi$ in the $74$~ns window, at or above the largest shifts reported
 device~\cite{kurilovich2026}: either other parts of the circuit convert frequency shifts into
 errors, or the hourly events are larger than typical bursts.
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{willow_lead_figure.pdf}
 \caption{\textbf{The hourly events of a distance-29 repetition code, from syndromes alone.}
@@ -313,7 +316,7 @@ dots) vs simulated frequency-shift bursts with measure-qubit dephasing only (gre
 data-qubit dephasing added (violet). (d) Excess on checks far along the chain but physically close
 to the hottest check vs checks far in both senses.}
 \label{fig:hourly}
-\end{figure}
+\end{figure*}
 
 \subsection{Payoff: decoding with the located event}
 \label{sec:payoff}
@@ -325,7 +328,7 @@ if no event is detected, the static model is used. The test was pre-registered (
 primary endpoint distance 11, amplitudes $\geq0.05$) after an exploratory run, and compares
 the same shots under three models: static, located and oracle (the true impact's error model).
 
-\begin{table}[!tbp]
+\begin{table*}[!tbp]
 \centering
 \caption{\textbf{Decoding with the located event} (pre-registered confirmation, fresh seeds,
 circuit-level noise, impact amplitudes $\geq0.05$). Logical error of burst-hit shots with the
@@ -342,7 +345,7 @@ distance 11 (primary) & 12{,}000 & 0.071 & 0.065 & 0.063 & 8.8\% (2.9--14.6) & $
 distance 15 & 3{,}000 & 0.027 & 0.024 & 0.024 & 8.8\% ($-$15--28) & 0.26 & 0.88 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 The located event lowers the logical error rate of burst-hit shots by 8--9\% at distances 7 and
 11, and recovers 73--80\% of what perfect knowledge of the impact would give

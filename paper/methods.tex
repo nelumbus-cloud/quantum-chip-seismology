@@ -21,7 +21,7 @@ with $\bm r_k$ in shared chip coordinates.  Table~\ref{tab:notation} collects th
 \centering
 \caption{Notation.}
 \label{tab:notation}
-\begin{tabular}{ll}
+\begin{tabular}{@{}l p{0.6\columnwidth}@{}}
 \hline
 $\bm r_0=(x_0,y_0),\ t_0$ & impact position and onset round \\
 $A$, $s$ & burst amplitude (physical), fitted strength (detector units) \\
@@ -43,8 +43,10 @@ An impact deposits energy into the substrate.  The resulting phonon and quasipar
 transiently raises the error rate of nearby qubits.  Our parametric forward model gives qubit $q$
 in round $t$ the depolarizing probability
 \begin{equation}
-  p_q(t) = p_0 + \min\!\Big(\tfrac12,\ \chi(\bm r_q)\, A\, F\big(|\bm r_q-\bm r_0|;\lambda\big)\,
-           e^{-(t-t_0)/\tau}\,\mathbf{1}[t\ge t_0]\Big),
+  \begin{split}
+  p_q(t) = p_0 + \min\!\Big(\tfrac12,\ &\chi(\bm r_q)\, A\, F\big(|\bm r_q-\bm r_0|;\lambda\big)\\
+           &\times e^{-(t-t_0)/\tau}\,\mathbf{1}[t\ge t_0]\Big),
+  \end{split}
   \label{eq:forward}
 \end{equation}
 with one of two footprint families,
@@ -74,8 +76,10 @@ one of the two flips occurs, so
 \end{equation}
 We take $\pi_k = \min(\tfrac12, s\,w_k\,g_k(\bm\theta))$ with
 \begin{equation}
-  g_k(\bm\theta) = F\big(|\bm r_k-\bm r_0|;\lambda\big)\,e^{-(t_k-t_0)/\tau}\,\mathbf{1}[t_k\ge t_0],
-  \qquad \bm\theta=(x_0,y_0,t_0,\lambda),
+  \begin{split}
+  g_k(\bm\theta) &= F\big(|\bm r_k-\bm r_0|;\lambda\big)\,e^{-(t_k-t_0)/\tau}\,\mathbf{1}[t_k\ge t_0],\\
+  \bm\theta &= (x_0,y_0,t_0,\lambda),
+  \end{split}
   \label{eq:gk}
 \end{equation}
 where $s$ is a strength in detector units and $w_k=\chi(\bm r_k)$ ($w_k\equiv1$ unless a map is
@@ -88,9 +92,10 @@ quiet shots of a hardware run, Sec.~\ref{sec:real}).
 \paragraph{Log-likelihood.}
 Under this conditional-independence approximation,
 \begin{equation}
-  \ell(\bm\theta,s) = \sum_k \Big[e_k \log q_k + (1-e_k)\log(1-q_k)\Big],
-  \qquad
-  \ell_0 = \ell\big|_{s=0} = \sum_k \Big[e_k \log b_k + (1-e_k)\log(1-b_k)\Big].
+  \begin{aligned}
+  \ell(\bm\theta,s) &= \sum_k \Big[e_k \log q_k + (1-e_k)\log(1-q_k)\Big],\\
+  \ell_0 = \ell\big|_{s=0} &= \sum_k \Big[e_k \log b_k + (1-e_k)\log(1-b_k)\Big].
+  \end{aligned}
   \label{eq:loglik}
 \end{equation}
 
@@ -101,9 +106,10 @@ Under this conditional-independence approximation,
 For fixed $\bm\theta$, $q_k$ is affine in $s$ (below the cap), with $\partial q_k/\partial s =
 a_k \equiv (1-2b_k)\,w_k\,g_k$.  The score and the observed information are
 \begin{equation}
-  \frac{\partial \ell}{\partial s} = \sum_k a_k\!\left[\frac{e_k}{q_k}-\frac{1-e_k}{1-q_k}\right],
-  \qquad
-  \frac{\partial^2 \ell}{\partial s^2} = -\sum_k a_k^2\!\left[\frac{e_k}{q_k^2}+\frac{1-e_k}{(1-q_k)^2}\right] < 0 ,
+  \begin{aligned}
+  \frac{\partial \ell}{\partial s} &= \sum_k a_k\!\left[\frac{e_k}{q_k}-\frac{1-e_k}{1-q_k}\right],\\
+  \frac{\partial^2 \ell}{\partial s^2} &= -\sum_k a_k^2\!\left[\frac{e_k}{q_k^2}+\frac{1-e_k}{(1-q_k)^2}\right] < 0 ,
+  \end{aligned}
   \label{eq:newton}
 \end{equation}
 so $\ell$ is strictly concave in $s$.  We find $\hat s(\bm\theta)$ by projected Newton steps,
@@ -139,13 +145,18 @@ only through its site $j(k)$ and whether $t_k\ge t_0$.  Replace the post-onset b
 site $j$ by their mean $\bar b_j(t_0)$.  The post-onset part of Eq.~\eqref{eq:loglik} then
 depends on the data only through the per-site counts
 \begin{equation}
-  K_j(t_0) = \sum_{k:\,j(k)=j,\ t_k\ge t_0} e_k , \qquad N_j(t_0) = \#\{k: j(k)=j,\ t_k\ge t_0\},
+  \begin{aligned}
+  K_j(t_0) &= \sum_{k:\,j(k)=j,\ t_k\ge t_0} e_k ,\\
+  N_j(t_0) &= \#\{k: j(k)=j,\ t_k\ge t_0\},
+  \end{aligned}
   \label{eq:suff}
 \end{equation}
 and becomes a sum of binomial terms,
 \begin{equation}
-  \ell_{\rm post}(\bm\theta,s) = \sum_j \Big[K_j\log q_j + (N_j-K_j)\log(1-q_j)\Big],
-  \qquad q_j = \bar b_j + (1-2\bar b_j)\,s\,w_j\,F(|\bm r_j-\bm r_0|;\lambda).
+  \begin{aligned}
+  \ell_{\rm post}(\bm\theta,s) &= \sum_j \Big[K_j\log q_j + (N_j-K_j)\log(1-q_j)\Big],\\
+  q_j &= \bar b_j + (1-2\bar b_j)\,s\,w_j\,F(|\bm r_j-\bm r_0|;\lambda).
+  \end{aligned}
   \label{eq:binom}
 \end{equation}
 The pre-onset detectors contribute equally under both hypotheses and cancel in $\Lambda$.  We
@@ -197,9 +208,11 @@ bound the estimator.  The forward model is also misspecified (a depolarizing amp
 detector-level strength $s\ne A$), so the fit converges to a pseudo-true parameter $\bm\vartheta^\star$
 rather than to the truth.  The appropriate bound is the inverse Godambe information
 \begin{equation}
-  \bm V = \bm H^{-1}\bm J\,\bm H^{-1},\qquad
-  \bm J = \operatorname{Cov}\!\big[\bm u_m(\bm\vartheta^\star)\big],\qquad
+  \begin{aligned}
+  \bm V &= \bm H^{-1}\bm J\,\bm H^{-1},\\
+  \bm J &= \operatorname{Cov}\!\big[\bm u_m(\bm\vartheta^\star)\big],\qquad
   \bm u_m = \nabla_{\!\bm\vartheta}\,\ell_m ,
+  \end{aligned}
   \label{eq:sandwich}
 \end{equation}
 where $\ell_m$ is the composite log-likelihood of shot $m$.  We estimate it by simulation
@@ -225,9 +238,11 @@ Suppose events $i=1,\dots,M$ have been located, giving $(\hat{\bm r}_{0i},\hat t
 \hat\lambda_i)$.  We estimate $\chi_j$ by per-site binomial maximum likelihood with the fitted
 footprints held fixed:
 \begin{equation}
-  \hat\chi_j = \arg\max_{\chi_j}\ \sum_i \Big[K_{ij}\log q_{ij} + (N_{ij}-K_{ij})\log(1-q_{ij})\Big],
-  \quad q_{ij} = \bar b_{ij} + \chi_j\,a_{ij},\quad a_{ij} = (1-2\bar b_{ij})\,\hat s_i\,
-  F(|\bm r_j-\hat{\bm r}_{0i}|;\hat\lambda_i),
+  \begin{aligned}
+  \hat\chi_j &= \arg\max_{\chi_j} \sum_i \big[K_{ij}\log q_{ij} + (N_{ij}{-}K_{ij})\log(1{-}q_{ij})\big],\\
+  q_{ij} &= \bar b_{ij} + \chi_j\,a_{ij},\\
+  a_{ij} &= (1-2\bar b_{ij})\,\hat s_i\,F(|\bm r_j-\hat{\bm r}_{0i}|;\hat\lambda_i),
+  \end{aligned}
   \label{eq:chi}
 \end{equation}
 again by projected Newton steps (onto $[0.02,10]$).  The product $\chi\,s$ is invariant under
