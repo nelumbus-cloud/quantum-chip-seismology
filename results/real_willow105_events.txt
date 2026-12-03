@@ -1,0 +1,22 @@
+Willow 105Q surface-code events on measure-qubit checks only; per-check excess z > 4.0 in the 200 shots after onset; 420 runs, 21000000 shots.
+
+scan z > 8: 118 events (shuffled control 0); data 85, measure 33
+   single-qubit faults by qubit: measure(6,6) x33, data(8,5) x33, data(6,7) x25, data(10,9) x21, data(6,5) x6
+scan z > 5: 379 events (shuffled control 3); data 234, measure 132, two-fault 13
+   single-qubit faults by qubit: measure(6,6) x104, data(6,7) x78, data(8,5) x63, data(10,9) x47, data(6,5) x38, measure(0,8) x13, data(5,6) x5, data(10,7) x4
+
+Extended / two-fault / unclear events (z > 5):
+                 run  onset     z    class sig/checks resid       hot      centroid max ex  d self    d nb  decay
+   d5_at_q6_9/X/r110  22492   7.8 two-fault    4/24        2 (5,5)   (  6.1,  6.8)  0.070  0.0005  0.0076     65
+   d5_at_q8_7/X/r150  37366   7.5 two-fault    6/24        3 (10,8)   (  7.7,  7.2)  0.042  0.0000  0.0117    106
+   d5_at_q6_9/Z/r170  38530   6.9 two-fault    4/24        2 (5,5)   (  5.8,  6.7)  0.045 -0.0007  0.0043     56
+   d5_at_q4_7/Z/r170  42968   6.9 two-fault    5/24        2 (7,7)   (  5.8,  6.5)  0.079 -0.0011  0.0092    131
+   d7_at_q6_7/Z/r190  12878   6.8 two-fault    5/48        4 (10,8)   (  7.8,  7.4)  0.100  0.0048  0.0128     24
+   d5_at_q6_5/X/r210   3874   6.8 two-fault    6/24        3 (8,4)   (  7.1,  4.5)  0.047 -0.0016  0.0253    226
+   d5_at_q6_9/X/r110  17238   6.7 two-fault    4/24        2 (5,5)   (  6.0,  6.7)  0.069 -0.0006  0.0073     37
+   d5_at_q6_9/X/r110  35653   6.1 two-fault    4/24        2 (5,5)   (  6.0,  6.7)  0.065 -0.0003  0.0049     50
+   d5_at_q8_7/Z/r190  42541   6.1 two-fault    4/24        2 (5,5)   (  6.1,  6.5)  0.075 -0.0010  0.0025    138
+   d7_at_q6_7/Z/r150  33640   6.0 two-fault    7/48        3 (7,5)   (  6.9,  6.0)  0.063  0.0053  0.0372     21
+   d5_at_q6_9/Z/r190  26441   5.8 two-fault    4/24        2 (5,5)   (  6.0,  6.7)  0.058 -0.0017  0.0037     40
+   d7_at_q6_7/Z/r150  30437   5.2 two-fault    4/48        2 (9,5)   (  6.7,  6.5)  0.029  0.0014  0.0201     15
+   d5_at_q6_9/X/r210  49362   5.1 two-fault    4/24        3 (4,10)   (  5.8,  7.2)  0.055  0.0027  0.0015     62

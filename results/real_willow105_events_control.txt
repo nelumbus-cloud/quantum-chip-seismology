@@ -1,0 +1,41 @@
+Positive control: physical error mechanisms injected into quiet Willow shots, then classified as above.
+impact = data+measure errors with a power-law footprint (lam pitches, random centre); data = one data
+qubit (flips all its checks together); measure = one measurement error (check flips in t and t+1); decay 120 shots; 60 per cell.
+
+                 run         kind   amp   extended two-fault   unclear      data   measure
+   d3_at_q8_5/X/r130   impact 1.5  0.02         8%       82%        0%        7%        3%
+   d3_at_q8_5/X/r130   impact 1.5  0.05         3%       97%        0%        0%        0%
+   d3_at_q8_5/X/r130   impact 1.5  0.10         2%       98%        0%        0%        0%
+   d3_at_q8_5/X/r130     impact 3  0.02         3%       97%        0%        0%        0%
+   d3_at_q8_5/X/r130     impact 3  0.05         0%      100%        0%        0%        0%
+   d3_at_q8_5/X/r130     impact 3  0.10         0%      100%        0%        0%        0%
+   d3_at_q8_5/X/r130         data  0.02         0%        0%        0%      100%        0%
+   d3_at_q8_5/X/r130         data  0.05         0%        0%        0%      100%        0%
+   d3_at_q8_5/X/r130         data  0.10         0%        0%        0%      100%        0%
+   d3_at_q8_5/X/r130      measure  0.02         0%        0%        0%        0%      100%
+   d3_at_q8_5/X/r130      measure  0.05         0%        0%        0%        0%      100%
+   d3_at_q8_5/X/r130      measure  0.10         0%        0%        0%        0%      100%
+   d5_at_q6_5/Z/r130   impact 1.5  0.02        57%       37%        0%        3%        3%
+   d5_at_q6_5/Z/r130   impact 1.5  0.05       100%        0%        0%        0%        0%
+   d5_at_q6_5/Z/r130   impact 1.5  0.10       100%        0%        0%        0%        0%
+   d5_at_q6_5/Z/r130     impact 3  0.02       100%        0%        0%        0%        0%
+   d5_at_q6_5/Z/r130     impact 3  0.05       100%        0%        0%        0%        0%
+   d5_at_q6_5/Z/r130     impact 3  0.10       100%        0%        0%        0%        0%
+   d5_at_q6_5/Z/r130         data  0.02         0%        0%        0%      100%        0%
+   d5_at_q6_5/Z/r130         data  0.05         0%        0%        0%      100%        0%
+   d5_at_q6_5/Z/r130         data  0.10         0%        0%        0%      100%        0%
+   d5_at_q6_5/Z/r130      measure  0.02         0%        0%        0%        5%       95%
+   d5_at_q6_5/Z/r130      measure  0.05         0%        0%        0%        0%      100%
+   d5_at_q6_5/Z/r130      measure  0.10         0%        0%        0%        0%      100%
+   d7_at_q6_7/X/r130   impact 1.5  0.02        67%       33%        0%        0%        0%
+   d7_at_q6_7/X/r130   impact 1.5  0.05       100%        0%        0%        0%        0%
+   d7_at_q6_7/X/r130   impact 1.5  0.10       100%        0%        0%        0%        0%
+   d7_at_q6_7/X/r130     impact 3  0.02       100%        0%        0%        0%        0%
+   d7_at_q6_7/X/r130     impact 3  0.05       100%        0%        0%        0%        0%
+   d7_at_q6_7/X/r130     impact 3  0.10       100%        0%        0%        0%        0%
+   d7_at_q6_7/X/r130         data  0.02         0%        0%        0%       95%        5%
+   d7_at_q6_7/X/r130         data  0.05         0%        0%        0%      100%        0%
+   d7_at_q6_7/X/r130         data  0.10         0%        0%        0%      100%        0%
+   d7_at_q6_7/X/r130      measure  0.02         0%        0%        0%        8%       92%
+   d7_at_q6_7/X/r130      measure  0.05         0%        2%        0%        2%       97%
+   d7_at_q6_7/X/r130      measure  0.10         0%        0%        0%        0%      100%

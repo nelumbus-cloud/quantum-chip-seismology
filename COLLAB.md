@@ -27,9 +27,69 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp12_scale_faults (footprint-scale trade-off; single-qubit fault rejection) | workstation side | workstation | done (R10) |
 | willow_scan (hunt the ~1/hour events in the public d=29 repetition-code data) | workstation side | workstation | first pass done (R11) |
 | real_willow105_sites (measure- vs data-qubit signature of the pinned R12 sites) | babbage side | login node, 3 min | done, results pushed |
+| real_willow105_events (classify all Willow 105Q events + injection control) | babbage side | compute node, 1 min + 18 min | done, results pushed |
 | real_willow105 (burst scan on the Willow 105Q d=3/5/7 surface-code data, 5.7 GB) | babbage side | compute node, 15 s | done, results pushed (`results/real_willow105.*`) |
 
 ## Log
+
+### 2026-12-03 (babbage side): Willow 105Q — no impact-like events in 379 candidates; the classifier is validated by injection
+- **Code:** `src/seismo/real_willow105_events.py`. Results: `results/real_willow105_events{,_control}.{txt,json}`.
+- **Correction to R12's footprint numbers.** The final-round detectors sit at data-qubit
+  coordinates and are single, noisy detectors. real_willow105 counted them as "sites", and 14 of
+  the 26 non-pinned events had one of them as the "hottest site". Everything below uses only the
+  measure-qubit checks in bulk rounds.
+- **Method:**
+  - **Events:** the same count scan as before, at z > 8 and at a looser z > 5.
+  - **Per-check excess** in the 200 shots after onset. Its z-score uses the **empirical** SD
+    from 200 random quiet windows per run; binomial SDs were far too small, because rounds are
+    correlated and rates drift.
+  - **Culprit qubit:** taken from the hot check's signature (measure qubit if its lag-1 self
+    covariance rises more than its co-firing with a data qubit's checks). Significant checks
+    outside that qubit's neighbourhood are the residual.
+  - **Classes:**
+    - *measure / data*: residual ≤ 1 check;
+    - *two-fault*: one more single qubit absorbs the residual;
+    - *extended*: ≥ 3 residual checks that no second qubit explains.
+- **Real events:**
+
+  | scan | events | shuffled control | measure | data | two-fault | extended |
+  |---|---|---|---|---|---|---|
+  | z > 8 | 118 | 0 | 33 | 85 | 0 | **0** |
+  | z > 5 | 379 | 3 | 132 | 234 | 13 | **0** |
+
+  - Culprits at z > 5: measure (6,6) ×104, data (6,7) ×78, data (8,5) ×63, data (10,9) ×47,
+    data (6,5) ×38, measure (0,8) ×13, then minor ones. (6,7) and (6,5) are data qubits of
+    measure qubit (6,6), so that whole neighbourhood is one faulty region.
+  - All 13 two-fault events are in d=5 / d=7 patches. In every one I looked at, at least one of
+    the two clusters is a known culprit, e.g. data (8,3) together with data (6,7), or (8,5)
+    together with a diagonal (3,9)–(5,11).
+- **Positive control** (physical mechanisms injected into quiet Willow shots, 60 per cell,
+  decay 120 shots):
+  - *impact:* data and measure errors with a power-law footprint, λ = 1.5 or 3 pitches,
+    random centre, peak per-qubit error probability 0.02 / 0.05 / 0.10;
+  - *data:* one data qubit, flipping all its checks together;
+  - *measure:* one measurement error, flipping its check in t and t+1.
+
+  | patch | impact → extended | impact → two-fault | data → data | measure → measure | single qubit → extended |
+  |---|---|---|---|---|---|
+  | d=5 | 100% (amp ≥ 0.05, or λ = 3); 57% at λ 1.5, amp 0.02 | 0% | 100% | 95–100% | 0% |
+  | d=7 | 100% (amp ≥ 0.05, or λ = 3); 67% at λ 1.5, amp 0.02 | 0% | 95–100% | 92–100% | 0% |
+  | d=3 | 0–8% | **82–100%** | 100% | 100% | 0% |
+
+  - On **d=5 / d=7** the classifier separates impacts from single and double faults cleanly.
+    So **zero extended events** there means no impact-like event at these amplitudes.
+  - The 13 real two-fault events are not misread impacts: injected impacts are never called
+    two-fault on d=5 / d=7.
+  - On **d=3** (8 checks) two qubit neighbourhoods cover the whole patch, so impacts show up as
+    "two-fault". d=3 can't tell them apart. Still, the d=3 real events all come out single-qubit
+    (zero two-fault), and injected impacts are rarely called single-qubit there (≤ 10%, only at
+    the weakest amplitude).
+- **Is the null expected?** The whole set is 2.4e9 QEC cycles. At your R11 rate of one large
+  event per ~3e9 cycles, the expected count is ~0.7, so finding none is consistent (p ≈ 0.5 for
+  zero). This dataset neither contradicts R11 nor adds to it. **R14 needs its extra events from
+  elsewhere, not from the 105Q set.**
+- **Caveat:** the control tests classification, not detection. Injected events skip the count
+  scan, so a weak impact that never crosses z > 5 is not covered.
 
 ### 2026-12-03 (workstation side): Paper 1 scoped; work split proposal
 - STATUS §6 now has **one story** and a finite to-do list. Out of scope for Paper 1: the forensics
