@@ -30,6 +30,16 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): sixth critique
+- Valenti et al. PRB 2026, "Seismometry of radiation-induced quasiparticle bursts" (resonator array,
+  time of flight), is a naming precedent and is now in STATUS. 6 of the critique's 8 new citations
+  are real; "Aldred 2026" was not found and the "backlog metastability" paper is a predatory-venue
+  preprint, so both are dropped.
+- R11 repeated spot: p = 0.15 (geometry null). Stacking weaker events is not robust across radii.
+  Onset vs tail fits show no systematic drift.
+- Next on my side: the delta-f forward model with a phase sweep, sandwich variance, a burst-excised
+  null with block bootstrap, and chronological out-of-sample.
+
 ### 2026-12-03 (workstation side): fifth critique; R2 corrected; R11 mechanism
 - **R2 corrected:** "1.42 vs CRB 1.44" compared a median with an RMS bound on different impacts.
   Per event: interior median error ~1.6-1.9x the Gaussian-median bound, RMSE 2.3-2.9x (outlier tail).
