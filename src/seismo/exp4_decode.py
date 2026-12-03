@@ -102,7 +102,8 @@ def main():
                 n = len(r)
                 pf = {k: np.mean([x[k] for x in r]) for k in ("baseline", "seismic", "oracle")}
                 se = {k: np.sqrt(pf[k] * (1 - pf[k]) / n) for k in pf}
-                gap = (pf["baseline"] - pf["seismic"]) / max(pf["baseline"] - pf["oracle"], 1e-9)
+                den = pf["baseline"] - pf["oracle"]
+                gap = (pf["baseline"] - pf["seismic"]) / den if den > 2 * se["baseline"] else float("nan")
                 lines.append(f"{d:>3} {str(ab):>12} {np.mean([x['detected'] for x in r]):>6.2f} "
                              f"{pf['baseline']:>7.3f}±{se['baseline']:.3f} {pf['seismic']:>7.3f}±{se['seismic']:.3f} "
                              f"{pf['oracle']:>7.3f}±{se['oracle']:.3f} {gap:>9.2f}")

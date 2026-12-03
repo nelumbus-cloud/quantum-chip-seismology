@@ -52,7 +52,24 @@ Results are written to `results/`.
     - The impact region scales with d, so larger d has more distant (weaker) impacts. That is why
       P(detect) falls with d. Fix: use a fixed substrate size.
     - Impacts off the patch are poorly localized (median overall error 2–4.5 spacings).
-- **exp3, exp4.** Written and smoke-tested; not yet run at full scale.
+- **exp3 (done, `results/exp3_tomography.txt`).** d=11, 600 impacts, hidden χ map and hidden source.
+  - **Susceptibility map recovered.** The log-correlation between recovered and true χ is 0.59
+    with 25 events, 0.74 with 100 and 0.80 with 600, and it rises over the alternating iterations.
+  - Region-level classification is still weak: phonon-trap recall is about 0.6.
+  - **Source localization failed.** The error is 7.8 qubit spacings, against 9.5 for the centroid.
+    The source sits off the patch, at (30, 4) with the patch spanning [0, 22], and off-patch
+    impacts are poorly localized (see exp2).
+    - *Fix:* tile several patches so the area being imaged is covered. This matches a real
+      large-scale machine.
+- **exp4 (done, `results/exp4_decode.txt`, paired McNemar tests in the commit message).**
+  - **d=11, bursts ≥ 0.05:** logical error rate falls from **9.2% (static DEM) to 6.3%** (seismic
+    reweighting from the shot's own syndrome), a 32% relative reduction, paired p = 0.003. The
+    true-impact oracle reaches 5.9%, so seismic decoding recovers about 90% of the achievable
+    gain.
+  - **d=7: no significant gain,** and the oracle doesn't help either. The bursts cover the whole
+    small patch, so there is no local structure to exploit.
+  - The "gap closed" column in the old txt is broken when the denominator is about 0; this is
+    fixed for future runs.
 
 ## Open issues and next steps
 
