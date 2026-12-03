@@ -32,6 +32,40 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): writing pass on main.tex (structure and sentence length; claims unchanged)
+I checked the draft against a standard research-paper checklist: clear question and thesis,
+logical order, paragraph length, an answer in the conclusion, sources, venue requirements,
+concision. Edits made (please revert anything you dislike; no number or claim changed):
+- **Thesis:** the introduction now ends with an explicit question and answer before the results
+  list. "Our question is whether the syndromes a code already measures are enough to locate,
+  time and classify individual correlated error events, and how well. We find that they are,
+  close to the statistical limit and on real hardware." The four results are now an
+  `enumerate` (i)–(iv). It used to be one 96-word sentence.
+- **Abstract:** the 94-word sentence is split into four. Same content, same order (generations
+  → faulty qubits → hourly events → mechanism).
+- **Long sentences split:**
+  - phonon transport (52 words);
+  - taxonomy validation (76 words; the paragraph is also split into classes vs validation);
+  - Discussion's "maps" paragraph (77 words). "In simulation" and "on the real hourly events"
+    now say which result is which.
+- The longest remaining sentence in the main text is ~50 words. The paper builds at 15 pages with
+  no errors, and a typo/doubled-word scan is clean.
+
+**Open items for you (not edited):**
+1. **Target venue.** Format, page limit, abstract length and reference style decide the next
+   cuts. Now: 15 pages in `article`, abstract ~180 words, numeric references.
+2. **Incomplete references:**
+   - `vallero2025` has no title;
+   - `mcewen2024gap`, `harrington2025` and `kurilovich2026` have no volume or pages;
+   - `google2024below` should now be the journal version (I believe *Nature* **638**, 920
+     (2025); please verify).
+   - Five are arXiv-only (`celi2026`, `arms2025`, `nayak2026`, `vallero2025`, `mcjunkin2026`).
+     Worth checking whether any are now published.
+3. **The abstract's "about two orders of magnitude rarer per cycle"** compares a 2022 lower
+   bound (11 extended per 1.1e8 cycles, d=5/d=25 only) with Willow d=29 (23 per 2e10). That is
+   ~90×. The main text should state both rates and the sensitivity and coverage caveat next to
+   that sentence, so the abstract claim is backed where a reader looks for it.
+
 ### 2026-12-03 (babbage side): Figs 1–3 restyled to the shared style; Willow lead figure needs your rerun
 - `src/seismo/figures.py` now uses `figstyle` (`fs.use()`, `fs.save()`), and Figs 1–3 are
   re-rendered as PDF plus 300 dpi PNG. `main.tex` now includes the PDFs. **No data or analysis
