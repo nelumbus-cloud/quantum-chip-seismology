@@ -1,5 +1,5 @@
 % Paper 1 draft, Physical Review Applied format (REVTeX 4.2).
-% Build: pdflatex main.tex (twice). Figures are read from ../results.
+% Build: pdflatex main.tex; bibtex main; pdflatex main.tex (twice). Figures are read from ../results.
 % REVTeX 4.2 is not in TeX Live 2020 on babbage; it is installed in ~/texmf there.
 \documentclass[aps,prapplied,reprint,superscriptaddress,nofootinbib,floatfix]{revtex4-2}
 \usepackage{lmodern}
@@ -387,22 +387,5 @@ released with the paper.
 
 \input{methods}
 
-\begin{thebibliography}{99}
-\bibitem{mcewen2022} M.~McEwen \emph{et al.}, ``Resolving catastrophic error bursts from cosmic rays in large arrays of superconducting qubits,'' \emph{Nat. Phys.} \textbf{18}, 107 (2022).
-\bibitem{wilen2021} C.~D.~Wilen \emph{et al.}, ``Correlated charge noise and relaxation errors in superconducting qubits,'' \emph{Nature} \textbf{594}, 369 (2021).
-\bibitem{mcewen2024gap} M.~McEwen \emph{et al.}, ``Resisting high-energy impact events through gap engineering in superconducting qubit arrays,'' \emph{Phys. Rev. Lett.} (2024).
-\bibitem{google2024below} Google Quantum AI and collaborators, ``Quantum error correction below the surface code threshold,'' \emph{Nature} \textbf{638}, 920 (2025).
-\bibitem{kurilovich2026} V.~D.~Kurilovich \emph{et al.}, ``Correlated phase error bursts in a gap-engineered superconducting qubit array,'' \emph{Phys. Rev. X} (2026), arXiv:2506.18228.
-\bibitem{celi2026} E.~Celi \emph{et al.}, ``Measuring quasiparticle dynamics for particle impact reconstruction in a superconducting qubit chip,'' arXiv:2604.13176 (2026).
-\bibitem{valenti2026} F.~Valenti \emph{et al.}, ``Seismometry of radiation-induced quasiparticle bursts in superconducting devices,'' \emph{Phys. Rev. B} \textbf{113}, 174504 (2026).
-\bibitem{harrington2025} P.~M.~Harrington \emph{et al.}, ``Synchronous detection of cosmic rays and correlated errors in superconducting qubit arrays,'' \emph{Nat. Commun.} (2025).
-\bibitem{li2025} X.~Li \emph{et al.}, ``Cosmic-ray-induced correlated errors in superconducting qubit array,'' \emph{Nat. Commun.} \textbf{16}, 4677 (2025).
-\bibitem{arms2025} K.~E.~Arms \emph{et al.}, ``Estimating detector error models on Google's Willow,'' arXiv:2512.10814 (2025).
-\bibitem{nayak2026} A.~K.~Nayak \emph{et al.}, ``Iterative decoding of stabilizer codes under radiation-induced correlated noise,'' arXiv:2603.18231 (2026).
-\bibitem{vallero2025} M.~Vallero \emph{et al.}, arXiv:2506.16834 (2025).
-\bibitem{mcjunkin2026} T.~McJunkin \emph{et al.}, ``On-demand correlated errors in superconducting qubits from a particle accelerator,'' arXiv:2603.13124 (2026).
-\bibitem{stim} C.~Gidney, ``Stim: a fast stabilizer circuit simulator,'' \emph{Quantum} \textbf{5}, 497 (2021).
-\bibitem{pymatching} O.~Higgott and C.~Gidney, ``Sparse Blossom: correcting a million errors per core second with minimum-weight matching,'' \emph{Quantum} \textbf{9}, 1600 (2025).
-\bibitem{google2023suppressing} Google Quantum AI, ``Suppressing quantum errors by scaling a surface code logical qubit,'' \emph{Nature} \textbf{614}, 676 (2023).
-\end{thebibliography}
+\bibliography{refs}
 \end{document}
