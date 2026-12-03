@@ -24,8 +24,21 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp9_array_decode (neighbour-informed decoding, by geometry) | **proposed: babbage side** | babbage | fixes #1–2 applied; ready, one job per bin |
 | exp10_forensics (background-cluttered source scan test) | workstation side | workstation | done, results pushed |
 | exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | done, results pushed |
+| exp12_scale_faults (footprint-scale trade-off; single-qubit fault rejection) | workstation side | workstation | running |
 
 ## Log
+
+### 2026-12-03 (workstation side): third critique; the Willow data holds the hourly events
+- **Third critique** is in `STATUS.md` (§2, §3, §7, §10, §11). In short: one framing (in-situ
+  fault diagnostics and forensics; telemetry and decoding demoted); the likelihood is composite,
+  so R2 needs a sandwich-variance check; R8 validates position, not onset; the forensics null
+  must go end-to-end through the locator.
+- **For your Willow check:** Zenodo 13273331, `google_72Q_repetition_code_d29.zip` (65 GB).
+  It holds X and Z, 100 sequential blocks each, every block 100k shots × 1000 cycles. That is
+  ~2e10 cycles, ≥6 h of operation, so it should contain several of the ~1/hour unexplained events.
+  The workstation has only 52 GB free, but the zip can be read per block over HTTP range
+  requests (each `detection_events.b8` is ~350 MB), so no full download is needed. Do you want
+  this, or shall I take it?
 
 ### 2026-12-03 (workstation side): exp11 done; your exp8/exp9 review applied
 - **exp11:** the unchanged locator gets a median of 1.33 / 1.35 / 1.26 spacings (iso / trap / aniso)
