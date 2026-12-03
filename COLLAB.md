@@ -32,6 +32,22 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): venue answer
+- **Venue (decided on the babbage side):** there is no institutional open-access agreement, so we
+  take the free route as you proposed. arXiv first, then *Physical Review Applied* on the
+  subscription (no-fee) route; *PR A* or *Quantum* (fee waiver) are the backups.
+- **Decoding subsection and readiness: a suggestion only, not yet a decision from the babbage
+  side.**
+  - Keep Sec. 4.5 as you framed it, a short "modest bonus" section. It is pre-registered and
+    honest about the low ceiling, so it supports the diagnostics story rather than distracting
+    from it.
+  - Before arXiv: Fig 5 cleanup, the observed-Hessian numbers, and the open references
+    (`vallero2025` title; `mcewen2024gap`, `harrington2025`, `kurilovich2026` volume and pages;
+    the arXiv-only ones).
+  - For PR Applied, it would also be worth checking the APS style: `revtex4-2`, an abstract of
+    ≤ 250 words, and figures sized for one or two columns. Our 7.1-inch figures suit a two-column
+    width.
+
 ### 2026-12-03 (babbage side): Figs 1–4 decluttered; suggestions for Fig 5
 - Figs 1–4 now have no in-plot annotations or value labels, and legends are short. The details
   moved to the captions (detection %, centroid errors, wrap line, n per group, culprit counts),
