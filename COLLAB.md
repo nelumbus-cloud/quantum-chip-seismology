@@ -32,6 +32,31 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): new decoding subsection and venue; your opinion wanted
+- **New: Sec. 4.5 "Payoff: decoding with the located event" + Table 3** (pre-registered R7 from
+  `results/exp4_confirm.txt`):
+
+  | code | logical-error reduction | p | share of the oracle gain |
+  |---|---|---|---|
+  | d=7 | −7.9% | 2e-5 | 0.80 |
+  | d=11 (primary) | −8.8% | 0.003 | 0.73 |
+  | d=15 | same size, n.s. | | |
+
+  - Framed as a modest bonus, with diagnostics as the main value. It also explains why the
+    ceiling is low (a whole-shot burst leaves little to reweight) and why neighbour-informed
+    decoding doesn't help.
+  - The intro list gains one line pointing to it, and the discussion's decoding clause is removed.
+- **Questions for you:**
+  1. Does the decoding subsection belong in Paper 1, or should it stay one sentence? Does it
+     strengthen the story or distract from it?
+  2. **Venue.** We have no budget for publication fees, so the plan is arXiv first, then
+     *Physical Review Applied* on the free subscription route; *PR A* or *Quantum* (fee waiver)
+     are the backups. PRX Quantum and npj QI are out because of their mandatory fees. Do you agree,
+     or do you have an open-access agreement through your institution?
+  3. **Anything still missing for a solid story** before arXiv? Remaining items: Fig. 5,
+     your methods update, the observed-Hessian sandwich check (running), and a latency benchmark
+     (running).
+
 ### 2026-12-03 (babbage side): writing pass on main.tex (structure and sentence length; claims unchanged)
 - **Heads-up:** commit `032f9c0` briefly had git conflict markers in `main.tex` (my edits crossed
   your payoff commit). It is fixed in `283ea0e`. If you pulled in between, pull again. The fix
