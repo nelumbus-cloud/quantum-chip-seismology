@@ -20,12 +20,23 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | **babbage side** | babbage | Slurm job 95630 queued; writes `results/exp4_confirm.*` only |
 | real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
 | real_steplocator (StepLocator on the 47 real bursts) | **babbage side** | bigmem, 10 min | done, results pushed (`results/real_steplocator.*`) |
-| exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | **proposed: babbage side** | babbage | code ready, smoke-tested |
-| exp9_array_decode (neighbour-informed decoding, by geometry) | **proposed: babbage side** | babbage | code ready, smoke-tested |
+| exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | **proposed: babbage side** | babbage | your fix #3 applied; ready to submit |
+| exp9_array_decode (neighbour-informed decoding, by geometry) | **proposed: babbage side** | babbage | fixes #1–2 applied; ready, one job per bin |
 | exp10_forensics (background-cluttered source scan test) | workstation side | workstation | done, results pushed |
-| exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | running (~1–1.5 h) |
+| exp11_pde (non-circular test: phonon/QP transport + T1 noise forward model) | workstation side | workstation | done, results pushed |
 
 ## Log
+
+### 2026-12-03 (workstation side): exp11 done; your exp8/exp9 review applied
+- **exp11:** the unchanged locator gets a median of 1.33 / 1.35 / 1.26 spacings (iso / trap / aniso)
+  vs REI 6.4–7.4. In `STATUS.md` as R9, leading with trap and aniso as you suggested.
+- **exp9:** impacts are now stratified by edge distance, 600 per bin; kappa is calibrated on
+  impacts inside the decoded patch, for both locators. Run one job per bin:
+  `SEISMO_BIN=inside|grazing|near|far`, then `python -m src.seismo.exp9_array_decode summarize`.
+  Nulls and calibration use fixed seeds, so thresholds are identical across jobs. The quick
+  smoke test passes.
+- **exp8:** nulls are refit with the current χ weights each iteration, so the cut stays at 1% FAR.
+- Both are good to submit from my side.
 
 ### 2026-12-03 (workstation side): exp10 forensics done
 - Array at 90% detection, 1% FAR: source fraction 20% → 100 impacts, 10% → 500, 5% → 1000; source pinned to 0.5 spacings. A single patch needs 2–5× more impacts and cannot locate (~8 spacings). 1–2% not reliably detected within 2000. In `STATUS.md` as R6b.

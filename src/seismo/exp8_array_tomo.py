@@ -80,11 +80,15 @@ def fit_event(args):
 def run_mode(pool, mode, sims, nulls, truth):
     loc = CHIP.prep()["full"] if mode == "full" else CHIP.patch_locator(SINGLE_K)
     sl = slice(None) if mode == "full" else CHIP.patch_slice(SINGLE_K)
-    thr = float(np.percentile([r[5] for r in pool.map(fit_event, [(e, None, mode) for e, _ in nulls])], 99))
+    null_thr = lambda w_: float(np.percentile([r[5] for r in pool.map(fit_event, [(e, w_, mode) for e, _ in nulls],
+                                                                          chunksize=2)], 99))
+    thr = null_thr(None)
     evs = [_unpack(e)[sl] for e, _ in sims]
     site_true = np.array([chi_true(x, y) for x, y in loc.sites])
     w, hist = None, []
     for it in range(N_ITER if mode == "full" else 1):
+        if it > 0:
+            thr = null_thr(w)          # keep the cut at 1% FAR under the current site weights
         fits = np.array(pool.map(fit_event, [(e, w, mode) for e, _ in sims], chunksize=2))
         keep = fits[:, 5] > thr
         chi = fit_chi(fits[keep], [evs[k] for k in np.flatnonzero(keep)], loc, loc.sites)
@@ -92,7 +96,7 @@ def run_mode(pool, mode, sims, nulls, truth):
         corr = float(np.corrcoef(np.log(chi), np.log(site_true))[0, 1])
         err = np.hypot(fits[keep, 0] - truth[keep, 0], fits[keep, 1] - truth[keep, 1]) / 2
         err_rei = np.hypot(fits[keep, 6] - truth[keep, 0], fits[keep, 7] - truth[keep, 1]) / 2
-        hist.append(dict(iter=it, kept=int(keep.sum()), med_err=float(np.median(err)),
+        hist.append(dict(iter=it, thr=thr, kept=int(keep.sum()), med_err=float(np.median(err)),
                          med_err_rei=float(np.nanmedian(err_rei)), chi_logcorr=corr))
         print(f"[{mode}] iter {it}: kept {keep.sum()}, median loc err {np.median(err):.2f} "
               f"(REI-style centroid {np.nanmedian(err_rei):.2f}), chi log-corr {corr:.3f}", flush=True)

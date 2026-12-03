@@ -8,8 +8,14 @@ Chip: 3x3 array of d=11 patches. For the central patch, decode with
   * local    : DEM reweighted from the impact located with the central patch's syndromes only;
   * array    : DEM reweighted from the impact located with ALL patches' syndromes;
   * oracle   : DEM of the true impact.
-Impacts are uniform over the chip (so many bursts originate outside the central patch).
-kappa (strength -> depolarizing amplitude) is calibrated on separate shots, as in exp4.
+Impacts are STRATIFIED by distance to the decoded patch's boundary (equal counts per bin:
+inside / grazing <=6 / near 6-14 / far >14 coordinate units), so every geometry bin has power.
+kappa (strength -> depolarizing amplitude) is calibrated on separate shots with impacts INSIDE
+the decoded patch (as in exp4), for both locators.
+
+Cluster use: run one geometry bin per job with SEISMO_BIN=<inside|grazing|near|far> (writes
+results/exp9_array_decode_<bin>.json), then `python -m src.seismo.exp9_array_decode summarize`.
+Nulls / calibration use fixed seeds, so every job gets identical thresholds and kappa.
 
 Run:  .venv/bin/python -m src.seismo.exp9_array_decode     (heavy: intended for a 32-core node)
       SEISMO_QUICK=1 ... for a small smoke test
@@ -31,7 +37,8 @@ QUICK = os.environ.get("SEISMO_QUICK") == "1"
 CHIP = Chip(d=11, n=3)
 TAU, LAM_TRUE, SHAPE, LAMS_FIT = 1e4, 6.0, "power", (3.0, 6.0, 12.0)
 AMP_RANGE = (0.05, 0.4)
-N_SHOTS, N_CAL, N_NULL = (12, 12, 12) if QUICK else (1200, 300, 1000)
+N_PER_BIN, N_CAL, N_NULL = (4, 12, 12) if QUICK else (600, 300, 1000)
+BINS = {"inside": (0.0, 0.0), "grazing": (0.0, 6.0), "near": (6.0, 14.0), "far": (14.0, 1e9)}
 K = CHIP.center
 FAST = dict(step=3.0, t_step=2)
 
@@ -43,16 +50,30 @@ def locate(ev, mode):
     return CHIP.patch_locator(K).locate_refined(ev[s], CHIP.lo, CHIP.hi, LAMS_FIT, SHAPE, **FAST)
 
 
-def draw(rng):
-    x, y = rng.uniform(CHIP.lo, CHIP.hi, 2)
+def edge_dist(x, y):
+    ox, oy = CHIP.offsets[K]
+    return float(np.hypot(max(ox - x, 0, x - ox - 2 * CHIP.d), max(oy - y, 0, y - oy - 2 * CHIP.d)))
+
+
+def in_bin(e, b):
+    lo, hi = BINS[b]
+    return e == 0 if b == "inside" else lo < e <= hi
+
+
+def draw(rng, b=None):
+    """Impact uniform on the chip, conditioned (by rejection) on geometry bin b if given."""
+    while True:
+        x, y = rng.uniform(CHIP.lo, CHIP.hi, 2)
+        if b is None or in_bin(edge_dist(x, y), b):
+            break
     return Impact(float(x), float(y), int(rng.integers(2, CHIP.rounds - 4)),
                   float(np.exp(rng.uniform(*np.log(AMP_RANGE)))), LAM_TRUE, TAU, SHAPE)
 
 
 def shot(args):
-    kind, i, kappa, thr = args
+    kind, i, kappa, thr, b = args
     rng = np.random.default_rng({"null": 1, "cal": 2, "run": 3}[kind] * 10_000_000 + i)
-    imp = None if kind == "null" else draw(rng)
+    imp = None if kind == "null" else draw(rng, "inside" if kind == "cal" else b)
     ev, obs = CHIP.sample(imp, {"null": 1, "cal": 2, "run": 3}[kind] * 10_000_000 + i, with_obs=True)
     ev = ev.astype(float)
     fits = {m: locate(ev, m) for m in ("local", "array")}
@@ -63,9 +84,8 @@ def shot(args):
     s = CHIP.patch_slice(K)
     det_k, obs_k = ev[s].astype(bool), obs[K]
     fail = lambda m: bool((m.decode(det_k) != obs_k).any())
-    ox, oy = CHIP.offsets[K]
-    edge = float(np.hypot(max(ox - imp.x0, 0, imp.x0 - ox - 2 * CHIP.d), max(oy - imp.y0, 0, imp.y0 - oy - 2 * CHIP.d)))
-    out = dict(amp=imp.amp, true=[imp.x0, imp.y0], region=CHIP.region(imp.x0, imp.y0), edge_dist=edge,
+    edge = edge_dist(imp.x0, imp.y0)
+    out = dict(bin=b, amp=imp.amp, true=[imp.x0, imp.y0], region=CHIP.region(imp.x0, imp.y0), edge_dist=edge,
                dist=float(np.hypot(imp.x0 - (CHIP.offsets[K][0] + CHIP.d), imp.y0 - (CHIP.offsets[K][1] + CHIP.d))))
     out["static"] = fail(CHIP.prep()["m0"])
     out["oracle"] = fail(CHIP.matcher(imp, K))
@@ -85,40 +105,61 @@ def mcnemar(rows, a, b):
     return x, y, (binomtest(x, x + y).pvalue if x + y else 1.0)
 
 
-def main():
-    root = os.path.join(os.path.dirname(__file__), "../../results")
-    t = time.time()
-    with Pool(min(30, os.cpu_count())) as pool:
-        nulls = pool.map(shot, [("null", i, None, None) for i in range(N_NULL)])
-        thr = {m: float(np.percentile([n[m] for n in nulls], 99)) for m in ("local", "array")}
-        cal = pool.map(shot, [("cal", i, None, None) for i in range(N_CAL)])
-        kappa = {}
-        for m in ("local", "array"):
-            r = [c["amp"] / c[m][0] for c in cal if c[m][1] > thr[m] and c[m][0] > 1e-4 and c["region"] == "patch"]
-            kappa[m] = float(np.median(r)) if r else 1.0 / 3
-        print(f"thresholds {thr}, kappa {kappa}  [{time.time() - t:.0f}s]", flush=True)
-        rows = pool.map(shot, [("run", i, kappa, thr) for i in range(N_SHOTS)], chunksize=1)
-    L = [f"central d={CHIP.d} patch of a {CHIP.n}x{CHIP.n} chip; impacts uniform on chip, amp {AMP_RANGE}; "
-         f"n={len(rows)}; thresholds {thr}; kappa {kappa}",
-         f"{'subset':>22} {'n':>5} {'static':>7} {'local':>7} {'array':>7} {'oracle':>7} | "
-         f"{'array vs static p':>17} {'array vs local p':>16}"]
-    # geometry relative to the decoded (central) patch: distance from the impact to the patch boundary
-    subsets = [("all", rows),
-               ("inside patch", [r for r in rows if r["edge_dist"] == 0]),
-               ("grazing (<=6 units)", [r for r in rows if 0 < r["edge_dist"] <= 6]),
-               ("near (6-14 units)", [r for r in rows if 6 < r["edge_dist"] <= 14]),
-               ("far (>14 units)", [r for r in rows if r["edge_dist"] > 14])]
-    for name, rs in subsets:
+def calibrate(pool):
+    nulls = pool.map(shot, [("null", i, None, None, None) for i in range(N_NULL)])
+    thr = {m: float(np.percentile([n[m] for n in nulls], 99)) for m in ("local", "array")}
+    cal = pool.map(shot, [("cal", i, None, None, None) for i in range(N_CAL)])   # impacts inside patch K
+    kappa = {}
+    for m in ("local", "array"):
+        r = [c["amp"] / c[m][0] for c in cal if c[m][1] > thr[m] and c[m][0] > 1e-4]
+        kappa[m] = float(np.median(r)) if r else 1.0 / 3
+    return thr, kappa
+
+
+def report(rows, thr, kappa):
+    L = [f"central d={CHIP.d} patch of a {CHIP.n}x{CHIP.n} chip; impacts stratified by distance to the patch "
+         f"boundary; amp {AMP_RANGE}; n={len(rows)}; thresholds {thr}; kappa {kappa}",
+         f"{'bin':>9} {'n':>5} {'static':>7} {'local':>7} {'array':>7} {'oracle':>7} | "
+         f"{'array<static p':>14} {'array<local p':>13} {'P(det) local':>12} {'P(det) array':>12}"]
+    for name in ["all"] + list(BINS):
+        rs = rows if name == "all" else [r for r in rows if r["bin"] == name]
         if not rs:
             continue
         ler = {m: np.mean([r[m] for r in rs]) for m in ("static", "local", "array", "oracle")}
-        L.append(f"{name:>22} {len(rs):>5} {ler['static']:>7.3f} {ler['local']:>7.3f} {ler['array']:>7.3f} "
-                 f"{ler['oracle']:>7.3f} | {mcnemar(rs, 'static', 'array')[2]:>17.3g} {mcnemar(rs, 'local', 'array')[2]:>16.3g}")
-    txt = "\n".join(L) + f"\ntotal {time.time() - t:.0f}s"
-    print(txt)
-    if not QUICK:
+        L.append(f"{name:>9} {len(rs):>5} {ler['static']:>7.3f} {ler['local']:>7.3f} {ler['array']:>7.3f} "
+                 f"{ler['oracle']:>7.3f} | {mcnemar(rs, 'static', 'array')[2]:>14.3g} "
+                 f"{mcnemar(rs, 'local', 'array')[2]:>13.3g} {np.mean([r['local_detected'] for r in rs]):>12.2f} "
+                 f"{np.mean([r['array_detected'] for r in rs]):>12.2f}")
+    return "\n".join(L)
+
+
+def main():
+    import sys
+    root = os.path.join(os.path.dirname(__file__), "../../results")
+    if len(sys.argv) > 1 and sys.argv[1] == "summarize":
+        rows, meta = [], None
+        for b in BINS:
+            f = f"{root}/exp9_array_decode_{b}.json"
+            if os.path.exists(f):
+                d = json.load(open(f))
+                rows += d["rows"]
+                meta = d
+        txt = report(rows, meta["thr"], meta["kappa"])
+        print(txt)
         open(f"{root}/exp9_array_decode.txt", "w").write(txt)
-        json.dump(dict(rows=rows, thr=thr, kappa=kappa), open(f"{root}/exp9_array_decode.json", "w"), default=float)
+        return
+    bins = [os.environ["SEISMO_BIN"]] if os.environ.get("SEISMO_BIN") else list(BINS)
+    t = time.time()
+    with Pool(min(30, os.cpu_count())) as pool:
+        thr, kappa = calibrate(pool)
+        print(f"thresholds {thr}, kappa {kappa}  [{time.time() - t:.0f}s]", flush=True)
+        for b in bins:
+            rows = pool.map(shot, [("run", 100_000 * list(BINS).index(b) + i, kappa, thr, b)
+                                   for i in range(N_PER_BIN)], chunksize=1)
+            print(report(rows, thr, kappa) + f"\n[{b}] {time.time() - t:.0f}s", flush=True)
+            if not QUICK:
+                json.dump(dict(rows=rows, thr=thr, kappa=kappa), open(f"{root}/exp9_array_decode_{b}.json", "w"),
+                          default=float)
 
 
 if __name__ == "__main__":
