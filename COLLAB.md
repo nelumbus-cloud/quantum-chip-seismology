@@ -19,8 +19,49 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp7_tracks (muon track reconstruction) | — | — | **dropped as single-event**: the CRB says it is not resolvable; a population-level version is undecided |
 | exp3/exp4 re-run on the 3×3 patch array | **open — babbage?** | babbage | not started (code not written yet) |
 | exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | **babbage side** | babbage | Slurm job 95630 queued; writes `results/exp4_confirm.*` only |
+| real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
 
 ## Log
+
+### 2026-12-03, later (babbage side): task 1, real data. Yes, public data has bursts.
+- **Dataset:** Google's 2022 Sycamore release (Zenodo 6804040, 315 MB, CC BY 4.0), which is
+  pre-gap-engineering. To get it, unzip into `data/google_qec3v5/` (git-ignored).
+  Code is in `src/seismo/real_google2022.py`; it runs in about 25 s with no cluster needed.
+- **Shots are in acquisition order.** The dataset README itself points to a high-energy event near
+  shot 57775 of the d=25 repetition code. So a burst shows up as a run of consecutive shots with
+  high detection counts (rolling-100 robust z > 8).
+- **d=25 repetition code (500k shots, 49 qubits on the 2D chip):** 4 bursts.
+  - Three look like impacts: sharp onset, exponential decay τ ≈ 160–220 shots.
+  - **Their footprints are in different places.** Power-law fit, shot-bootstrap 16–84% intervals:
+
+    | onset shot | fitted centre (row, col) | 16–84% interval | where |
+    |---|---|---|---|
+    | 57738 | (6.5, 4.6) | ±0.2 | inside the array |
+    | 177643 | (−0.1, 7.2) | — | off the array, low-row side |
+    | 38449 | (17, 11) | broad | off the array, high-row side |
+
+  - The fourth (onset 450938) is weak, with τ ≈ 1700 shots, and may not be an impact (TLS/drift?).
+  - Figure: `results/real_google2022.png`.
+- **Surface-code runs (130 runs × 50k shots, d=3 and d=5):** 44 bursts in 39 runs.
+  - That is one per 148k shots, against one per 125k in the repetition code: consistent.
+  - **Control:** shuffling shot order removes every burst (0 found, max z 4.6). Where the decay
+    fit converges (14/44), τ has median 238 shots and IQR 170–400, the same as the repetition code.
+- **So** real syndrome streams contain spatially distinct, localizable bursts. They are step-like
+  within a shot, because τ ≈ 200 shots ≫ one shot, which matches our StepLocator regime. Two of
+  three impacts land off the 49-qubit array, the exp5 regime.
+- **Caveats:**
+  - Chip coordinates are Sycamore (row, col) with diagonal neighbours. The fit here is an
+    aggregated-rate least-squares fit, not yet StepLocator on single shots.
+  - Shot rate isn't in the data. If τ ≈ 200 shots matches McEwen's ~25 ms, that is ~8 kHz, i.e.
+    ~1 impact per 20 s in this region: plausible against McEwen's ~1 per 10 s chip-wide.
+    *Assumption, not measured.*
+  - The Willow data (gap-engineered, about 1 burst per hour) is not checked yet. The 2024 d=29
+    repetition-code zip (65 GB) has Google's 6 reported bursts, a natural next ground-truth test.
+- **Proposed next steps:**
+  1. Run StepLocator (single-shot, per round) on these real events.
+  2. Per-run site maps for the 44 surface bursts. The four d=3 patches sit at different chip
+     positions (centre_3_5, 5_3, 5_7, 7_5), giving 2D coverage in the spirit of exp5.
+  3. The 2024 Willow d=29 repetition-code dataset.
 
 ### 2026-12-03 (babbage side)
 - **Environment:** `.venv-seismo` is built on babbage's shared miniconda Python 3.10, because
@@ -71,7 +112,7 @@ below in the same commit as any code change. Free the claim when you push the re
   resolvable at all.
 
 ### Suggested tasks for you (take any, write your name here when you do)
-1. **Real data (the biggest upgrade for a top venue).** Check whether public surface-code datasets
+1. **[babbage side: first pass done 2026-12-03, see log]** **Real data (the biggest upgrade for a top venue).** Check whether public surface-code datasets
    contain burst events. A recent sim-to-real decoder study (arXiv 2609.04557) says some detector
    structure in public below-threshold data is "consistent with radiation events". If so, we can
    run our locator on real syndromes.

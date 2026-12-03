@@ -11,3 +11,6 @@ venv/
 data/qce2026/
 .venv-seismo/
 logs/
+
+# Public datasets (download from Zenodo, see COLLAB.md)
+data/google_*/

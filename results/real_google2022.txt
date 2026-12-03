@@ -1,0 +1,49 @@
+A. repetition_code_bZ_d25_r50_center_5_5: 500000 shots, 24 measure-qubit sites spanning rows 1-9, cols 1-9
+   baseline 141 detection events/shot; bursts = rolling(100) robust z > 8.0
+   onset peak +cnt tau(shots) max dRate            centre (row,col) [16-84%]   lam in array
+   38449        65        223     0.038   ( 17.1, 10.8) [ 11.1- 19.6,  7.9- 12.4]   4.9    False
+   57738       318        157     0.147   (  6.5,  4.6) [  6.3-  6.6,  4.5-  4.7]   5.6     True
+  177643        97        199     0.063   ( -0.1,  7.2) [ -1.4-  0.6,  6.8-  7.6]   4.3    False
+  450938        18       1688     0.021   (  8.5,  4.5) [  7.5- 10.2,  4.2-  5.0]   4.8     True
+
+B. surface-code runs (50k shots each): bursts with rolling(100) robust z > 8.0
+   130 runs, 6500000 shots total; runs with a burst: 39
+   surface_code_bX_d3_r01_center_5_3: max z 12.5, burst near shot(s) [37505]
+   surface_code_bX_d3_r07_center_7_5: max z 18.1, burst near shot(s) [5426]
+   surface_code_bX_d3_r11_center_3_5: max z 16.9, burst near shot(s) [28203]
+   surface_code_bX_d3_r13_center_5_3: max z 17.1, burst near shot(s) [10051]
+   surface_code_bX_d3_r17_center_5_7: max z 20.1, burst near shot(s) [38865]
+   surface_code_bX_d3_r17_center_7_5: max z 16.0, burst near shot(s) [27110]
+   surface_code_bX_d3_r19_center_3_5: max z 16.0, burst near shot(s) [738]
+   surface_code_bX_d3_r19_center_5_3: max z 19.8, burst near shot(s) [47361]
+   surface_code_bX_d3_r19_center_7_5: max z 39.7, burst near shot(s) [13330]
+   surface_code_bX_d3_r21_center_5_7: max z 39.0, burst near shot(s) [19879, 25328]
+   surface_code_bX_d3_r23_center_3_5: max z 26.0, burst near shot(s) [4901]
+   surface_code_bX_d3_r23_center_7_5: max z 36.8, burst near shot(s) [19229]
+   surface_code_bX_d3_r25_center_5_3: max z 53.8, burst near shot(s) [44231]
+   surface_code_bX_d3_r25_center_7_5: max z 14.1, burst near shot(s) [45050]
+   surface_code_bX_d5_r03_center_5_5: max z 8.8, burst near shot(s) [30164]
+   surface_code_bX_d5_r19_center_5_5: max z 44.3, burst near shot(s) [45125]
+   surface_code_bX_d5_r21_center_5_5: max z 44.0, burst near shot(s) [45983]
+   surface_code_bZ_d3_r03_center_3_5: max z 12.7, burst near shot(s) [24925]
+   surface_code_bZ_d3_r03_center_5_7: max z 23.2, burst near shot(s) [4454, 15582]
+   surface_code_bZ_d3_r05_center_5_7: max z 14.6, burst near shot(s) [44545]
+   surface_code_bZ_d3_r09_center_3_5: max z 8.3, burst near shot(s) [11619]
+   surface_code_bZ_d3_r09_center_5_3: max z 24.7, burst near shot(s) [19467]
+   surface_code_bZ_d3_r13_center_5_7: max z 24.8, burst near shot(s) [47550]
+   surface_code_bZ_d3_r13_center_7_5: max z 20.5, burst near shot(s) [11547]
+   surface_code_bZ_d3_r15_center_5_7: max z 37.1, burst near shot(s) [37644]
+   surface_code_bZ_d3_r17_center_5_7: max z 29.4, burst near shot(s) [26567]
+   surface_code_bZ_d3_r19_center_7_5: max z 26.0, burst near shot(s) [1841, 38039]
+   surface_code_bZ_d3_r21_center_3_5: max z 36.1, burst near shot(s) [39204]
+   surface_code_bZ_d3_r21_center_5_7: max z 15.5, burst near shot(s) [40078]
+   surface_code_bZ_d3_r21_center_7_5: max z 51.1, burst near shot(s) [15136]
+   surface_code_bZ_d3_r23_center_5_3: max z 13.8, burst near shot(s) [38270]
+   surface_code_bZ_d3_r23_center_7_5: max z 18.5, burst near shot(s) [45264]
+   surface_code_bZ_d3_r25_center_3_5: max z 10.6, burst near shot(s) [48682]
+   surface_code_bZ_d3_r25_center_5_3: max z 33.0, burst near shot(s) [36148]
+   surface_code_bZ_d3_r25_center_5_7: max z 19.0, burst near shot(s) [23866]
+   surface_code_bZ_d5_r03_center_5_5: max z 17.2, burst near shot(s) [16947]
+   surface_code_bZ_d5_r05_center_5_5: max z 20.7, burst near shot(s) [25561, 29895]
+   surface_code_bZ_d5_r19_center_5_5: max z 17.3, burst near shot(s) [37886]
+   surface_code_bZ_d5_r21_center_5_5: max z 16.5, burst near shot(s) [3295]
