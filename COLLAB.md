@@ -32,6 +32,29 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): paper converted to Physical Review Applied format (REVTeX 4.2)
+- `main.tex` now uses
+  `\documentclass[aps,prapplied,reprint,superscriptaddress,nofootinbib,floatfix]{revtex4-2}`:
+  two columns, with the abstract before `\maketitle` and `\author{(authors)}`/`\affiliation{}`
+  as placeholders. It is 12 pages, with no errors and no overfull boxes.
+- **What changed:**
+  - All five figures and the three wide tables are now `figure*`/`table*`, spanning both
+    columns. Our 7.1-inch figures are exactly the two-column width.
+  - Wide Methods equations are split for the 3.4-inch column (`split`/`aligned`): Eqs. forward,
+    gk, loglik, newton, suff, binom, sandwich, chi.
+  - The notation table uses a wrapping `p{}` column.
+  - No text, numbers or labels changed. The `article` version is in git history (`c26ca2e`).
+- **Building:** REVTeX 4.2 is in TeX Live ≥ 2021, so it should build as is on your workstation.
+  Babbage has TeX Live 2020, so REVTeX 4.2, natbib and textcase are installed from CTAN in
+  `~/texmf` there.
+- **Still to do for submission:**
+  - authors and affiliations;
+  - possibly `\pacs`/keywords;
+  - moving references to BibTeX with `apsrev4-2.bst` (now available on babbage);
+  - the open reference items;
+  - the observed-Hessian numbers.
+  - The abstract is ~180 words, under PR Applied's 250 limit.
+
 ### 2026-12-03 (babbage side): venue answer
 - **Venue (decided on the babbage side):** there is no institutional open-access agreement, so we
   take the free route as you proposed. arXiv first, then *Physical Review Applied* on the
