@@ -1,6 +1,5 @@
-% Paper 1 draft, Physical Review Applied format (REVTeX 4.2).
+% Physical Review Applied format (REVTeX 4.2).
 % Build: pdflatex main.tex; bibtex main; pdflatex main.tex (twice). Figures are read from ../results.
-% REVTeX 4.2 is not in TeX Live 2020 on babbage; it is installed in ~/texmf there.
 \documentclass[aps,prapplied,reprint,superscriptaddress,nofootinbib,floatfix]{revtex4-2}
 \usepackage{lmodern}
 \usepackage[T1]{fontenc}
@@ -21,18 +20,18 @@
 Correlated error events limit current quantum error correction, but diagnosing them has required
 dedicated sensors. We show that the syndromes a running code already measures form a calibrated
 sensor array for its chip. Casting event diagnosis as a statistical inverse problem, we locate
-events to about one qubit spacing, within $1.2$--$1.4\times$ of the estimator's own asymptotic
+events to about one qubit spacing, within $1.1$--$1.4\times$ of the estimator's own asymptotic
 (sandwich) precision, with accuracy improving with array size. The estimator survives physics it
 does not model, including phonon/quasiparticle transport with traps and the coherent,
 phase-wrapping frequency-shift errors of gap-engineered qubits. We apply the same pipeline to
 public data from two generations of superconducting processors. Extended bursts, frequent on 2022
 hardware, are about two hundred times rarer per cycle on the newer generation, and most of
 its remaining events trace to a few faulty qubits that the syndromes identify. Without monitor
-qubits, we also recover the rare hourly events that limit its repetition code: they switch on
+qubits, we also recover the rare hourly events reported to limit its repetition code: they switch on
 abruptly, decay within about a millisecond and have two-dimensional structure in the chip plane, three of them localized
-despite the one-dimensional chain. Their error
-type is consistent with dephasing of the measure qubits, and a simulation of the device's
-frequency-shift mechanism reproduces it. Error correction can double as continuous,
+despite the one-dimensional chain. Their errors
+are symmetric measurement-type flips of the measure qubits, consistent with dephasing, and a
+simulation of the device's frequency-shift mechanism reproduces their signature. Error correction can double as continuous,
 hardware-free chip diagnostics.
 \end{abstract}
 \maketitle
@@ -70,8 +69,8 @@ can be done, test it against physics the model does not contain, and apply it to
 two processor generations (Fig.~\ref{fig:concept}).
 
 Our question is whether the syndromes a code already measures are enough to locate, time and
-classify individual correlated error events, and how well. We find that they are, close to the
-statistical limit and on real hardware. Four results support this:
+classify individual correlated error events, and how well. We find that they are, at close to the
+estimator's own precision and on real hardware. Four results support this:
 \begin{enumerate}
   \renewcommand{\labelenumi}{(\roman{enumi})}
   \item syndromes locate events to about one qubit spacing, near the estimator's asymptotic sandwich precision, and
@@ -82,7 +81,7 @@ statistical limit and on real hardware. Four results support this:
         measure or data qubits, and shows how the event population changed between generations
         (Sec.~\ref{sec:taxonomy});
   \item the hourly events of the newest generation are recovered from syndromes alone, timed,
-        localized and attributed to measure-qubit dephasing (Sec.~\ref{sec:hourly}).
+        partly localized, and their errors identified as symmetric measure-qubit flips (Sec.~\ref{sec:hourly}).
 \end{enumerate}
 The main use of these results is passive chip diagnostics: separating impacts from the few faulty
 qubits behind most of the newest chip's events, with no dedicated characterization runs. As a
@@ -188,7 +187,7 @@ centroid~\cite{vallero2025} on the same events is $5\times$ worse (Fig.~\ref{fig
 distance-29 chain we simulate shifts $\delta f(\bm r,t)$ that dephase the measure qubits during
 the $74$~ns between their Hadamards~\cite{kurilovich2026}. The flip probability
 $\sin^2(\theta/2)$ wraps past $\theta=\pi$, giving a hollow-core footprint. The unchanged locator
-reaches median errors of $0.2$--$0.9$ pitches up to $\theta=1.5\pi$ and degrades only for broad
+reaches median errors of $0.2$--$0.9$ pitches (one pitch is one qubit spacing) up to $\theta=1.5\pi$ and degrades only for broad
 footprints far past wrapping (Fig.~\ref{fig:robust}b); the physical range on this device is
 $\theta\lesssim0.45\pi$.
 
@@ -300,7 +299,7 @@ Willow 105-qubit surface codes ($z>5$) & $2.4\times10^9$ & 0 & 132 & 234 & 13 & 
 Willow distance-29 repetition code & $2\times10^{10}$ & 23 (6 large) & 9 & 11 & -- & 5 \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize $^c$ Distance-5 and distance-25 codes only; 10 of 12 at $z>8$. $^d$ Nearly all on
+\par\smallskip\footnotesize $^c$ 6 on distance 5, 4 on distance 25 and 1 on distance 3 (not used in rates); 10 of 12 at $z>8$. $^d$ Nearly all on
 distance-3 patches, where 31 of 34 strong events light every check.
 \end{table*}
 
@@ -329,67 +328,70 @@ Scanning all $2\times10^7$ shots of the released distance-29 repetition-code
 data~\cite{google2024below} for bursts of detector activity gives six large events ($\geq17\sigma$),
 one per $3.3\times10^9$ cycles, at the reported rate of about one per hour (Fig.~\ref{fig:hourly}).
 Four switch on abruptly inside a shot, one between shots and one at the end of the preceding shot;
-all decay smoothly over $\sim1$--$1.5$~ms, across shot boundaries, and none of them on/off like a
-two-level fault. Position regions are calibrated by injecting events with known positions and
-deliberately unmodelled physics (per-qubit response spread, 3:1 anisotropy, phase wrapping) onto
-real quiet shots of the same data and refitting them exactly as the real events: uncalibrated
-quasi-likelihood regions are overconfident (nominal 68\% regions cover the truth in only
-16--43\% of injections), because the dominant error is bias from unmodelled footprint shape, not
-noise, and no single effect is responsible: even with the exact footprint the nominal 68\% region
-covers 43\%, with response spread alone 33\%, wrapping 30\% and anisotropy 21\%. We therefore
-quote empirically calibrated localization envelopes under this specified ensemble of
-misspecifications, not confidence regions. On these injections the median position error is $0.3$--$1.4$ pitches and the 90th
-percentile $1.2$--$3.5$. With calibrated envelopes, three events are localized (68\% radius $0.8$,
-$1.8$ and $3.3$ pitches) and three are too broad for the sparse chain to localize; the largest is
-nearly chip-wide. No single check drives any position: refitting with any one check, or any two
-adjacent checks, left out never moves a centre outside its region. In all six, checks far apart along the
-chain but physically close to the hottest check rise $1.5$--$7\times$ more than chain-distant,
-physically distant checks (Fig.~\ref{fig:hourly}d): the events live in the plane of the chip, not
-along the code, which rules out crosstalk along the chain and single-qubit faults.
+all decay smoothly over $\sim1$--$1.5$~ms, across shot boundaries, and none switches on and off
+like a two-level fault.
 
-The excess detections are almost entirely time-like: after removing the decay envelope, the lag-1
-self-covariance of each check doubles while neighbouring checks show no extra co-firing, and
-there is no positive lag-2 correlation. The raw measurement outcomes, which the public data include, fix the direction of these
-errors: a single-round deviation of a measure qubit's outcome is 1$\to$0 or 0$\to$1 relative to its
-ideal value, which is constant within a shot in this circuit. In quiet shots, 1$\to$0 deviations are
-$1.7\times$ more common than 0$\to$1, as expected from decay during readout. During the events the
-excess is symmetric in all six: excess 1$\to$0 / 0$\to$1 ratio $0.79$--$1.40$, mean $0.94$, with
-every per-event 95\% interval (binomial resampling) inside $0.5$--$2.2$, whereas decay would leave
-no 0$\to$1 excess at all. Decay
-during readout is therefore not the mechanism; a symmetric flip of the measure qubit is. Simulating each
-candidate mechanism on one qubit of the same circuit, data-qubit errors give a space-like excess,
-measure-qubit leakage gives only 0$\to$1 flips with a two-round lag, and CZ-gate detuning adds a
-space-like part; the events show none of these. Syndromes and raw outcomes alone do not separate
-dephasing between the Hadamards from symmetric readout misassignment, which only the phase
-wrapping of a coherent shift would distinguish. The flip direction is symmetric in weakly hit
-checks as well (excess ratio $1.13$, vs $1.05$ in the hottest checks). Fits to the first and second
-500 rounds after onset agree within the calibrated envelope for five events; one moves $3.4$ pitches
-against a $1.8$-pitch envelope, as a footprint that changes shape while it decays would. A frequency shift moves both the phase between the
-Hadamards and the dispersive readout, so the two are not exclusive; together they may explain why
-the observed rates need larger shifts than the Hadamard window alone (Sec.~\ref{sec:robust}).
-Measurement-type errors alone do not flip the repetition code's logical observable; they cause a
-failure only when dense enough for the decoder to misread them as data errors, consistent with
-none of the six causing a logical failure here. That such events set the code's published error
-floor is the original authors' attribution~\cite{kurilovich2026}, not our finding. In this circuit the measure qubits sit in superposition
+\emph{Where.} In all six, checks far apart along the chain but physically close to the hottest
+check rise $1.5$--$7\times$ more than checks far in both senses (Fig.~\ref{fig:hourly}d): the events
+live in the plane of the chip, not along the code, which rules out crosstalk along the chain and
+single-qubit faults. To locate them we calibrate the position regions by injecting 1500 events with
+known positions and deliberately unmodelled physics (per-qubit response spread, 3:1 anisotropy,
+phase wrapping) onto real quiet shots of the same data, and refitting them exactly as the real
+events. Uncalibrated quasi-likelihood regions are overconfident: nominal 68\% regions cover the
+truth in only 16--43\% of injections, because the dominant error is bias from unmodelled footprint
+shape, not noise. No single effect is responsible (coverage 43\% with the exact footprint, 33\%
+with response spread alone, 30\% with wrapping, 21\% with anisotropy), so we quote empirically
+calibrated localization envelopes under this ensemble of misspecifications, not confidence regions.
+On the injections the median position error is $0.3$--$1.4$ pitches and the 90th percentile
+$1.2$--$3.5$. Three real events are localized (68\% envelope radius $0.8$, $1.8$ and $3.3$ pitches);
+the other three are too broad for the sparse chain, and the largest is nearly chip-wide. No single
+check drives a position: refitting with any one check, or any two adjacent checks, left out never
+moves a centre outside its envelope. Fits to the first and second 500 rounds after onset agree
+within the envelope for five events; one moves $3.4$ pitches against a $1.8$-pitch envelope, as a
+footprint that changes shape while it decays would.
+
+\emph{What kind of error.} The excess detections are almost entirely time-like: after removing the
+decay envelope, the lag-1 self-covariance of each check doubles while neighbouring checks show no
+extra co-firing, and there is no positive lag-2 correlation. Such errors flip the outcome of a
+measure qubit, not the state of the data. In this circuit the measure qubits sit in superposition
 between their two Hadamards, so a frequency shift dephases them and flips their outcome in
 \emph{both} bases, while data qubits are protected by decoupling; this explains why two of the six
 events appear in the bit-flip (Z-basis) runs with the same millisecond duration. Simulating the
 frequency-shift mechanism on the real chain reproduces this fingerprint: all six real events fall
 in the cloud of simulated measure-qubit dephasing and outside the cloud obtained when even 10\% of
-the data qubits' idle phase leaks through decoupling (Fig.~\ref{fig:hourly}c). The syndromes thus
-identify the error type, point to measure-qubit dephasing as the mechanism, and bound the device's
-decoupling quality, with no monitor qubit. Matching the observed rate increases requires a per-cycle phase of
-$\sim0.5$--$1\pi$ in the $74$~ns window, at or above the largest shifts reported for this
-device~\cite{kurilovich2026}: either other parts of the circuit convert frequency shifts into
-errors, or the hourly events are larger than typical bursts.
+the data qubits' idle phase leaks through decoupling (Fig.~\ref{fig:hourly}c), which bounds the
+device's decoupling quality without a monitor qubit.
+
+\emph{Which mechanism.} The raw measurement outcomes, which the public data include, fix the
+direction of these errors: a single-round deviation of a measure qubit's outcome from the rounds
+before and after it is either 1$\to$0 or 0$\to$1. In quiet shots, 1$\to$0 deviations are $1.7\times$
+more common than 0$\to$1, as expected from decay during readout. During the events the excess is
+symmetric in all six: excess 1$\to$0 / 0$\to$1 ratio $0.79$--$1.40$, mean $0.94$, every per-event
+95\% interval (binomial resampling) inside $0.5$--$2.2$, whereas decay would leave no 0$\to$1
+excess at all. The direction is symmetric in weakly hit checks too (ratio $1.13$, vs $1.05$ in the
+hottest checks). Simulating each candidate mechanism on one qubit of the same circuit, data-qubit
+errors give a space-like excess, measure-qubit leakage gives only 0$\to$1 flips with a two-round
+lag, and CZ-gate detuning adds a space-like part; the events show none of these. What remains is
+dephasing between the Hadamards or symmetric readout misassignment, which have the same syndrome
+and raw-outcome signatures; only the phase wrapping of a coherent shift would tell them apart. A
+frequency shift moves both the phase between the Hadamards and the dispersive readout, so the two
+are not exclusive. Together they may also explain why the observed rate increases need a per-cycle
+phase of $\sim0.5$--$1\pi$ in the $74$~ns window, at or above the largest shifts reported for this
+device~\cite{kurilovich2026}, or the hourly events are larger than typical bursts.
+
+\emph{Logical failures.} Measurement-type errors alone do not flip the repetition code's logical
+observable; they cause a failure only when dense enough for the decoder to misread them as data
+errors, consistent with none of the six causing a logical failure here. That such events set the
+code's published error floor is the original authors' attribution~\cite{kurilovich2026}, not our
+finding.
 
 \begin{figure*}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{willow_lead_figure.pdf}
 \caption{\textbf{The hourly events of a distance-29 repetition code, from syndromes alone.}
 Events are numbered by significance (1--6: X\_16, X\_38, X\_46, Z\_90, Z\_11, X\_74; blue: X-basis
-runs, violet: Z-basis runs). (a) Fitted centres on the chip; filled with dashed calibrated 68\% regions for the three localized
-events, open for the three the chain cannot localize (68\% radius $>7$ pitches); grey line: the chain
+runs, violet: Z-basis runs). (a) Fitted centres on the chip: filled markers with dashed calibrated 68\% envelopes for the three
+localized events, open markers for the three the chain cannot localize (68\% radius $>7$ pitches); grey line: the chain
 (open circles: data qubits, filled: measure qubits); cross: a recurring single data-qubit fault.
 (b) Detections per round (25-round mean) over the shot before, the shot of, and the shot after
 each event; dotted: baseline; grey bands: time between shots. (c) Change of detrended time-like (same check, consecutive rounds) vs space-like
@@ -442,9 +444,9 @@ a modest bonus; the main value of the located event is diagnostic.
 \label{sec:discussion}
 
 The syndromes of a running code are a calibrated, zero-overhead sensor array: they locate events
-near the statistical limit, survive the physics that real events carry, tell impacts from faulty
-qubits, and recover, on the newest public hardware, the events that set the logical error floor
-together with their mechanism. The same per-check counts that drive the estimator can be
+at close to the estimator's own precision, survive the physics that real events carry, tell
+impacts from faulty qubits, and recover, on the newest public hardware, the rare events reported to
+set the logical error floor, together with their error type. The same per-check counts that drive the estimator can be
 accumulated beside the decoder in real time: one addition per check per round, which takes a few
 microseconds per round for 432 checks even in unoptimised single-core Python and would be trivial in
 the decoder's hardware. The full inversion runs offline, in minutes per event on one core, against
@@ -460,7 +462,7 @@ directions for larger datasets.
 
 Limitations: a repetition chain samples the chip sparsely, the composite likelihood needs the
 sandwich or empirical calibration we use throughout, and real events are more overdispersed than
-the binomial model ($\chi^2/\mathrm{dof}$ 5--29), which we absorb in position regions calibrated on injected events.
+the binomial model ($\chi^2/\mathrm{dof}$ 5--29), which we absorb in localization envelopes calibrated on injected events.
 Ground truth on real hardware --- accelerator-delivered impacts~\cite{mcjunkin2026} or muon
 coincidences~\cite{li2025,harrington2025} --- is the natural next test.
 

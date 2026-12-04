@@ -1,5 +1,4 @@
 % Methods section for "Quantum Chip Seismology".
-% Written to match src/seismo/{forward,inverse,crb,exp3_tomography,exp4_decode,pde,real_steplocator}.py.
 % Requires: amsmath, amssymb, bm. \input{methods} from the main paper.
 
 \section{Methods}
@@ -411,7 +410,7 @@ We use two public Willow-generation datasets from Ref.~\cite{google2024below} (Z
         scan finds no events.
   \item \emph{Distance-29 repetition code:} $X$ and $Z$, 100 sequential blocks of $10^5$ shots
         $\times$ 1000 cycles each, about $2\times10^{10}$ cycles.  Each block's
-        \texttt{detection\_events.b8} is read over HTTP range requests and reduced to per-shot,
+        detection events are streamed from the public archive and reduced to per-shot,
         per-check counts.  Events are shots whose total count exceeds the block's robust baseline
         by $z\ge8$ (large events: $z\ge17$).
 \end{itemize}
@@ -464,11 +463,11 @@ qubit with the largest $\Delta_{\rm space}$.
 \paragraph{Decision rules.}
 The features are shared; the decision rule is adapted to the geometry.
 \begin{itemize}
-  \item \emph{Chains} (\texttt{taxonomy.py}).  ``Concentration'' is the share of the clearly
+  \item \emph{Chains}.  ``Concentration'' is the share of the clearly
         raised excess ($z_j>2$) carried by $h$ and its strongest data-qubit partner.  An event is
         single-qubit if the concentration is $\ge0.6$, or if at most $h$ and that partner are
         elevated.  It is chip-wide if $\ge90\%$ of checks are elevated, and extended otherwise.
-  \item \emph{Patches} (\texttt{real\_willow105\_events.py}).  The culprit's neighbourhood is the
+  \item \emph{Patches}.  The culprit's neighbourhood is the
         checks within Manhattan distance 2 of a measure qubit, which a measure-qubit fault reaches
         through its entangling gates, or within distance 1 of a data qubit.  Elevated checks outside
         it form the residual.  An event is single-qubit if the residual has at most one check, and
