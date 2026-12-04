@@ -83,7 +83,7 @@ none left; another: ~5× fewer). Our answers:
 | # | Result | Evidence |
 |---|---|---|
 | **R1** | **Impacts located from syndromes alone to ~1 spacing.** | Single patch, A = 0.1: median error 1.1–1.5 spacings, onset ±1 round in ~70%, 2–4× better than the syndrome centroid. Wrong footprint family: 1.1–1.7. Off-patch impacts: 2–4.5. |
-| **R2** | **The correct (sandwich) bound is ~1.4× looser than the naive CRB, and the locator is within 1.2–1.4× of it.** | Syndrome detectors are correlated, so the independent-detector CRB is optimistic. Godambe (sandwich) bound from 200 full circuit-level shots at each of six fixed impacts (3×3 d=7 chip, A = 0.1, onset known to the bound): score covariance J vs expected Fisher H gives a **variance inflation of 1.8–2.2** (RMS bound ×1.3–1.5). With the observed Hessian (valid under misspecification) the interior bound is 0.79–0.96 and RMSE/bound 1.07–1.28. Interior impacts (patch centre, edge, gap, gap crossing): model-Fisher sandwich bound 0.73–0.85 spacings, achieved RMSE 0.86–1.17 (median 0.71–0.90), **RMSE / sandwich = 1.17–1.38**, bias ≤ 0.17 spacings, even though the locator also searches the onset. Margin impact: bound 2.68, RMSE 2.55, bias 1.1 spacings (inward shrinkage of a bounded estimator). An earlier "1.42 vs CRB 1.44" compared a median with an RMS bound over different impacts and is withdrawn; per-event comparison over random impacts with the naive bound gave 1.5–2× plus a heavy tail of mislocations (exp5 events include weak impacts). |
+| **R2** | **The naive independent-detector CRB is ~1.4× too optimistic; the locator reaches 1.1–1.4× of its own asymptotic (sandwich) precision. This is not a fundamental limit (§6 audit).** | Syndrome detectors are correlated, so the independent-detector CRB is optimistic. Godambe (sandwich) bound from 200 full circuit-level shots at each of six fixed impacts (3×3 d=7 chip, A = 0.1, onset known to the bound): score covariance J vs expected Fisher H gives a **variance inflation of 1.8–2.2** (RMS bound ×1.3–1.5). With the observed Hessian (valid under misspecification) the interior bound is 0.79–0.96 and RMSE/bound 1.07–1.28. Interior impacts (patch centre, edge, gap, gap crossing): model-Fisher sandwich bound 0.73–0.85 spacings, achieved RMSE 0.86–1.17 (median 0.71–0.90), **RMSE / sandwich = 1.17–1.38**, bias ≤ 0.17 spacings, even though the locator also searches the onset. Margin impact: bound 2.68, RMSE 2.55, bias 1.1 spacings (inward shrinkage of a bounded estimator). An earlier "1.42 vs CRB 1.44" compared a median with an RMS bound over different impacts and is withdrawn; per-event comparison over random impacts with the naive bound gave 1.5–2× plus a heavy tail of mislocations (the array-test events include weak impacts). |
 | **R3** | **A tiled chip is a detector array.** | 3×3 array of d=7 patches vs one patch, same impacts: detection 91% vs 34%, median error **1.4 vs 5.9**; impacts in gaps: 1.4. CRB: 5.9 (1 patch), 2.8 (2×2), 1.4 (3×3), 1.1 (4×4). |
 | **R4** | **Better qubits, better detectors (weak bursts).** | p0 3×10⁻³ → 10⁻⁴: CRB at A = 0.01 falls 6.1 → 3.1; at A = 0.1 only 1.03 → 0.87. |
 | **R5** | **Flat-fielding of susceptibility works.** | d=11 patch, hidden χ stripe and disk: recovered map correlates 0.59 / 0.74 / 0.80 with truth after 25 / 100 / 600 impacts. Not tomography (§3). |
@@ -137,7 +137,7 @@ running quantum processor.*
 
 **Arc and evidence** (each figure answers one question a reader will ask):
 1. *Can syndromes locate an event, and how well?* Calibrated likelihood inversion: ~1 spacing,
-   within 1.2–1.4× of the sandwich bound; a tiled chip is a detector array (R1, R2, R3, with R4 as
+   within 1.1–1.4× of the estimator's asymptotic (sandwich) precision; a tiled chip is a detector array (R1, R2, R3, with R4 as
    one sentence). **Fig. 2.**
 2. *Does it survive real physics it was not built for?* Phonon/quasiparticle transport with traps
    and anisotropy (R9); Willow's actual mechanism, frequency-shift dephasing with phase wrapping
@@ -160,11 +160,12 @@ running quantum processor.*
 
 | Claim | Strongest evidence | In the paper |
 |---|---|---|
-| Syndromes locate events near the statistical limit | Sandwich bound vs achieved error at six positions, 200 circuit-level shots each (R2) | Fig. 2a |
+| Syndromes locate events about as well as the estimator's own large-sample precision allows (simulation) | Sandwich variance vs achieved error at six positions, 200 circuit-level shots each: 1.17–1.38× (model Fisher), 1.07–1.28× (observed Hessian) (R2). Not a fundamental limit; see the audit below | Fig. 2a |
 | A tiled chip is a detector array | Same impacts, one patch vs nine: detection 34 → 91%, median 5.9 → 1.4; gap impacts 4.5 → 1.4 (R3) | Fig. 2b |
 | Survives unmodelled physics | Transport model with traps/anisotropy, 5× better than a centroid (R9); frequency-shift phase sweep on the real chain (R13); footprint-scale trade-off (R10) | Fig. 3a–c |
 | Impacts vs faulty qubits, from syndromes | Injection-validated classifier with an empirical null; single faults never called extended (0/120 chain, 0% patches, both generations) (R15) | Table 1 |
-| The event population changed between generations | 2022: ≥1e-7 extended per cycle; Willow: 1.2e-9 (~90× fewer); Willow-105: 0 extended in 379 (~200 expected at the 2022 rate) (R8, R12, R15) | Table 2, Fig. 4 |
+| The event population changed between generations | Extended events per cycle, 95% Poisson CIs: 2022 (distance-5 and distance-25 codes, where impacts are classifiable) 2.6e-7 [1.3e-7, 4.7e-7]; Willow d=29 1.15e-9 [0.73e-9, 1.7e-9]; ratio ~230× [100, 490] (~90× if all 2022 cycles are the denominator). Willow-105: 0 extended in 379 (~200 expected at the 2022 rate) (R8, R12, R15) | Table 2, Fig. 4 |
+| Most Willow-105 events are four faulty qubits | Masking those qubits' checks removes 95% of their 287 events (a random mask of the same size removes 4%); each recurs in every patch containing it; three are steady within runs, one switches on and off (R12, R15) | Sec. 4.3 |
 | The hourly events: found, timed, localized | Rate equal to the reported one; shot-resolved onsets and ms decay; 68% regions (R11) | Fig. 5a–b |
 | They live in the chip plane | Cross-fold test, all six events (R11) | Fig. 5d |
 | The error type points to measure-qubit dephasing (amplitude needs larger shifts than reported) | Real events sit in the simulated measure-qubit-dephasing cloud, not the data-qubit one; decoupling leakage < 10% (R11, R13) | Fig. 5c |
@@ -190,6 +191,38 @@ running quantum processor.*
 - [x] Fig. 5 (hourly events) decluttered for two-column print: events numbered 1–6, 2×2 grid.
 - [ ] Before arXiv: authors and affiliations, an arXiv endorsement for quant-ph, a final
       read-through, and the arXiv bundle (tex, figure PDFs, main.bbl).
+
+**Claims audit (a skeptical-referee pass over the draft's 13 claims).** It keeps observation,
+inference, physical explanation and causal identification apart. The three claims most at risk
+as written:
+1. *The bound.* The sandwich H⁻¹JH⁻¹ is the asymptotic covariance of our own composite-likelihood
+   estimator. It is **not** a fundamental limit: the true-model Cramér–Rao bound can only be
+   tighter. "Within 1.1–1.4× of the sandwich bound" shows the estimator reaches its own
+   large-sample precision, not that it is near the best any method could do.
+2. *"Calibrated."* No held-out goodness of fit (χ²/dof is 5–29 on real events) and no coverage
+   test of the 68%/95% position regions yet. The word needs a coverage test, a definition, or
+   removal.
+3. *"Dephasing of the measure qubits."* Syndromes identify measurement-type errors on measure
+   qubits. Dephasing between the Hadamards, readout error and decay during readout give the same
+   time-like, both-basis signature. Naming dephasing relies on the published frequency-shift
+   physics, not on the syndromes.
+
+Smaller points:
+- "About one qubit spacing" holds in simulation only; real-event regions are wider.
+- "The events that limit the repetition code" is the original authors' finding; none of the six
+  caused a logical failure in this data.
+- All the analysis is retrospective. Real time is argued from cost (a few µs per round to count
+  detections; minutes per event to invert), not demonstrated.
+
+**Open decision: how much more before arXiv.**
+
+| Option | Content | Cost |
+|---|---|---|
+| **A. Wording only** | Narrow each claim to what is shown, and add the rate CIs | No new runs |
+| **B. A + cheap tests** (leaning) | Coverage of the 68%/95% position regions on synthetic events with known truth; one common detection threshold for the 2022 vs Willow rate comparison; a "loudest check" localization baseline. The faulty-qubit masking and persistence checks are already done | About a day |
+| **C. B + larger runs** | Sandwich over several amplitudes and background rates, plus a true-model (full error-model) information estimate, to support any "near the fundamental limit" claim; measured array-size scaling (2×2, 4×4); formal onset and anisotropic-footprint fits; a table of mechanism signatures (data X/Z, measure dephasing, readout, leakage, T1) | Several days of cluster time |
+
+Both authors lean towards B. C items would wait for referees.
 
 **Out of scope for Paper 1** (not pursued further now):
 - Forensics upgrade (amplitude-weighted unbinned likelihood, CUSUM, χ-vs-source attractor test,
@@ -218,14 +251,19 @@ chip diagnostics.
 
 ## 7. Questions for a reader
 
-1. The real-event excess is measurement-type (measure qubits dephasing between Hadamards). Should
-   the locator model each check's own measure qubit as the sensor (one site per check) rather than
-   data qubits, and does that change the effective footprint geometry?
-2. The fits are overdispersed by 5–30×. Which unmodelled structure is most likely: per-qubit
-   sensitivity (gap asymmetry, frequency, CZ detuning), temporal decay within the window, or
-   correlations along the readout chain?
-3. With only six large events, what is the strongest physics claim the Willow data can support,
-   and what would a hardware team most want from it?
-4. Is footprint inversion of syndromes distinct enough from arrival-time seismometry (Valenti et
-   al.) and witness-qubit reconstruction (Celi et al.) to keep "seismology" in the title?
-5. Prior work we may still be missing.
+1. **Option A, B or C (§6)?** Is B enough for a first submission to *Physical Review Applied*,
+   or would a referee insist on a C item, especially a true-model information estimate for the
+   accuracy claim?
+2. With an overdispersed real-event fit (χ²/dof 5–29), what is the right way to make and check
+   position regions: quasi-likelihood scaling (what we do), a per-check random effect, or
+   coverage calibrated on injected events?
+3. Can syndromes alone separate dephasing between the Hadamards from readout error or decay during
+   readout, for example through the both-basis signature, the onset shape or the amplitude? Or is
+   "measurement-type errors on measure qubits" the honest ceiling?
+4. With six large events, what is the strongest physics claim the Willow data supports, and what
+   would a hardware team most want from it?
+5. Is footprint inversion of syndromes distinct enough from arrival-time seismometry with
+   resonator arrays (Valenti et al.) and likelihood reconstruction with witness qubits (Celi et
+   al.) to keep "seismology" in the title? The closest syndrome-based localization (Vallero et
+   al., a rule-based centroid) is 5× worse in our transport-model test.
+6. Prior work we may still be missing.
