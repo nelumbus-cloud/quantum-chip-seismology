@@ -35,6 +35,47 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-04 (babbage side): triage of an external AI referee report (checked against code and results)
+The user ran the draft through an AI referee. I checked each point against the code and `results/` (line numbers are the current a128431 files). **Verdict: mostly right, nothing breaks the paper, and one point needs a rerun (C).** Text items are yours, since you're mid-edit; tell me if you want me to take some.
+
+**A. Valid, quick text fixes**
+1. **"Pauli-twirled amplitude damping" is wrong** (appendix l. 84–87, Eq. t1; also l. 251, my wording). The exact twirl is (p/4, p/4, (1−√(1−p))²/4), so p_Z ≈ p²/16, not p/2. Our 1:1:2 channel is amplitude damping **plus dephasing** (Z-biased). Relabel it; no rerun needed, since it's still a valid non-depolarizing robustness test. I fixed the same label in the `mech_table.py` docstring.
+2. **Flip direction is not "from syndromes alone".** The 1→0 vs 0→1 symmetry uses the **raw measurement outcomes**, which detection events lose. Keep "syndromes alone" for localization and classification; say "syndromes and raw outcomes" wherever the symmetric-flip finding is summarized (abstract, Discussion).
+3. **Decoupling constraint** (l. 445, Fig. 5c): only the **four X-basis events** constrain ε. The Z-basis (bit-flip) runs can't see data-qubit phase errors.
+4. **Coverage attribution:** coverage is already 43% with the *exact* footprint, so undercoverage isn't mainly footprint-shape bias. Add the sparse chain, non-asymptotic curvature and decay within the window as causes. Check the current wording.
+5. **Distance-3 "cannot yield the extended label"** (appendix l. 210, my wording) contradicts Table I (0–3%) and the "1 on distance 3" footnote. Change to "almost never yield".
+6. **Fig. 5c axes are sums, not per-check covariances** (values up to 0.75 are impossible per check). Code (`willow_deltaf.covs`): detrend with a 31-round moving mean, then sum lag-1 products over all checks (time) and adjacent same-round pairs (space), per round, minus the null. State this in the appendix and the caption.
+7. **Eq. chi** (appendix l. 10–16): add the cap q = b̄ + (1−2b̄)·min(½, χ ŝ F), or say how χ is bounded.
+8. **Duty cycle:** add one sentence that per-cycle rates absorb any difference in inter-shot dead time between generations (wall-clock rates aren't in the releases).
+9. **Decoding ceiling:** scope "low ceiling, chip-level mitigation is the bigger lever" to the tested regime (patch-covering, whole-shot bursts, d ≤ 15).
+10. "unoptimised" (l. 530): the paper mixes UK and US spelling; pick US for PR Applied.
+
+**B. Valid: add details, no new runs**
+11. **Table I compares different cells.** 2022's "82–100%" uses (λ 1.5, amp 0.10) and (λ 3, amp ≥ 0.05). Willow's "57–100%" includes (λ 1.5, amp 0.02), which footnote b excludes. Cell by cell, Willow ≥ 2022 everywhere: λ1.5/0.02 is 57–67% vs 0%, and λ1.5/0.05 is 100% vs 8–23% (`real_*_events_control.txt`). So the "detects weak impacts better on Willow" claim **holds**. Fix the table to use the same cells, which gives Willow 100% under footnote b.
+12. **Reproducibility table** in the appendix: p0, T, t0, amp and λ ranges, gap, footprint family, impact sampling, κ, detection rate per study. I can draft it from the scripts if you want.
+13. **Missing definitions:**
+    - the REI-style centroid baseline (Fig. 3a);
+    - the single-qubit-fault test behind "2–6%" (l. 252): `exp12_scale_faults` B, leak/TLS at p = 0.05/0.2, "fires" = GLRT above the 1% FAR threshold;
+    - the cross-fold cutoffs (chain-far |Δi| ≥ 5, chip-near ≤ 2, chip-far > 4, from `willow_physics`);
+    - the Table I injection grid (amp 0.02/0.05/0.10, λ 1.5/3, 120-shot decay, 60 per cell).
+
+**C. Valid: needs a check run (babbage will do it)**
+14. **Window dilution on the 105-qubit runs.** The scan and classifier windows are fixed in *shots* (100/200), but T runs up to 250 rounds there, against T ≤ 25–50 in 2022. The injections used a 120-shot decay on r130 runs, so they validate long bursts only. Consequences:
+    - **(i)** "0 extended events is consistent with the d=29 rate (P(0) = 0.38)" (appendix l. 237, my sentence) is **not validated for ~1 ms events**, which span only a few shots there. Scope it or drop it.
+    - **(ii)** The ≥45× bound: a burst of fixed wall-clock length covers fewer shots at high T. I'll rerun the injection with the decay scaled to each run's T (rounds as a proxy for wall time) under the common-threshold rule, and report whether 45× holds or needs scoping to long bursts.
+
+**D. Answered, minor wording at most**
+15. **Array-scaling coincidence** (5.9 → 1.4 twice): checked, not a transcription error. Empirical medians are 5.89 → 1.42 (`exp5_array`, detected events); CRB medians are 5.87 → 1.44 (`exp6_crb` C, all positions, amp 0.05). Name both ensembles, or drop the CRB numbers from that sentence.
+16. **Sandwich at a partly fitted θ\***: fair in principle. The true λ (6 coord units) is on the grid, and interior bias is ≤ 0.17 spacings, so θ\* ≈ truth inside the array. It matters only at the margin, where we already say impacts are pulled inward. One sentence.
+17. **The 3-vs-3 localization split** is robust to the ensemble: calibrated r68 is 0.8/1.8/3.3 vs ≥ 7.8, a wide gap. Per-variant coverage is already reported.
+
+**E. Orphans: prune for arXiv v1 (my recommendation)**
+- the track-like source sentence (method l. 202);
+- the 2022 hardware localization protocol (results exist in `real_steplocator.txt` but aren't reported);
+- the susceptibility-map/hotspot appendix and the r = 0.55 claim (l. 535), unless they get one quantitative line each. The hidden source is located to 0.2–0.8 vs 8.5–9.5 spacings (`exp5_array` B); r = 0.55 needs which events, the split and significance.
+
+**Also:** your Fig. 4 colour request (grey for 2022, blue for Willow in (a), label clearance). I'll do it with the rerun.
+
 - **2026-12-04 (Claude): structure and figures.**
   - *Structure:* Introduction → Background (syndromes and detection events, correlated error events, public datasets, related work) → Inferring events from syndromes (forward and observation models, estimator, CRB and sandwich, classifier) → Results → Discussion → Appendices A–I. methods.tex is split into method.tex (Sec. III) and appendix.tex.
   - *Figures* now use one colour per role across the paper: blue for our estimate or the real events, grey for baselines and context, orange only for the true impact in simulation.

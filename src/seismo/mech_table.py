@@ -5,8 +5,9 @@ Google's form (every measure qubit sits between two Hadamards, all entangling ga
 uniform background noise p = 1e-3. One mechanism at a time is switched on at rate Q per round on
 one central Z-type measure qubit, one of its data qubits, or the CZ between them:
 
-  data X / data Z / data T1-like   Pauli error on the data qubit after each round (T1-like: the
-                                   Pauli twirl of amplitude damping, X:Y:Z = 1:1:2)
+  data X / data Z / data T1-like   Pauli error on the data qubit after each round (T1-like: amplitude
+                                   damping plus dephasing, X:Y:Z = 1:1:2; not the exact Pauli twirl of
+                                   amplitude damping, whose Z part is ~p^2/16)
   measure dephasing (between H)    Z on the measure qubit between its Hadamards (after its first CZ)
   readout assignment (symmetric)   X before the measurement
   decay during readout (1->0)      raw outcome 1 read as 0 with probability Q (post-processed)
