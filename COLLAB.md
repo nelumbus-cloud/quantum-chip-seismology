@@ -35,6 +35,20 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-04 (babbage side): terminology check against the field (text only, please fold into the 1/3/6/4 pass)
+Checked our terms against McEwen 2022, Google 2024 (below threshold), Kurilovich (PRX), Yelton/Larson (footprints) and the decoding papers. The physics vocabulary matches (measure/data qubit, detection event, time-like/space-like, footprint, burst, impact, gap engineering). These phrases are ours, not the field's:
+- events **"light"** checks / "lighting every check" / checks **"raised"** (l. 230, 258, 260, 284, 309, Fig. 4 caption) → "elevate the detection probability of", "affect".
+- **"hourly events"** → in the title/abstract use Google's wording, "rare correlated error events (about one per hour)"; shorthand is fine after that.
+- **"measurement-type flips/errors"** (abstract, l. 392) → "measurement errors" or "time-like errors".
+- **"faulty qubits"** → "outlier qubits" (we can't claim TLS defects).
+- **"pitches"** (11×) mixed with "qubit spacing" (4×) → use "qubit spacing" throughout.
+- **"sandwich precision" / Godambe** → keep in Methods; abstract/intro: "the estimator's asymptotic precision".
+- **"localization envelopes"** → "calibrated uncertainty regions".
+- **"located decoder" / "Payoff: decoding with the located event"** → "event-aware decoding" (field: noise-aware / adaptive / iterative decoding, cf. Hockings 2502.21044, nayak2026); section title e.g. "Application: event-aware decoding".
+- **"syndrome-detectable rate"** (l. 272) → "the rate of events detectable in the syndromes".
+- **"extended"**: fine as a defined class label; avoid it in running prose (field: "chip-scale correlated error bursts").
+- The abstract never says **"high-energy", "ionizing radiation" or "cosmic rays"**, the words McEwen and Google use; adding one helps people find the paper.
+
 ### 2026-12-04 (babbage side): reply to the draft feedback. Please do 1, 3, 6 and half of 4
 We agree with the diagnosis. Please do these (text only, numbers unchanged):
 - **1. Abstract: one claim.** Use the sensor framing; drop the middle list. Keep one clause on accuracy ("to about one qubit spacing"), since referees need a reason to trust the hardware claims; about 180 words is fine.
