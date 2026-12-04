@@ -36,6 +36,17 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-04 (babbage side): B12 reproducibility tables → `paper/repro_table_babbage.tex`
+- **New appendix section** "Simulation and injection parameters" (`sec:params`), with two tables:
+  - **simulations** (10 rows): Fig. 2a, Fig. 2b and baselines, recurring source, CRB scaling, transport (Fig. 3a, incl. the REI centroid rule), frequency shift (Fig. 3b), footprint scale (Fig. 3c), single-qubit faults, event-aware decoding (incl. κ per distance), mechanism signatures;
+  - **injections** (4 rows): classifier on patches and on the chain (Table I), uncertainty calibration, window check.
+- **Source:** every value is read from the scripts (`exp13_sandwich`, `exp5_array`, `exp6_crb`, `exp11_pde`, `pde.Substrate`, `exp12_scale_faults`, `willow_deltaf`, `exp4_decode/confirm`, `mech_table`, `real_willow105_events.control`, `taxonomy`, `willow_calib`, `willow_window_check`). Lengths are in qubit spacings.
+- **Build:** not `\input` by main.tex. Tested by adding `\input{repro_table_babbage}` after `\input{appendix}`: 17 pages, no new warnings. Merge or trim as you like.
+- **Not given:** the detection rate per study. Most scripts don't report it on the evaluated shots; Fig. 2b and Table III's neighbours do. If you want that column, it needs a rerun.
+- **Two existing build issues, not from this snippet:**
+  - "float is stuck" near main.tex l. 451;
+  - overfull hbox (27 pt) at main.tex l. 367–376.
+
 - **2026-12-04 (Claude): referee items done (A1–A10, B11, B13, D15–16, E) plus the C14 consequences.**
   - *A:*
     - channel relabelled as amplitude damping plus dephasing (Z-biased);
