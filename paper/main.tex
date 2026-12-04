@@ -29,7 +29,8 @@ public data from two generations of superconducting processors. Extended bursts,
 hardware, are about two hundred times rarer per cycle on the newer generation, and most of
 its remaining events trace to a few faulty qubits that the syndromes identify. Without monitor
 qubits, we also recover the rare hourly events that limit its repetition code: they switch on
-abruptly, decay within about a millisecond and are mostly localized in the chip plane. Their error
+abruptly, decay within about a millisecond and have two-dimensional structure in the chip plane, three of them localized
+despite the one-dimensional chain. Their error
 type is consistent with dephasing of the measure qubits, and a simulation of the device's
 frequency-shift mechanism reproduces it. Error correction can double as continuous,
 hardware-free chip diagnostics.
@@ -265,8 +266,8 @@ the Willow chain (23 in $2\times10^{10}$; $0.73$--$1.7\times10^{-9}$): about $21
 and $240\times$ per qubit-cycle. This is the drop in the syndrome-detectable rate, not in the impact
 flux. With one physical threshold for both generations (at least half of a patch's checks with
 per-round excess $\geq0.035$, above both noise floors), the 2022 data hold 10 such events and the
-105-qubit data none where 204 are expected; the ratio is at least $26\times$ (95\%), and still $9\times$
-at threshold $0.05$. Six of the chain's 23 are large
+105-qubit data none where 204 are expected; an exact conditional Poisson test bounds the ratio
+below at $45\times$ (two-sided 95\%), and at $19\times$ for threshold $0.05$. Six of the chain's 23 are large
 ($\geq17\sigma$; the next is $15\sigma$) and are analyzed in Sec.~\ref{sec:hourly}; the other 17
 are weaker ($8$--$15\sigma$) and light fewer checks ($11$--$32\%$ against $32$--$71\%$). The
 classifier calls no injected single fault extended ($0/120$), so we count them as weaker
@@ -349,13 +350,21 @@ there is no positive lag-2 correlation. The raw measurement outcomes, which the 
 errors: a single-round deviation of a measure qubit's outcome is 1$\to$0 or 0$\to$1 relative to its
 ideal value, which is constant within a shot in this circuit. In quiet shots, 1$\to$0 deviations are
 $1.7\times$ more common than 0$\to$1, as expected from decay during readout. During the events the
-excess is symmetric in all six: excess 1$\to$0 / 0$\to$1 ratio $0.79$--$1.40$, mean $0.94$. Decay
+excess is symmetric in all six: excess 1$\to$0 / 0$\to$1 ratio $0.79$--$1.40$, mean $0.94$, with
+every per-event 95\% interval (binomial resampling) inside $0.5$--$2.2$, whereas decay would leave
+no 0$\to$1 excess at all. Decay
 during readout is therefore not the mechanism; a symmetric flip of the measure qubit is. Simulating each
 candidate mechanism on one qubit of the same circuit, data-qubit errors give a space-like excess,
 measure-qubit leakage gives only 0$\to$1 flips with a two-round lag, and CZ-gate detuning adds a
 space-like part; the events show none of these. Syndromes and raw outcomes alone do not separate
 dephasing between the Hadamards from symmetric readout misassignment, which only the phase
-wrapping of a coherent shift would distinguish. In this circuit the measure qubits sit in superposition
+wrapping of a coherent shift would distinguish. A frequency shift moves both the phase between the
+Hadamards and the dispersive readout, so the two are not exclusive; together they may explain why
+the observed rates need larger shifts than the Hadamard window alone (Sec.~\ref{sec:robust}).
+Measurement-type errors alone do not flip the repetition code's logical observable; they cause a
+failure only when dense enough for the decoder to misread them as data errors, consistent with
+none of the six causing a logical failure here. That such events set the code's published error
+floor is the original authors' attribution~\cite{kurilovich2026}, not our finding. In this circuit the measure qubits sit in superposition
 between their two Hadamards, so a frequency shift dephases them and flips their outcome in
 \emph{both} bases, while data qubits are protected by decoupling; this explains why two of the six
 events appear in the bit-flip (Z-basis) runs with the same millisecond duration. Simulating the
