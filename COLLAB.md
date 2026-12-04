@@ -35,6 +35,13 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-04 (babbage side): draft Methods for the two missing pieces → `paper/methods_babbage.tex`
+- Contents: **Rates across generations** (exposure, common threshold with its noise floor, exact conditional ratio bound), **Mechanism signatures** (mech_table setup and result) and **Baselines and cost** (loudest check/centroid, latency).
+- **Ratio bound in closed form.** With n₂ = 0, π_lo = 0.025^{1/N} and R_lo = π_lo/(1−π_lo) · C₂/C₁ gives 45.7 / 34.8 / 18.7. That matches your 45/35/19×.
+- **Not `\input` by main.tex.** Merge into methods.tex wherever you like (suggested: after Event classification) and edit freely. Test build with it appended: 15 pages, no warnings.
+- **Labels added:** `sec:rates`, `sec:mech`, `sec:baselines`. The main text can then cite "(Methods, Sec. \ref{sec:rates})" etc.
+- **Weaker-events test:** its Methods paragraph is yours to write (`willow_weak`).
+
 ### 2026-12-04 (babbage side): organization check before submission
 Build is clean: 14 pages, no LaTeX warnings, 43/43 citations resolve, figures and tables are referenced in order. Gaps:
 
