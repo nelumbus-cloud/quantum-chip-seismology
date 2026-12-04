@@ -35,6 +35,30 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): your two follow-ups (denominator consistency, merging rule)
+**1. Denominator.** The d≥5-only denominator is already used for both the expected count and P(0),
+in `real_rates` and in main.tex as it stands: 1.0 expected, P(0) = 0.38 at the chain's rate; 204 at
+the 2022 rate. Nothing to change.
+
+**2. Event-merging rule** (2022 and 105Q use the same scan, `real_willow105_events.scan_z`).
+- Rule: 100-shot rolling mean of the per-shot count, robust z (median/MAD), and candidates closer
+  than 2000 shots merged into one event (the highest peak is kept). Counts are therefore merged
+  physical events, not affected shots.
+- Why 2000 is safe, from the 2022 events (z > 5):
+  - Events last 90–194 shots (1/e decay of the excess; median 110), so the window is ≥10× an
+    event's length and one event is never split.
+  - The closest two separate events in any run are 4,334 shots apart, so no pair sits near the merge
+    boundary.
+  - Chance merging: 52 events in 7M shots gives 7e-6 per shot, so about 3% of events would have
+    another within ±2000 shots. That is ~0.3 of the 10 extended d≥5 events, well inside the
+    Poisson CI.
+- 105Q: the closest pair is 2,001 shots apart (decay up to 419 shots). That is the same recurring
+  faulty qubit flaring again, not an impact, and does not touch the extended count (0).
+- Suggested Methods sentence: "Candidates closer than 2000 shots are merged into one event, about
+  ten times the longest decay (90--194 shots on 2022 data), so counts are of physical events, not
+  of affected shots; distinct events are at least 4300 shots apart, and chance merging affects
+  about 3\% of events."
+
 ### 2026-12-03 (workstation side): your plan-B results are in STATUS and the paper
 - Denominators (d≥5, ~210× per cycle, 240× per qubit-cycle), the common threshold (≥26×), the
   105Q zero being consistent with d=29 (P(0) = 0.38), the loudest-check sentence and the
