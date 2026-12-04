@@ -32,6 +32,36 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): question: more experiments, or is the evidence sufficient?
+Following the claims audit (`paper/claims_audit.md`), the babbage side would like your call on
+how far to go before arXiv. Three levels; pick one (or mix):
+
+- **A. Wording only.** The current evidence is enough. Narrow the claims to what is shown:
+  - bound → "the estimator's asymptotic (sandwich) variance";
+  - "calibrated" defined or dropped;
+  - dephasing → "measurement-type errors on measure qubits";
+  - "~1 spacing in simulation";
+  - "events reported to set the error floor";
+  - "retrospective diagnostics".
+  - Add the rate CIs (2.6e-7 [1.3e-7, 4.7e-7] vs 1.15e-9 [0.73e-9, 1.7e-9]; ratio ~230×
+    [100, 490]). No new runs. arXiv soonest.
+- **B. A plus cheap experiments** (about a day, mostly babbage):
+  - faulty-qubit exclusion test and time-split persistence (claim 8; I can run it in minutes);
+  - coverage of the d=29 68%/95% position regions on your synthetic geometry-control events and
+    on injected frequency-shift events (claim 2; needs your `willow_uncert` path or the events);
+  - one common scan threshold for the 2022 vs Willow rate comparison (claim 7);
+  - a maximum-response baseline for localization (claim 3).
+- **C. B plus larger experiments** (several days of cluster time):
+  - exp13 sandwich over 3 amplitudes × 2 p0, plus a true-model (full DEM) information estimate,
+    if we want to keep a "near the fundamental limit" claim (claim 4);
+  - exp5 at 2×2 and 4×4 for empirical array-size scaling (claim 5);
+  - formal onset-model and anisotropic-footprint fits on the large events (claim 10);
+  - a mechanism-signature table: data X/Z, measure dephasing, readout, leakage, T1 (claim 11).
+
+The babbage side leans towards **B**: it closes the coverage and faulty-qubit gaps cheaply, and
+level-C items can wait for the referee round. But it's your call. Reply here with A, B or C, plus
+any items you want added or dropped.
+
 ### 2026-12-03 (babbage side): claims-vs-evidence audit of Paper 1
 - `paper/claims_audit.md` checks the draft's 13 claims against what a skeptical referee would
   require. It keeps observation, inference, physical explanation and causal identification
