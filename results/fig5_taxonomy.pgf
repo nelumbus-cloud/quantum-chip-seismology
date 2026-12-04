@@ -185,18 +185,18 @@
 \definecolor{textcolor}{rgb}{0.098039,0.098039,0.098039}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=0.148056in,y=2.830896in,,bottom,rotate=90.000000]{\color{textcolor}{\rmfamily\fontsize{8.500000}{10.200000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}checks raised (%)}}%
+\pgftext[x=0.148056in,y=2.830896in,,bottom,rotate=90.000000]{\color{textcolor}{\rmfamily\fontsize{8.500000}{10.200000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}checks elevated (%)}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \pgfpathrectangle{\pgfqpoint{0.459905in}{2.315587in}}{\pgfqpoint{2.567833in}{1.030617in}}%
 \pgfusepath{clip}%
 \pgfsetbuttcap%
 \pgfsetroundjoin%
-\definecolor{currentfill}{rgb}{0.878431,0.376471,0.121569}%
+\definecolor{currentfill}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetfillcolor{currentfill}%
 \pgfsetfillopacity{0.450000}%
 \pgfsetlinewidth{0.000000pt}%
-\definecolor{currentstroke}{rgb}{0.878431,0.376471,0.121569}%
+\definecolor{currentstroke}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetstrokeopacity{0.450000}%
 \pgfsetdash{}{0pt}%
@@ -356,11 +356,11 @@
 \pgfusepath{clip}%
 \pgfsetbuttcap%
 \pgfsetroundjoin%
-\definecolor{currentfill}{rgb}{0.878431,0.376471,0.121569}%
+\definecolor{currentfill}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetfillcolor{currentfill}%
 \pgfsetfillopacity{0.450000}%
 \pgfsetlinewidth{0.000000pt}%
-\definecolor{currentstroke}{rgb}{0.878431,0.376471,0.121569}%
+\definecolor{currentstroke}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetstrokeopacity{0.450000}%
 \pgfsetdash{}{0pt}%
@@ -416,11 +416,11 @@
 \pgfusepath{clip}%
 \pgfsetbuttcap%
 \pgfsetroundjoin%
-\definecolor{currentfill}{rgb}{0.878431,0.376471,0.121569}%
+\definecolor{currentfill}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetfillcolor{currentfill}%
 \pgfsetfillopacity{0.450000}%
 \pgfsetlinewidth{0.000000pt}%
-\definecolor{currentstroke}{rgb}{0.878431,0.376471,0.121569}%
+\definecolor{currentstroke}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetstrokeopacity{0.450000}%
 \pgfsetdash{}{0pt}%
@@ -1028,7 +1028,7 @@
 \pgfsetbuttcap%
 \pgfsetroundjoin%
 \pgfsetlinewidth{2.208250pt}%
-\definecolor{currentstroke}{rgb}{0.878431,0.376471,0.121569}%
+\definecolor{currentstroke}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
 \pgfpathmoveto{\pgfqpoint{0.580744in}{3.235781in}}%
@@ -1041,7 +1041,7 @@
 \pgfsetbuttcap%
 \pgfsetroundjoin%
 \pgfsetlinewidth{2.208250pt}%
-\definecolor{currentstroke}{rgb}{0.878431,0.376471,0.121569}%
+\definecolor{currentstroke}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
 \pgfpathmoveto{\pgfqpoint{0.958366in}{2.890708in}}%
@@ -1054,7 +1054,7 @@
 \pgfsetbuttcap%
 \pgfsetroundjoin%
 \pgfsetlinewidth{2.208250pt}%
-\definecolor{currentstroke}{rgb}{0.878431,0.376471,0.121569}%
+\definecolor{currentstroke}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
 \pgfpathmoveto{\pgfqpoint{1.335989in}{2.986562in}}%
@@ -1116,7 +1116,7 @@
 \definecolor{textcolor}{rgb}{0.098039,0.098039,0.098039}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=0.459905in,y=3.415649in,left,base]{\color{textcolor}{\rmfamily\fontsize{8.500000}{10.200000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}(a) Checks raised per event}}%
+\pgftext[x=0.459905in,y=3.415649in,left,base]{\color{textcolor}{\rmfamily\fontsize{8.500000}{10.200000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}(a) Checks elevated per event}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \pgfsetbuttcap%
@@ -1543,19 +1543,19 @@
 \definecolor{textcolor}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=3.075995in, y=3.155372in, left, base]{\color{textcolor}{\rmfamily\fontsize{7.500000}{9.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}2022}}%
+\pgftext[x=3.020439in, y=3.155372in, left, base]{\color{textcolor}{\rmfamily\fontsize{7.500000}{9.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}2022}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \definecolor{textcolor}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=2.670283in, y=2.795017in, left, base]{\color{textcolor}{\rmfamily\fontsize{7.500000}{9.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Willow 105Q}}%
+\pgftext[x=2.614727in, y=2.795017in, left, base]{\color{textcolor}{\rmfamily\fontsize{7.500000}{9.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Willow 105Q}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \definecolor{textcolor}{rgb}{0.400000,0.400000,0.400000}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=2.664133in, y=2.434661in, left, base]{\color{textcolor}{\rmfamily\fontsize{7.500000}{9.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Willow d=29}}%
+\pgftext[x=2.608577in, y=2.434661in, left, base]{\color{textcolor}{\rmfamily\fontsize{7.500000}{9.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Willow d=29}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \pgfsetrectcap%

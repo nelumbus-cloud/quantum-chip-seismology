@@ -1,6 +1,6 @@
 """Figure: one event taxonomy across two processor generations (Tables 1-2 as a picture).
 
-  a  Share of a patch's checks raised per event (strong events, scan z > 8), by generation and patch size.
+  a  Share of a patch's checks elevated per event (strong events, scan z > 8), by generation and patch size.
   b  Class composition per dataset (z > 5; Willow d=29 from taxonomy.py).
   c  A 2022 burst on a d=5 patch (per-check excess z on the patch layout).
   d  A Willow data-qubit fault on a d=5 patch.
@@ -42,7 +42,7 @@ def panel_a(ax, e22, e24):
     xs = [0, 1, 2, 3.6, 4.6, 5.6]
     for x, (gen, d, ev) in zip(xs, groups):
         v = np.array([e["frac_sig"] for e in ev if e["distance"] == d and e["zscan"] >= 8]) * 100
-        col = fs.RED if gen == "2022" else fs.BLUE
+        col = fs.GREY if gen == "2022" else fs.BLUE
         ax.scatter(x + rng.uniform(-0.17, 0.17, len(v)), v, s=6, color=col, alpha=0.45, lw=0, zorder=2)
         ax.plot([x - 0.28, x + 0.28], [np.median(v)] * 2, color=col, lw=2.2, zorder=3, solid_capstyle="butt")
     ax.set_xticks(xs, [f"d={g[1]}" for g in groups])
@@ -52,7 +52,7 @@ def panel_a(ax, e22, e24):
     ax.set_xlim(-0.6, 6.2)
     ax.set_ylim(0, 112)
     ax.set_yticks([0, 50, 100])
-    ax.set_ylabel("checks raised (%)")
+    ax.set_ylabel("checks elevated (%)")
     ax.spines["bottom"].set_visible(False)
 
 
@@ -80,7 +80,7 @@ def panel_b(ax, e22, e24, d29):
     ax.set_xlim(0, 1)
     ax.set_xticks([0, 0.5, 1], ["0", "50", "100%"])
     ax.set_xlabel("share of events")
-    ax.tick_params(axis="y", length=0, pad=7)
+    ax.tick_params(axis="y", length=0, pad=11)
     ax.spines["left"].set_visible(False)
     hs = [plt.Rectangle((0, 0), 1, 1, color=CCOL[k]) for k in CLS[:4]]
     ax.legend(hs, [NAME[k] for k in CLS[:4]], ncol=4, loc="upper center", bbox_to_anchor=(0.45, -0.36),
@@ -140,7 +140,7 @@ def main():
     cb.outline.set_visible(False)
     cb.set_label("excess (z)", fontsize=6, labelpad=1)
     chip_map(e, e24)
-    for ax, k, t in ((a, "a", "Checks raised per event"), (b, "b", "Event classes"), (c, "c", "2022 burst"),
+    for ax, k, t in ((a, "a", "Checks elevated per event"), (b, "b", "Event classes"), (c, "c", "2022 burst"),
                      (d, "d", "Willow data-qubit fault"), (e, "e", "Willow faults on the chip")):
         fs.panel(ax, k, t)
     fs.save(fig, R("fig5_taxonomy"))
