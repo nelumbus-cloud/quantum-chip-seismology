@@ -1,0 +1,18 @@
+Mechanism signatures: d=5 rotated surface code in Google form (H-CZ-H), Z-basis memory, 30 rounds, background p=0.001, mechanism rate Q=0.03 per round, 40000 shots.
+Target measure qubit (Z-type) at (4.0, 4.0), data qubit (3.0, 3.0).
+
+                      mechanism  excess checks types   time  space   lag2     0->1     1->0  direction  wrap
+                         data X  0.0290      2     Z  -0.02   0.94   0.00   0.1897   0.1849  symmetric    no
+                         data Z  0.0295      2     X  -0.01   0.93  -0.00  -0.0001  -0.0030   not seen    no
+                   data T1-like  0.0220      4   X+Z  -0.02   0.94  -0.00   0.1160   0.1129  symmetric    no
+  measure dephasing (between H)  0.0563      1     Z   0.42   0.00  -0.00   0.0230   0.0202  symmetric   yes
+ readout assignment (symmetric)  0.0567      1     Z   0.42   0.00   0.00   0.0213   0.0171  symmetric   no*
+    decay during readout (1->0)  0.0060      1     Z   0.52   0.00   0.11  -0.0064   0.0228  1->0 only    no
+                measure leakage  0.0152      1     Z   0.29   0.00   0.25   0.0188  -0.0020  0->1 only    no
+                    CZ detuning  0.0373      3   X+Z   0.44   0.23   0.00   0.0142   0.0113  symmetric   yes
+
+time/space/lag2: covariance excess over the hottest check's excess firing (measurement-type ~0.5 time,
+  data-type ~0.5-1 space). 0->1, 1->0: excess raw-outcome deviation of the target measure qubit when its
+  stabilizer reads 0 / 1. wrap: whether the error probability re-brightens as a coherent shift keeps growing
+  (sin^2 of an accumulated phase); not a Pauli property, from the physics. *readout assignment can be
+  non-monotone in a dispersive shift, but does not wrap with the phase accumulated between the Hadamards.

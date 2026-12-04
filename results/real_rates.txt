@@ -1,0 +1,48 @@
+Rate denominators and a common detection threshold (2022 vs Willow).
+
+1. EXPOSURE (runs with bulk rounds only)
+     dataset   d  runs     cycles  qubit-cycles
+        2022   3    96   6.72e+07      1.14e+09
+        2022   5    24   1.68e+07      8.23e+08
+        2022  25     1    2.5e+07      1.22e+09
+ Willow 105Q   3   252   1.53e+09      2.61e+10
+ Willow 105Q   5   112   6.81e+08      3.34e+10
+ Willow 105Q   7    28    1.7e+08      1.65e+10
+   distance >= 5: 2022 4.18e+07 cycles (2.05e+09 qubit-cycles); Willow 105Q 8.52e+08 cycles (4.99e+10 qubit-cycles); Willow d=29 chain 2e+10 cycles (1.14e+12 qubit-cycles, 57 qubits)
+
+2. EXTENDED-EVENT RATES, classifier labels (scan z > 5; d=29: chain classifier), 95% Poisson CIs
+             dataset    n                    per cycle              per qubit-cycle
+         2022 (d>=5)   10  2.39e-07 [1.15e-07, 4.40e-07]  4.88e-09 [2.34e-09, 8.98e-09]
+  Willow 105Q (d>=5)    0  0.00e+00 [0.00e+00, 4.33e-09]  0.00e+00 [0.00e+00, 7.39e-11]
+         Willow d=29   23  1.15e-09 [7.29e-10, 1.73e-09]  2.02e-11 [1.28e-11, 3.03e-11]
+  Willow d=29, large    6  3.00e-10 [1.10e-10, 6.53e-10]  5.26e-12 [1.93e-12, 1.15e-11]
+   ratio 2022 / d=29: per cycle 208x, per qubit-cycle 242x
+   2022 d>=5 extended: 95% upper limit for Willow 105Q (0 events): 4.33e-09 per cycle, 7.39e-11 per qubit-cycle
+
+3. EXPECTED EXTENDED EVENTS IN THE WILLOW 105Q EXPOSURE (observed: 0)
+            at the rate of            denominator  expected     P(0)
+               2022 (d>=5)            d>=5 cycles    203.71  3.4e-89
+               2022 (d>=5)             all cycles    570.38 1.9e-248
+               2022 (d>=5)      d>=5 qubit-cycles    243.62 1.6e-106
+               Willow d=29            d>=5 cycles      0.98     0.38
+               Willow d=29             all cycles      2.74    0.064
+               Willow d=29      d>=5 qubit-cycles      1.01     0.37
+        Willow d=29, large            d>=5 cycles      0.26     0.77
+        Willow d=29, large             all cycles      0.72     0.49
+        Willow d=29, large      d>=5 qubit-cycles      0.26     0.77
+
+4. COMMON THRESHOLD: impact-like = >= half of the patch's checks with excess >= a (per round, 200-shot window)
+   per-check null SD (median / 95th pct): 2022 0.0081 / 0.0205;  Willow 105Q 0.0023 / 0.0099
+   usable thresholds: a >= 4 x 0.0081 = 0.0325 (above both datasets' median-check noise)
+      a usable 2022 n              2022 rate/cycle 105Q n 105Q 95% UL/cycle expected 105Q     P(0) ratio LB (95%)
+  0.005     no     13  3.11e-07 [1.66e-07, 5.32e-07]      2          8.48e-09         264.8 3.4e-111            nan
+  0.010     no     13  3.11e-07 [1.66e-07, 5.32e-07]      0          4.33e-09         264.8 9.8e-116             38
+  0.020     no     12  2.87e-07 [1.48e-07, 5.01e-07]      0          4.33e-09         244.4 6.9e-107             34
+  0.030     no     10  2.39e-07 [1.15e-07, 4.40e-07]      0          4.33e-09         203.7  3.4e-89             26
+  0.035    yes     10  2.39e-07 [1.15e-07, 4.40e-07]      0          4.33e-09         203.7  3.4e-89             26
+  0.040    yes      8  1.91e-07 [8.26e-08, 3.77e-07]      0          4.33e-09         163.0  1.7e-71             19
+  0.050    yes      5  1.20e-07 [3.88e-08, 2.79e-07]      0          4.33e-09         101.9  5.8e-45              9
+  0.080    yes      5  1.20e-07 [3.88e-08, 2.79e-07]      0          4.33e-09         101.9  5.8e-45              9
+   ratio LB: lower 95% limit of the 2022 rate over the upper 95% limit of the Willow 105Q rate.
+   d=29 is not on this scale here (its raw data are on the workstation): applying the same rule there
+   needs per-check excess per round in the event window.

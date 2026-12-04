@@ -1,0 +1,11 @@
+Naive localization baselines on the Fig. 2b events (exp5_array A: 3x3 array of d=7 patches, joint syndrome).
+Scored on the events the joint locator detects (1% FAR, threshold 22.1); errors in qubit spacings.
+
+ region n det | locator med   p90 | loudest med   p90 | centroid med   p90
+  patch   138 |        1.18  2.90 |        2.86 16.00 |         4.71  9.48
+    gap    55 |        1.37  3.32 |        4.96 12.63 |         3.84  7.26
+ margin    79 |        2.41  4.36 |        4.92 15.60 |        10.35 15.42
+    all   272 |        1.42  3.82 |        3.87 15.88 |         6.06 12.61
+
+locator closer than the loudest check on 84% of detected events
+baseline detection (largest site excess > null 99th pct 5.6): 0.38 of impacts, vs locator 0.91

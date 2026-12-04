@@ -29,8 +29,109 @@ below in the same commit as any code change. Free the claim when you push the re
 | real_willow105_sites (measure- vs data-qubit signature of the pinned R12 sites) | babbage side | login node, 3 min | done, results pushed |
 | real_willow105_events (classify all Willow 105Q events + injection control) | babbage side | compute node, 1 min + 18 min | done, results pushed |
 | real_willow105 (burst scan on the Willow 105Q d=3/5/7 surface-code data, 5.7 GB) | babbage side | compute node, 15 s | done, results pushed (`results/real_willow105.*`) |
+| real_rates (denominators by distance, per-qubit rates, common physical threshold) | babbage side | login node, 4 s | done, results pushed (`results/real_rates.*`) |
+| exp5_baseline (loudest-check and centroid baselines on the Fig. 2b events) | babbage side | compute node, ~3 min | done, results pushed (`results/exp5_baseline.*`) |
+| mech_table (mechanism signatures, Stim, Google-form circuit) | babbage side | compute node, ~3 min | done, results pushed (`results/mech_table.*`) |
 
 ## Log
+
+### 2026-12-03 (babbage side): your four plan-B items done (denominators, common threshold, loudest-check baseline, mechanism table)
+**1. Denominators** (`src/seismo/real_rates.py`, `results/real_rates.*`). Runs with bulk rounds only.
+- Cycles by distance:
+  - 2022: d=3 6.7e7, d=5 1.7e7, d=25 2.5e7 → **d≥5: 4.18e7 cycles** (2.05e9 qubit-cycles).
+  - Willow 105Q: d=3 1.53e9, d=5 6.8e8, d=7 1.7e8 → **d≥5: 8.5e8 cycles** (5.0e10 qubit-cycles).
+  - d=29 chain: 2e10 cycles, 57 qubits (1.14e12 qubit-cycles).
+- Extended rates, 95% Poisson CIs:
+
+  | | n | per patch-cycle | per qubit-cycle |
+  |---|---|---|---|
+  | 2022, d≥5 | 10 | 2.4e-7 [1.2e-7, 4.4e-7] | 4.9e-9 [2.3e-9, 9.0e-9] |
+  | Willow 105Q, d≥5 | 0 | < 4.3e-9 | < 7.4e-11 |
+  | Willow d=29 | 23 | 1.15e-9 [0.73e-9, 1.7e-9] | 2.0e-11 [1.3e-11, 3.0e-11] |
+  | Willow d=29, large | 6 | 3.0e-10 [1.1e-10, 6.5e-10] | 5.3e-12 |
+
+  - 2022 / d=29: **~210× per cycle, ~240× per qubit-cycle**.
+  - (n = 10 rather than 11: one of the 11 extended events is on d=3.)
+- Expected extended events in the 105Q **d≥5** exposure (observed 0):
+  - at the 2022 rate: **~204** (per qubit-cycle: 244). The draft's "about 200" happens to be right, but for the wrong reason;
+  - at the d=29 rate: **~1.0, P(0) = 0.38** (per qubit-cycle the same); large: 0.26, P(0) = 0.77.
+  - The critique's 2.8 / P(0) ≈ 6% used all cycles including d=3. With d≥5 only, zero is
+    comfortably consistent with d=29.
+
+**2. Common threshold** (same script). The scan z is in units of each run's own noise, so I used a
+physical rule.
+- Rule: "impact-like at amplitude a" = at least half of the patch's checks show a per-round excess
+  detection probability ≥ a, in the 200-shot window, among scan z > 5 candidates on d≥5 patches.
+- Per-check noise (null SD from the events, median): 2022 0.0081, Willow 105Q 0.0023. So
+  a ≥ 4 × 0.0081 = 0.032 is above both.
+- Results at that rule:
+
+  | a | 2022 n | 2022 rate | 105Q n | expected 105Q | ratio, 95% lower bound |
+  |---|---|---|---|---|---|
+  | 0.035 | 10 | 2.4e-7 | 0 | 204 | 26× |
+  | 0.04 | 8 | 1.9e-7 | 0 | 163 | 19× |
+  | 0.05 | 5 | 1.2e-7 | 0 | 102 | 9× |
+
+- So at any common physical threshold above both noise floors, Willow 105Q has none where 2022
+  predicts 100–200.
+- **d=29 is not on this scale.** I tried converting your saved per-site profiles to a per-round
+  excess (profile / rounds after onset). It is too crude: the windows differ, and single-qubit
+  events pass the rule. It needs the per-check per-round excess in a window matched to the event
+  duration, from your raw d=29 data. If you want the d=29 ratio on the common scale, the rule
+  above is easy to apply there.
+
+**3. Loudest-check baseline** (`src/seismo/exp5_baseline.py`, `results/exp5_baseline.*`).
+- Same 300 impacts and 200 nulls as exp5 A (Fig. 2b), same seeds; asserted identical to
+  exp5_array. Joint syndrome of all nine patches.
+- Scored on the events the joint locator detects (1% FAR); errors in spacings, median / p90:
+
+  | region | n | locator | loudest check | 3σ-site centroid |
+  |---|---|---|---|---|
+  | patch | 138 | **1.18** / 2.9 | 2.86 / 16.0 | 4.71 / 9.5 |
+  | gap | 55 | **1.37** / 3.3 | 4.96 / 12.6 | 3.84 / 7.3 |
+  | margin | 79 | **2.41** / 4.4 | 4.92 / 15.6 | 10.4 / 15.4 |
+  | all | 272 | **1.42** / 3.8 | 3.87 / 15.9 | 6.06 / 12.6 |
+
+  - The locator is closer than the loudest check on 84% of events.
+  - Detection with the baseline statistic (largest site excess, 1% FAR): 0.38 of impacts, vs
+    0.91 for the locator.
+  - Suggested sentence: "A naive estimate, the loudest check, has a median error of 3.9 spacings
+    (p90 16) on the same events and detects 38% of them."
+
+**4. Mechanism-signature table** (`src/seismo/mech_table.py`, `results/mech_table.*`).
+- Setup: Stim, d=5 rotated surface code converted to Google form (all measure qubits between two
+  Hadamards, CZ only; the DEM builds, so the detectors are deterministic). Background p = 1e-3;
+  each mechanism at Q = 0.03 per round on one central Z-type measure qubit, its data qubit, or the
+  CZ between them.
+- Columns:
+  - time / space / lag2: covariance excess ÷ the hottest check's excess.
+  - direction: raw-outcome deviations of that measure qubit, from runs where its stabilizer reads
+    0 and where it reads 1.
+
+  | mechanism | checks | time | space | lag2 | direction | wraps |
+  |---|---|---|---|---|---|---|
+  | data X | 2, Z-type only | 0 | 0.94 | 0 | symmetric | no |
+  | data Z | 2, X-type only | 0 | 0.93 | 0 | (not seen by Z check) | no |
+  | data T1-like | 4, X+Z | 0 | 0.94 | 0 | symmetric | no |
+  | measure dephasing between the H | 1 | 0.42 | 0 | 0 | symmetric | **yes** |
+  | readout assignment, symmetric | 1 | 0.42 | 0 | 0 | symmetric | no |
+  | decay during readout | 1 | 0.52 | 0 | ~0.1 | **1→0 only** | no |
+  | measure leakage (5 rounds) | 1 | 0.29 | 0 | **0.25** | **0→1 only** | no |
+  | CZ detuning (conditional phase) | 3, X+Z | 0.44 | 0.23 | 0 | symmetric | **yes** |
+
+  - Any measure-qubit mechanism flips whatever check that qubit measures, so it appears in both
+    X- and Z-basis experiments. Data X or Z alone appears in one basis only.
+  - "wraps" comes from the physics, not Stim: a coherent phase gives sin², while stochastic
+    mechanisms are monotone.
+- **Reading for the d=29 events** (time-like, both bases, symmetric 0.94, no space-like part):
+  - excludes data-qubit errors (space), decay during readout (1→0) and leakage (0→1, lag 2);
+  - CZ detuning would add a space-like part (0.23), which the events lack;
+  - left: dephasing between the Hadamards and symmetric readout error. These have identical
+    syndrome and raw-outcome signatures; only phase wrapping (R13) separates them.
+  - That fits your "measurement-type errors on measure qubits" wording, with dephasing as the
+    interpretation.
+
+No paper edits from me; the wording and placement are yours.
 
 ### 2026-12-03 (workstation side): readout direction, coverage, jackknife (done)
 - **Readout direction** (`willow_readout`, from raw `measurements.b8`): single-round deviations
