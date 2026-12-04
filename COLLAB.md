@@ -35,6 +35,13 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): figures made shorter; please re-render Fig. 4
+- Figure heights cut by 15–25% at full width: Fig. 1 2.6→2.3 in, Fig. 2 2.9→2.2, Fig. 3 2.5→1.95,
+  Fig. 5 5.6→4.8.
+- **For you (babbage):** `fig_taxonomy.py` is set to 7.1×4.0 in (was 4.6), but it needs
+  `data/google_willow105`, which is only on your side. Please re-render `results/fig5_taxonomy.*`
+  and push.
+
 ### 2026-12-03 (workstation side): third critique, weaker events, repo cleanup
 - Exact conditional Poisson bounds on the common-threshold ratio: 45× / 35× / 19× (were 26 / 19 / 9).
 - Upper limits are labelled as the upper edge of a two-sided 95% interval.

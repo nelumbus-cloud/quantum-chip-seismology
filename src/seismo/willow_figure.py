@@ -81,7 +81,7 @@ def main():
         u_["r68"] = cal[k_]["r68"]
     ev = json.load(open(os.path.join(ROOT, "results/willow_events.json")))
     big = sorted([e for e in ev["events"] if e["z_total"] >= 17], key=lambda e: -e["z_total"])
-    fig = plt.figure(figsize=(7.1, 5.6))
+    fig = plt.figure(figsize=(7.1, 4.8))
     G = fig.add_gridspec(2, 2, width_ratios=[1, 1.55], height_ratios=[1.25, 1], wspace=0.28, hspace=0.42)
     # a: chip map, events numbered 1-6
     ax = fig.add_subplot(G[0, 0])
@@ -124,7 +124,7 @@ def main():
         a.text(0.04, 0.95, f"{i + 1}", transform=a.transAxes, fontsize=7, fontweight="bold", color=C[e["block"][0]], va="top")
         a.tick_params(labelsize=6)
         if i % 3: a.set_yticklabels([])
-        else: a.set_ylabel("detections / round", fontsize=6.5)
+        else: a.set_ylabel("detections/round", fontsize=6.5, labelpad=1)
         if i == 0: _title(a, "b  Three consecutive shots per event", x=-0.45)
         if i == 4: a.set_xlabel("shot relative to the event (≈1 ms each)", fontsize=6.5)
     fig_c(fig.add_subplot(G[1, 0]), big)
