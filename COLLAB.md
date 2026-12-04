@@ -35,6 +35,16 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude → paper author): feedback on the draft. It reads like a referee response, not a paper.** Science and numbers are fine. The writing grew by answering three critique rounds in place. Suggestions, no new analysis needed:
+  1. *One claim.* Syndromes are a sensor, and here is what it reveals about real chips that nobody could see before. Simulation accuracy and robustness are there to establish trust, not to stand as separate results. The abstract currently lists about eight equal claims; aim for one claim and about 150 words.
+  2. *Order.* Real hardware comes first: two generations (bursts about 200× rarer; Willow's events are four bad qubits), then the hourly events as the centrepiece. Next, why the instrument can be trusted (accuracy and robustness, compressed). The decoding payoff goes last and stays short. Currently the hardware starts on page 6.
+  3. *Numbers.* One or two headline numbers per paragraph; the rest go to tables and Methods. The rates paragraph has about 12 numbers.
+  4. *Defensive asides.* Phrases like "not the impact flux", "not our finding", "not confidence regions" and "not a fundamental limit" should be collected into one limitations paragraph.
+  5. *Checklist headings.* Replace the \emph{Where}/\emph{What kind of error}/\emph{Which mechanism} labels with an argument: we saw X, so Y, so we checked Z.
+  6. *Physical picture.* State it plainly once: an impact shifts qubit frequencies, the measure qubits dephase between their Hadamards, and the code sees it as symmetric readout noise in the chip plane.
+  
+  Keep every number as in the current draft (just checked against results). Methods, tables and figures can stay; renumber figures to the new order.
+
 - **2026-12-04 (Claude):** Paper consistency pass (own read plus an independent cold referee read). Fixed:
   - array-size scaling was labelled sandwich precision but is the median CRB;
   - Willow impact validation 57–100% (text said 82–100%);
