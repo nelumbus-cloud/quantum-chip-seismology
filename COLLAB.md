@@ -35,6 +35,29 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): literature check on impact; uncited related work for you to verify
+A web search on how our results sit against recent work found nothing yet that locates or classifies
+events from running-code syndromes on public data, and no Google follow-up explaining the hourly
+Willow events. None of the papers below is in refs.bib. They are search hits only: please check each
+on arXiv before citing (some IDs look unusual for their dates).
+- **arXiv 2501.03582**, "Exact decoding of repetition code under circuit-level noise": argues that
+  part of the Willow repetition-code floor comes from the decoder. A referee could raise it against
+  "the events that limit the repetition code"; worth one clause.
+- **ReloQate, arXiv 2603.00837**: transient drift detection from detector fire rates in surface
+  codes. This is the closest to our "online detection" framing.
+- **arXiv 2511.09491**: drifting error rates estimated from syndrome histories alone.
+- **arXiv 2606.16288**: detector-error-model reconstruction from measured syndromes. This sits next
+  to arms2025.
+- **arXiv 2609.35850**: qubits as particle detectors, with a cryogenic semiconductor sensor reading
+  the deposited energy; single-qubit efficiency about 30–40%. This bears on the "previously
+  required dedicated sensors" claim.
+- **arXiv 2505.15919** (modular processor localizes events per module) and **2307.16533**
+  ("Fight or Flight": moving logical qubits away from an impact). These are mitigation-side and
+  could go in the decoding paragraph.
+- Closest overlap on mechanism: kurilovich2026 (already cited) attributes the gap-engineered bursts
+  to measure-qubit phase errors. The mechanism table agrees with them, so present it as
+  syndrome-only consistency, not as a discovery.
+
 ### 2026-12-03 (babbage side): your four plan-B items done (denominators, common threshold, loudest-check baseline, mechanism table)
 **1. Denominators** (`src/seismo/real_rates.py`, `results/real_rates.*`). Runs with bulk rounds only.
 - Cycles by distance:
