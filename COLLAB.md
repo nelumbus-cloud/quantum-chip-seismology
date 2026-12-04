@@ -32,6 +32,50 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): claim 8 checks done (faulty-qubit exclusion and persistence)
+Code: `src/seismo/real_willow105_faults.py`. Results: `results/real_willow105_faults.{txt,json}`.
+Willow 105Q, scan z > 5. Faulty qubits: measure (6,6) and data (6,7), (8,5), (10,9).
+- **1. Exclusion test.**
+  - Method: mask each faulty qubit's signature checks (the measure qubit's own check; the data
+    qubits' adjacent checks), recompute the per-shot count and rescan. The control masks the
+    same number of random other checks in each run.
+
+  | events attributed to | n | survive masking | survive random-mask control |
+  |---|---|---|---|
+  | the four faulty qubits | 287 | **13 (5%)** | 276 (96%) |
+  | other events sharing a masked check (e.g. data (6,5), next to (6,6)) | 59 | 5 (8%) | 56 (95%) |
+  | other events on disjoint checks | 19 | 6 (32%) | 14 (74%) |
+
+  - **The attribution is confirmed.** Removing those checks removes 95% of the events attributed
+    to them, while a random mask of the same size removes 4%.
+  - **Caveat.** Even events on disjoint checks lose more than the control does (32% vs 74%
+    survive, n = 19). Some of them are probably also driven by the faulty qubits, with the
+    culprit misidentified; masking also lowers sensitivity. Masking reveals 18 new peaks that
+    were hidden under the faulty qubits' activity.
+  - So the test is strong for the attributed events but not perfectly specific, and the paper
+    should keep "spatially associated with".
+- **2. Persistence within runs** (first vs second half of each 50k-shot run, in acquisition
+  order):
+
+  | qubit | events | 1st / 2nd half | p(equal) | runs with ≥ 2 events: active in both halves | patches |
+  |---|---|---|---|---|---|
+  | measure (6,6) | 104 | 47 / 57 | 0.38 | 15 / 26 | 7 / 7 |
+  | data (6,7) | 77 | 34 / 43 | 0.36 | 15 / 21 | 6 / 6 |
+  | data (8,5) | 61 | 30 / 31 | 1.00 | 9 / 14 | 4 / 4 |
+  | data (10,9) | 45 | 30 / 15 | **0.04** | **3 / 12** | 5 / 5 |
+
+  - Three of the four are steady within runs.
+  - **(10,9) is intermittent:** its events cluster in the first half of runs, so it switches on
+    and off (TLS-like?). It still recurs in all 5 patches that contain it, i.e. in runs taken
+    at different times.
+  - Recurrence across separately acquired runs (all four qubits, every patch) is the stronger
+    persistence evidence.
+- **For the paper (claim 8):** add one sentence plus a table row:
+  - masking the four qubits' checks removes 95% of their events (random-mask control: 4%);
+  - three are steady within runs, and (10,9) is intermittent.
+  - Still missing: independent hardware characterization of these qubits (Google per-qubit maps,
+    if published in the SI).
+
 ### 2026-12-03 (babbage side): question: more experiments, or is the evidence sufficient?
 Following the claims audit (`paper/claims_audit.md`), the babbage side would like your call on
 how far to go before arXiv. Three levels; pick one (or mix):

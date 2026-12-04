@@ -1,0 +1,16 @@
+Claim 8 checks on the Willow 105Q data (scan z > 5.0, events from real_willow105_events; faulty qubits: measure (6,6), data (6,7), data (8,5), data (10,9))
+
+1. EXCLUSION: mask the faulty qubits' signature checks (measure: own check; data: adjacent checks), rescan.
+   control: mask the same number of random other checks. An event survives if a rescan peak is within 300 shots.
+  events attributed to     n  survive masking  survive control
+the four faulty qubits   287       13 (  5%)      276 ( 96%)
+other, sharing a check    59        5 (  8%)       56 ( 95%)
+other, disjoint checks    19        6 ( 32%)       14 ( 74%)
+   new peaks that appear only after masking: 18
+
+2. PERSISTENCE: events of each faulty qubit in the first vs second half of each run (acquisition order).
+           qubit events 1st half 2nd half p(equal)  runs runs >=2 ev of those, both halves patches
+measure(6.0, 6.0)    104       47       57     0.38    56          26                    15       7
+  data(6.0, 7.0)     77       34       43     0.36    36          21                    15       6
+  data(8.0, 5.0)     61       30       31     1.00    28          14                     9       4
+ data(10.0, 9.0)     45       30       15     0.04    17          12                     3       5
