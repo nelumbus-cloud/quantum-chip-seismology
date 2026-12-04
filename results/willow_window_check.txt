@@ -1,0 +1,42 @@
+Window-dilution check of the common-threshold count (>= half of checks with per-round excess >= 0.035, scan z >= 5), full pipeline on injected 2022-like impacts.
+Impacts: power-law footprint, amp (0.05, 0.1, 0.2), lambda (3.0, 6.0) pitches, 30 per cell, random centre.
+
+2022 decay (1/e, shots) of strong impact-like/two-fault events vs rounds per shot:
+   T =  3: median   133 shots (n = 4)
+   T =  5: median   140 shots (n = 2)
+   T =  7: median    99 shots (n = 1)
+   T =  9: median   102 shots (n = 1)
+   T = 11: median   130 shots (n = 1)
+   T = 13: median   109 shots (n = 3)
+   T = 15: median   107 shots (n = 1)
+   T = 17: median   106 shots (n = 3)
+   T = 19: median   137 shots (n = 7)
+   T = 21: median   109 shots (n = 7)
+   T = 23: median   111 shots (n = 4)
+   T = 25: median   132 shots (n = 5)
+   T = 50: median   134 shots (n = 4)
+
+                      data    T scenario    tau | detected  counted   counted by (amp, lam)
+code_bZ_d25_r50_center_5_5   25      ref  140.0 |     1.00     0.96   0.73 1.00 1.00 1.00 1.00 1.00
+_code_bX_d5_r25_center_5_5   25      ref  140.0 |     1.00     0.93   0.60 1.00 1.00 1.00 1.00 1.00
+         d5_at_q4_7/X/r130  130    worst  117.5 |     1.00     0.97   0.83 1.00 1.00 1.00 1.00 1.00
+         d5_at_q4_7/X/r130  130    equal  120.0 |     1.00     0.94   0.67 1.00 1.00 1.00 1.00 1.00
+         d5_at_q4_7/X/r130  130       ms    7.0 |     0.99     0.00   0.00 0.00 0.00 0.00 0.00 0.00
+         d5_at_q4_7/X/r250  250    equal  120.0 |     1.00     0.97   0.80 1.00 1.00 1.00 1.00 1.00
+         d5_at_q4_7/X/r250  250       ms    3.6 |     0.87     0.00   0.00 0.00 0.00 0.00 0.00 0.00
+         d5_at_q4_7/X/r250  250    worst   61.1 |     1.00     0.84   0.10 1.00 0.97 1.00 1.00 1.00
+          d5_at_q4_7/X/r50   50    worst  305.5 |     1.00     1.00   1.00 1.00 1.00 1.00 1.00 1.00
+          d5_at_q4_7/X/r50   50    equal  120.0 |     1.00     0.97   0.80 1.00 1.00 1.00 1.00 1.00
+          d5_at_q4_7/X/r50   50       ms   18.2 |     1.00     0.00   0.00 0.00 0.00 0.00 0.00 0.00
+         d7_at_q6_7/X/r130  130    worst  117.5 |     1.00     0.89   0.37 1.00 0.97 1.00 1.00 1.00
+         d7_at_q6_7/X/r130  130    equal  120.0 |     1.00     0.91   0.47 1.00 0.97 1.00 1.00 1.00
+         d7_at_q6_7/X/r130  130       ms    7.0 |     0.91     0.00   0.00 0.00 0.00 0.00 0.00 0.00
+         d7_at_q6_7/X/r250  250    equal  120.0 |     1.00     0.86   0.20 1.00 0.97 1.00 1.00 1.00
+         d7_at_q6_7/X/r250  250       ms    3.6 |     0.67     0.00   0.00 0.00 0.00 0.00 0.00 0.00
+         d7_at_q6_7/X/r250  250    worst   61.1 |     1.00     0.69   0.00 0.67 0.50 1.00 1.00 1.00
+
+2022 reference counting efficiency (pooled): 0.94
+   equal: Willow efficiency (cycle-weighted) 0.94; corrected ratio lower bound 46x (uncorrected 45.7x)
+   worst: Willow efficiency (cycle-weighted) 0.90; corrected ratio lower bound 44x (uncorrected 45.7x)
+      ms: Willow efficiency (cycle-weighted) 0.00; corrected ratio lower bound 0x (uncorrected 45.7x)
+   d>=5 Willow cycles: 8.52e+08 (real_rates: 8.52e+08)

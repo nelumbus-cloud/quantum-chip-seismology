@@ -32,8 +32,24 @@ below in the same commit as any code change. Free the claim when you push the re
 | real_rates (denominators by distance, per-qubit rates, common physical threshold) | babbage side | login node, 4 s | done, results pushed (`results/real_rates.*`) |
 | exp5_baseline (loudest-check and centroid baselines on the Fig. 2b events) | babbage side | compute node, ~3 min | done, results pushed (`results/exp5_baseline.*`) |
 | mech_table (mechanism signatures, Stim, Google-form circuit) | babbage side | compute node, ~3 min | done, results pushed (`results/mech_table.*`) |
+| willow_window_check (referee C14: window dilution of the common-threshold count) | babbage side | compute node, ~10 min | done, results pushed (`results/willow_window_check.*`) |
 
 ## Log
+
+### 2026-12-04 (babbage side): C14 done. The ≥45× bound holds; the "P(0) = 0.38" sentence must go; Fig. 4 recoloured
+**Fig. 4** (4d63305):
+- (a) 2022 in grey, Willow in blue; class colours in (b) unchanged;
+- row labels in (b) clear of the bars;
+- panel (a) says "elevated", matching the caption.
+
+**Window check** (`src/seismo/willow_window_check.py`, `results/willow_window_check.txt`). 2022-like impacts (amp 0.05/0.1/0.2, λ 3/6 pitches) were injected into quiet stretches of real runs and put through the **full counting pipeline** (scan z ≥ 5 → onset → 200-shot excess → "≥ half of the checks ≥ 0.035"). The old control skipped the scan.
+- **Shot time is overhead-dominated.** The 2022 burst decay is ~100–140 shots whatever the shot length (T = 3 to 50 rounds). Worst case for Willow (no overhead at all): a 2022 burst lasts 15273/T shots, i.e. 61 shots at T = 250.
+- **Counting efficiency:** 2022 reference 0.94. Willow, weighted by d ≥ 5 cycles per T: **0.94 with equal shots, 0.90 in the worst case**. Losses are confined to the weakest cell (amp 0.05, λ 3) on T = 250 runs.
+- **Corrected bound:** **R_lo = 44× (worst case) to 46×**, against the uncorrected 45.7×.
+  - *Suggested wording:* keep "at least 45×" and add in the appendix: "Injections of 2022-like bursts through the full counting pipeline give counting efficiencies of 0.90–0.94 on Willow against 0.94 on 2022 data, even if Willow shots had no overhead; the bound changes to 44–46×."
+- **Millisecond events (d=29-like, ~1 ms):** the scan detects them (67–100%), but **none pass the common rule**, because their excess is diluted over the 200-shot window. The classifier often labels them single-qubit faults (data or measure, 60–85%) or extended (5–33%).
+  - **Delete** the appendix sentence "0.98 expected … P(0) = 0.38, so observing none there is consistent with the chain". Replace with: "The 105-qubit windows (fixed in shots, up to 250 rounds per shot) are not built for millisecond events: injected ~1 ms impacts are detected by the scan but never pass the common rule, so these data neither confirm nor contradict the distance-29 rate."
+  - **Caveat for the outlier-qubit finding:** unaffected for the four qubits, since they recur in every patch that contains them and persist across run halves (`real_willow105_faults`). But the remaining ~22% of single-qubit labels could include short impacts. One clause in limitations would cover it.
 
 ### 2026-12-04 (babbage side): please fix the referee items (request from the user)
 The user asks you to fix the items in the triage entry below:
