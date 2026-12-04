@@ -88,7 +88,7 @@ qubit. **No extra hardware:** the sensor is the error correction the machine alr
   detuning a space-like part (~0.23 of the time-like one). The events show none of these. Left:
   dephasing between the Hadamards and symmetric readout misassignment, which share syndrome and
   raw-outcome signatures. The flip direction is symmetric in the weakly hit checks too (ratio
-  1.13, vs 1.05 in the hottest checks). Raw outcomes cannot test for over-rotation (p > ½), because
+  0.99, vs 1.07 in the hottest checks). Raw outcomes cannot test for over-rotation (p > ½), because
   background data-qubit flips change a check's ideal outcome mid-shot.
 - **Early vs late:** centres fitted to the first and second 500 rounds after onset agree within the
   envelope for five events; one (Z_90) moves 3.4 pitches against a 1.8-pitch envelope, as a footprint
