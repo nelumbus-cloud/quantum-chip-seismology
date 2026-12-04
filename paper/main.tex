@@ -21,8 +21,8 @@
 Correlated error events limit current quantum error correction, but diagnosing them has required
 dedicated sensors. We show that the syndromes a running code already measures form a calibrated
 sensor array for its chip. Casting event diagnosis as a statistical inverse problem, we locate
-events to about one qubit spacing, within $1.2$--$1.4\times$ of the sandwich-corrected
-Cram\'er--Rao bound, with accuracy improving with array size. The estimator survives physics it
+events to about one qubit spacing, within $1.2$--$1.4\times$ of the estimator's own asymptotic
+(sandwich) precision, with accuracy improving with array size. The estimator survives physics it
 does not model, including phonon/quasiparticle transport with traps and the coherent,
 phase-wrapping frequency-shift errors of gap-engineered qubits. We apply the same pipeline to
 public data from two generations of superconducting processors. Extended bursts, frequent on 2022
@@ -73,7 +73,7 @@ classify individual correlated error events, and how well. We find that they are
 statistical limit and on real hardware. Four results support this:
 \begin{enumerate}
   \renewcommand{\labelenumi}{(\roman{enumi})}
-  \item syndromes locate events to about one qubit spacing, near the sandwich-corrected bound, and
+  \item syndromes locate events to about one qubit spacing, near the estimator's asymptotic sandwich precision, and
         a tiled chip acts as a detector array (Sec.~\ref{sec:accuracy});
   \item the estimator survives phonon/quasiparticle transport with traps and anisotropy, and the
         coherent frequency-shift errors of gap-engineered qubits (Sec.~\ref{sec:robust});
@@ -83,8 +83,12 @@ statistical limit and on real hardware. Four results support this:
   \item the hourly events of the newest generation are recovered from syndromes alone, timed,
         localized and attributed to measure-qubit dephasing (Sec.~\ref{sec:hourly}).
 \end{enumerate}
-Finally, the located event is directly useful: decoding with it lowers the logical error rate of
-burst-hit shots (Sec.~\ref{sec:payoff}).
+The main use of these results is passive chip diagnostics: separating impacts from the few faulty
+qubits behind most of the newest chip's events, with no dedicated characterization runs. As a
+bounded ceiling study, decoding with the located event lowers the logical error rate of burst-hit
+shots by 8--9\%, close to the ceiling set by perfect knowledge of the impact; that low ceiling
+is why mitigation at the chip level, not reweighting within a patch, is the larger lever
+(Sec.~\ref{sec:payoff}).
 
 \textit{Relation to prior work.} Using QEC data to characterize a device is not new: in-situ
 methods estimate static or slowly drifting error channels from syndrome statistics
@@ -98,7 +102,10 @@ estimate channels or flag anomalies; none inverts a single transient event for i
 and strength with a calibrated uncertainty, or aggregates events across a chip. Decoders that adapt
 to bursts \cite{suzuki2022q3de,bausch2024,nayak2026}, layouts and models that mitigate or quantify
 radiation-induced faults \cite{tetrisq2026,baity2026}, and threshold analyses of the surface code
-under bursts \cite{tan2026}, use or assume knowledge of an event but do not localize it.
+under bursts \cite{tan2026}, use or assume knowledge of an event but do not localize it. Correlated errors of different
+origin (radiation vs pulse-tube vibration) have been told apart by their temporal, spatial and
+spectral features in dedicated relaxation measurements with an accelerometer~\cite{binney2026};
+we infer type, position and time passively, from the syndromes of a running code.
 Localization itself has so far required added sensors: phonon-mediated position reconstruction in
 cryogenic particle detectors \cite{supercdms_pos} is the methodological ancestor of our approach,
 and qubit-based or resonator-based sensors have been proposed or built for the
@@ -130,30 +137,31 @@ the footprint, so the likelihood depends on the syndromes only through per-check
 onset (Eq.~\ref{eq:suff}), and the maximum-likelihood fit over $(\bm r_0, t_0, s, \lambda)$ is fast.
 
 Because one physical error flips several detectors, the independent-detector likelihood is a
-\emph{composite} likelihood~\cite{lindsay1988,varin2011}, and its inverse Fisher information is not a valid bound. We
-therefore compare the estimator with the Godambe (sandwich) bound $H^{-1}JH^{-1}$, with $J$ the
+\emph{composite} likelihood~\cite{lindsay1988,varin2011}, and its inverse Fisher information is not its precision. We
+therefore compare the estimator with its asymptotic Godambe (sandwich) covariance $H^{-1}JH^{-1}$, with $J$ the
 covariance of the score over full circuit-level simulations (Fig.~\ref{fig:accuracy}a). Detector
 correlations inflate the position variance by $1.8$--$2.2\times$; the locator, which also searches
-the onset, reaches an RMS error within $1.17$--$1.38\times$ of the sandwich bound for impacts on
+the onset, reaches an RMS error within $1.17$--$1.38\times$ of this sandwich precision for impacts on
 patches, on their edges, in the gaps between them and at gap crossings, with bias below $0.17$
 spacings. With the observed Hessian in place of the model Fisher information, which remains valid
-under model misspecification, the bound is 8--14\% looser and the locator is within
-$1.07$--$1.28\times$ of it. Impacts outside the array sit at the bound but are pulled about one spacing inward.
+under model misspecification, the predicted precision is 8--14\% looser and the locator is within
+$1.07$--$1.28\times$ of it. This is the estimator's own precision, not a fundamental limit: the true-model
+Cram\'er--Rao bound can only be tighter. Impacts outside the array sit at the sandwich precision but are pulled about one spacing inward.
 
 Patches share a substrate, so a tiled chip is one detector array (Fig.~\ref{fig:accuracy}b). On a
 $3\times3$ array of distance-7 patches, with the same impacts and a 1\% false-alarm rate,
 inverting all patches' syndromes jointly instead of one patch's raises detection from 34\% to 91\%
 and cuts the median error from $5.9$ to $1.4$ spacings. Impacts in the uninstrumented gaps between
 patches are located to $1.4$ spacings (one patch: $4.5$), and impacts outside the array to $2.4$
-(one patch: $15$). The bound keeps improving with array size, from $5.9$ spacings for one patch to
+(one patch: $15$). The sandwich precision keeps improving with array size, from $5.9$ spacings for one patch to
 $1.4$ ($3\times3$) and $1.1$ ($4\times4$). Lower physical error rates help most for weak events: the
-bound for a weak burst halves from $p_0=3\times10^{-3}$ to $10^{-4}$.
+predicted error for a weak burst halves from $p_0=3\times10^{-3}$ to $10^{-4}$.
 
 \begin{figure*}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{fig2_accuracy.pdf}
 \caption{\textbf{Accuracy.} (a) RMS position error of the locator (circles) against the
-independent-detector Cram\'er--Rao bound (bars) and the sandwich bound (diamonds), 200
+independent-detector Cram\'er--Rao bound (bars) and the asymptotic sandwich precision (diamonds), 200
 circuit-level shots per impact position on a $3\times3$ chip of distance-7 patches. (b) Median
 error for 300 random impacts, located from the central patch's syndromes alone or from all nine
 patches jointly, by impact region. Detection probability at a 1\% false-alarm rate rises from 41\%
@@ -251,7 +259,11 @@ extended. On the newer generation, the 105-qubit surface-code data contain no ex
 379 candidates, where the 2022 rate would predict about 200. Per cycle, extended events occur at
 $\gtrsim1\times10^{-7}$ on 2022 hardware (11 in $1.1\times10^8$ cycles, a lower bound because of the
 higher background) and at $1.2\times10^{-9}$ on the Willow chain (23 in $2\times10^{10}$): about $90\times$
-fewer, before correcting for the different areas the codes cover. The 105-qubit candidates are
+fewer, before correcting for the different areas the codes cover. Six of the chain's 23 are large
+($\geq17\sigma$; the next is $15\sigma$) and are analyzed in Sec.~\ref{sec:hourly}; the other 17
+are weaker ($8$--$15\sigma$) and light fewer checks ($11$--$32\%$ against $32$--$71\%$). The
+classifier calls no injected single fault extended ($0/120$), so we count them as weaker
+impact-like events, about three per hour, but do not test their mechanism one by one. The 105-qubit candidates are
 nearly all single-qubit faults. Four qubits account for 78\% of them: measure qubit (6,6), its
 neighbouring data qubit (6,7), and data qubits (8,5) and (10,9). Each recurs in every patch that
 contains it (7, 6, 4 and 5 patches). Willow's zero is not a sensitivity effect: on its lower background the
@@ -312,8 +324,11 @@ deliberately unmodelled physics (per-qubit response spread, 3:1 anisotropy, phas
 real quiet shots of the same data and refitting them exactly as the real events: uncalibrated
 quasi-likelihood regions are overconfident (nominal 68\% regions cover the truth in only
 16--43\% of injections), because the dominant error is bias from unmodelled footprint shape, not
-noise. On these injections the median position error is $0.3$--$1.4$ pitches and the 90th
-percentile $1.2$--$3.5$. With calibrated regions, three events are localized (68\% radius $0.8$,
+noise, and no single effect is responsible: even with the exact footprint the nominal 68\% region
+covers 43\%, with response spread alone 33\%, wrapping 30\% and anisotropy 21\%. We therefore
+quote empirically calibrated localization envelopes under this specified ensemble of
+misspecifications, not confidence regions. On these injections the median position error is $0.3$--$1.4$ pitches and the 90th
+percentile $1.2$--$3.5$. With calibrated envelopes, three events are localized (68\% radius $0.8$,
 $1.8$ and $3.3$ pitches) and three are too broad for the sparse chain to localize; the largest is
 nearly chip-wide. No single check drives any position: refitting with any one check, or any two
 adjacent checks, left out never moves a centre outside its region. In all six, checks far apart along the
@@ -407,7 +422,8 @@ together with their mechanism. The same per-check counts that drive the estimato
 accumulated beside the decoder in real time: one addition per check per round, which takes a few
 microseconds per round for 432 checks even in unoptimised single-core Python and would be trivial in
 the decoder's hardware. The full inversion runs offline, in minutes per event on one core, against
-events that arrive about hourly.
+events that arrive about hourly; this is the cost of an unoptimised exhaustive grid search in
+Python, not of the inverse problem, and a coarser grid scales it down in proportion.
 
 Aggregating events turns diagnostics into maps. In simulation, a tiled chip detects and locates
 a weak localized source of events (a contamination speck or an injected fault) against background,

@@ -32,7 +32,7 @@ def fig2():
     fig, (a, b) = plt.subplots(1, 2, figsize=(7.1, 2.9), gridspec_kw=dict(width_ratios=[1.35, 1], wspace=0.55))
     names = [r["name"].replace(" (middle)", "\n(middle)") for r in rows]
     y = np.arange(len(rows))[::-1]
-    for key, col, lab, mk in (("naive", fs.GREY, "naive bound", "|"), ("sandwich", fs.DARK, "sandwich bound", "D"),
+    for key, col, lab, mk in (("naive", fs.GREY, "naive CRB", "|"), ("sandwich", fs.DARK, "sandwich precision", "D"),
                               ("rmse", fs.BLUE, "locator RMSE", "o")):
         a.scatter([r[key] for r in rows], y, color=col, marker=mk, s=28 if mk != "|" else 80, zorder=3, label=lab,
                   lw=1.4 if mk == "|" else 0)
@@ -40,7 +40,7 @@ def fig2():
         a.plot([r["sandwich"], r["rmse"]], [yy, yy], color=GRID, lw=2.5, zorder=1, solid_capstyle="round")
     a.set_yticks(y); a.set_yticklabels(names); a.set_xlabel("RMS position error (qubit spacings)")
     a.set_xlim(0, 3); a.legend(loc="center right", bbox_to_anchor=(1.0, 0.42), fontsize=6.8); a.tick_params(axis="y", length=0)
-    title(a, "a  Achieved error vs bounds, per impact position")
+    title(a, "a  Achieved error vs predicted precision, per impact position")
     txt = open(R("exp5_array.txt")).read()
     reg = {m.group(1): tuple(map(float, m.groups()[1:])) for m in re.finditer(
         r"^\s*(patch|gap|margin)\s+\d+\s+\|\s+([\d.]+)\s+([\d.]+)\s+[\d.]+\s+\|\s+([\d.]+)\s+([\d.]+)", txt, re.M)}

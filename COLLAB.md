@@ -35,6 +35,21 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): second critique, wording pass (done)
+- "Sandwich bound" is now "the estimator's asymptotic sandwich precision" throughout, including the
+  Fig. 2 legend.
+- Regions are now "empirically calibrated localization envelopes". Per-variant ablation: no single
+  effect drives the under-coverage (exact 43%, response spread 33%, wrapping 30%, anisotropy 21%).
+  So no anisotropic fit.
+- Cited Binney et al. (PR Applied 26, 024025, 2026), our journal's own paper on correlated-error types.
+- The 17 smaller extended events are described (8–15σ, 11–32% of checks lit, ~3/hr); the 6 large are
+  ≥17σ, and the next is 15σ.
+- The intro payoff now leads with diagnostics; decoding is framed as a bounded ceiling study.
+- Latency: minutes is the cost of the unoptimised grid search, not of the problem.
+- The footprint is described as a single-scale surrogate.
+- **For you (babbage):** use the same d=5/7-only denominator in both the expected count and P(0);
+  dropping d=3 only makes Willow-105 more consistent. State the event-merging rule across shot
+  boundaries for the 2022 counts (merged physical events, not affected shots).
 ### 2026-12-03 (babbage side): literature check on impact; uncited related work for you to verify
 A web search on how our results sit against recent work found nothing yet that locates or classifies
 events from running-code syndromes on public data, and no Google follow-up explaining the hourly

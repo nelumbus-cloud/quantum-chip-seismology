@@ -56,7 +56,10 @@ with one of two footprint families,
   \label{eq:footprint}
 \end{equation}
 $F_{\exp}$ is the phenomenological profile of earlier burst studies.  $F_{\rm pow}$ has the
-$r^{-2}$ tail of ballistic phonon flux spreading in two dimensions.  The susceptibility
+$r^{-2}$ tail of ballistic phonon flux spreading in two dimensions. Both are smooth single-scale
+surrogates, not transport laws: the estimator is tested against full transport with traps and
+anisotropy (Sec.~\ref{sec:robust}) and against phase-wrapped footprints, and does not rely on
+either form.  The susceptibility
 $\chi\ge0$ is a \emph{local gain}: phonon traps have $\chi<1$ and defective regions $\chi>1$
 (default $\chi\equiv1$).  Measured bursts relax over $\sim\!10^4$ rounds, so $\tau\gg T$ is the
 realistic regime, and within one shot the burst is a step in time.  We implement
@@ -197,7 +200,7 @@ $\phi$ replaces $F(|\bm r_j-\bm r_0|)$ by its mean along the segment, with param
 $(x_c,y_c,\phi,L,s,\lambda)$.  The bound is evaluated with $N_j=N_j(t_0)$ at the true onset,
 so it treats the onset as known.
 
-\subsection{Composite likelihood and the sandwich bound}
+\subsection{Composite likelihood and the sandwich precision}
 \label{sec:sandwich}
 
 The likelihood~\eqref{eq:binom} treats the per-site counts as independent binomials.  Real
@@ -206,7 +209,7 @@ measurement error flips the same check in two consecutive rounds.  Eq.~\eqref{eq
 therefore a \emph{composite} likelihood, and its inverse Fisher information~\eqref{eq:crb} need not
 bound the estimator.  The forward model is also misspecified (a depolarizing amplitude $A$ maps to a
 detector-level strength $s\ne A$), so the fit converges to a pseudo-true parameter $\bm\vartheta^\star$
-rather than to the truth.  The appropriate bound is the inverse Godambe information
+rather than to the truth.  The estimator's asymptotic covariance is the inverse Godambe information
 \begin{equation}
   \begin{aligned}
   \bm V &= \bm H^{-1}\bm J\,\bm H^{-1},\\
@@ -220,16 +223,17 @@ $s^\star$ from the pooled fit with position and $\lambda$ at their true values, 
 per-shot scores at $\bm\vartheta^\star$ by central differences; $\bm J$ is their sample covariance.
 For $\bm H$ we use both the model Fisher information~\eqref{eq:fisher} at $\bm\vartheta^\star$ and the
 mean observed Hessian $-\overline{\nabla^2\ell_m}$ over the same shots.  The second stays valid under
-misspecification.  The position block of $\bm V$ gives the sandwich bound
+misspecification.  The position block of $\bm V$ gives the sandwich precision
 $\sqrt{\operatorname{tr}\bm V_{\bm r_0}}$, and $\operatorname{tr}\bm V_{\bm r_0}/
 \operatorname{tr}\bm C_{\bm r_0}$ is the variance inflation due to detector correlations.  The
 locator itself is run on the same shots with the onset free, so the comparison is conservative for
 the locator.  For a two-dimensional Gaussian error, the median radial error is $0.83$ times the RMS
 radial error; we compare RMS with RMS throughout.
-For the five interior positions the observed-Hessian bound is $0.79$--$0.96$ spacings (model
+For the five interior positions the observed-Hessian precision is $0.79$--$0.96$ spacings (model
 Fisher: $0.73$--$0.85$), and the achieved RMS error is $1.07$--$1.28$ (model Fisher: $1.17$--$1.38$)
-times the bound. For impacts outside the array the observed Hessian is ill-conditioned, because the
-estimator is pulled inward (bias $1.1$ spacings); there we quote the model-Fisher bound only.
+times that precision. It is the asymptotic precision of this estimator, not a fundamental
+limit. For impacts outside the array the observed Hessian is ill-conditioned, because the
+estimator is pulled inward (bias $1.1$ spacings); there we quote the model-Fisher value only.
 
 \subsection{Inference across events}
 \label{sec:population}

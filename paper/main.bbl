@@ -6,7 +6,7 @@
 %Control: page (0) single
 %Control: year (1) truncated
 %Control: production of eprint (0) enabled
-\begin{thebibliography}{42}%
+\begin{thebibliography}{43}%
 \makeatletter
 \providecommand \@ifxundefined [1]{%
  \@ifx{#1\undefined}
@@ -319,6 +319,37 @@
   error bursts},\ }\href@noop {} {\bibfield  {journal} {\bibinfo  {journal}
   {Phys. Rev. A}\ }\textbf {\bibinfo {volume} {113}},\ \bibinfo {pages}
   {022450} (\bibinfo {year} {2026})}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Binney}\ \emph {et~al.}(2026)\citenamefont {Binney},
+  \citenamefont {Pinckney}, \citenamefont {Azar}, \citenamefont {Harrington},
+  \citenamefont {Jha}, \citenamefont {Li}, \citenamefont {Yang}, \citenamefont
+  {Contipelli}, \citenamefont {DePencier~Pi{\~n}ero}, \citenamefont {Gingras},
+  \citenamefont {Niedzielski}, \citenamefont {Stickler}, \citenamefont
+  {Schwartz}, \citenamefont {Grover}, \citenamefont {Hays}, \citenamefont
+  {Serniak}, \citenamefont {Formaggio},\ and\ \citenamefont
+  {Oliver}}]{binney2026}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {H.~P.}\ \bibnamefont
+  {Binney}}, \bibinfo {author} {\bibfnamefont {H.~D.}\ \bibnamefont
+  {Pinckney}}, \bibinfo {author} {\bibfnamefont {K.}~\bibnamefont {Azar}},
+  \bibinfo {author} {\bibfnamefont {P.~M.}\ \bibnamefont {Harrington}},
+  \bibinfo {author} {\bibfnamefont {S.}~\bibnamefont {Jha}}, \bibinfo {author}
+  {\bibfnamefont {M.}~\bibnamefont {Li}}, \bibinfo {author} {\bibfnamefont
+  {J.}~\bibnamefont {Yang}}, \bibinfo {author} {\bibfnamefont {F.}~\bibnamefont
+  {Contipelli}}, \bibinfo {author} {\bibfnamefont {R.}~\bibnamefont
+  {DePencier~Pi{\~n}ero}}, \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont
+  {Gingras}}, \bibinfo {author} {\bibfnamefont {B.~M.}\ \bibnamefont
+  {Niedzielski}}, \bibinfo {author} {\bibfnamefont {H.}~\bibnamefont
+  {Stickler}}, \bibinfo {author} {\bibfnamefont {M.~E.}\ \bibnamefont
+  {Schwartz}}, \bibinfo {author} {\bibfnamefont {J.~A.}\ \bibnamefont
+  {Grover}}, \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont {Hays}},
+  \bibinfo {author} {\bibfnamefont {K.}~\bibnamefont {Serniak}}, \bibinfo
+  {author} {\bibfnamefont {J.~A.}\ \bibnamefont {Formaggio}},\ and\ \bibinfo
+  {author} {\bibfnamefont {W.~D.}\ \bibnamefont {Oliver}},\ }\bibfield  {title}
+  {\bibinfo {title} {Distinguishing types of correlated errors in
+  superconducting qubits},\ }\href {https://doi.org/10.1103/j235-47t6}
+  {\bibfield  {journal} {\bibinfo  {journal} {Phys. Rev. Appl.}\ }\textbf
+  {\bibinfo {volume} {26}},\ \bibinfo {pages} {024025} (\bibinfo {year}
+  {2026})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Anderson}(2014)}]{supercdms_pos}%
   \BibitemOpen
   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.~J.}\ \bibnamefont
