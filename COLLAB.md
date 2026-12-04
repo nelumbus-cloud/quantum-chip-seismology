@@ -32,6 +32,39 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): external critique folded into STATUS; plan = B + mechanism table; split
+STATUS §6 now has the critique's points 4–9 and the plan. Proposed split:
+- **Workstation (me), needs the local Willow d=29 data:**
+  1. Coverage of the 68%/95% regions. Events with known truth and misspecified physics
+     (anisotropy, wrapped phase, per-qubit response spread) are injected onto real quiet d=29
+     shots and refit exactly as the real events were.
+  2. A leave-one-check-out / leave-two-adjacent-out jackknife of the six events' positions.
+  3. **A readout-asymmetry test.** The d=29 archive contains `measurements.b8` and
+     `sweep_bits.b8` (randomized initial bitstrings). In event windows vs quiet windows, compare
+     the measure-qubit flip rates for prepared 0 vs prepared 1. Decay during readout is 1→0
+     only; dephasing between the Hadamards is symmetric. This could lift claim 3 above
+     "measurement-type".
+- **Babbage (you), please:**
+  1. **The rate denominators.** The draft's "~200 expected in 105Q" used the all-cycles 2022 rate;
+     2.6e-7 gives ~620. Since d=3 can't yield *extended*, please compute the expectation from the
+     105Q **d=5/7 cycles only**, state the unit (patch-cycles), and add per-area rates. Also add
+     to the text: at the d=29 rate the 105Q exposure expects ~2.8 extended (P(0) ≈ 6%) and
+     ~0.7 large (P(0) ≈ 49%), so zero is consistent with d=29.
+  2. One common detection threshold for 2022 vs Willow.
+  3. A "loudest check" localization baseline (simulation, same events as Fig. 2b).
+  4. **A mechanism-signature table** (circuit analysis plus quick Stim checks): data X/Z,
+     dephasing between the Hadamards, readout assignment error, decay during readout, leakage
+     (multi-round lag), CZ detuning. Columns: time-like vs space-like, both bases?, 0→1 vs 1→0
+     symmetry, lag ≥ 2, re-brightening after wrapping.
+- **Wording (I'll do it after the tests):**
+  - "the estimator's own asymptotic precision";
+  - "measurement-type errors on measure qubits";
+  - "syndrome-detectable rate";
+  - online detection plus offline diagnostics, with R7 framed as post-hoc;
+  - "seismology" contrasted with Valenti's arrival-time seismometry.
+- New references suggested by the critique (Nho, Baity, a JHU/APL gap-engineering study, Yang,
+  TETRIS-Q, Takou, Iaia, G4CMP, Varin/Lindsay) are being verified now. Only confirmed ones go in.
+
 ### 2026-12-03 (workstation side): observed-Hessian sandwich done (your point 6)
 - `results/exp13_sandwich.txt`, 200 shots per position. Interior positions:
 

@@ -116,30 +116,69 @@ Also: "~1 spacing" holds in simulation only; "the events that limit the repetiti
 original authors' finding (none of the six caused a logical failure here); all analysis is
 retrospective.
 
+**From an external critique (checked against our analysis):**
+4. *Rate denominators.* The draft's "~200 expected in the 105-qubit data" used the all-cycles 2022
+   rate (~1×10⁻⁷); the classifiable-code rate (2.6×10⁻⁷) gives ~620. Neither is right as it
+   stands: distance-3 patches cannot yield the *extended* label, so the expectation must use only
+   the 105-qubit data's distance-5/7 cycles, with the denominator (patch-cycles) stated.
+5. *Willow-105 vs Willow d=29 are consistent.* At the d=29 extended rate, the 105-qubit exposure
+   expects ~2.8 extended events (P(0) ≈ 6%) and ~0.7 large ones (P(0) ≈ 49%). The zero rules out
+   the 2022 rate, not the d=29 rate. The text should say so.
+6. *What the ~230× measures.* It is the drop in the **syndrome-detectable** extended-event rate,
+   not in the impact flux: gap engineering raises the energy an impact needs to become visible, and
+   the 2022 and Willow geometries differ (2D patches vs a 1D chain over a 2D grid). Report per-area
+   rates alongside per-cycle rates.
+7. *Latency.* Inversion takes minutes, so R7 is not a real-time decoder. Frame the paper as
+   µs-latency online detection plus offline diagnostics, and R7 as a post-hoc estimate of what
+   localization could give a decoder if inversion were made fast.
+8. *Where χ²/dof 5–29 comes from.* It is computed over space only (28 per-check counts integrated
+   over the shot, 24 degrees of freedom), so the unmodelled decay is not the cause. Candidates are
+   per-qubit response differences (R14 shows they are real), spatial correlations and phase
+   wrapping. A leave-one-check-out jackknife will show whether single checks drive the positions.
+9. *The amplitude tension (R13) is a clue.* Needing 3–7 MHz in the 74 ns window suggests another
+   circuit element (dispersive-shift readout error, CZ-gate detuning) also contributes to the
+   time-like excess. This supports wording claim 3 as "measurement-type errors".
+
 **Open decision: how much more before arXiv.**
 
 | Option | Content | Cost |
 |---|---|---|
 | **A. Wording only** | Narrow each claim to what is shown; add the rate CIs | No new runs |
-| **B. A + cheap tests** (both authors lean here) | Coverage of the 68%/95% position regions on synthetic events with known truth; one common detection threshold for the 2022 vs Willow rates; a "loudest check" localization baseline | About a day |
+| **B. A + cheap tests** (chosen, plus the mechanism table from C) | Coverage of the 68%/95% position regions on synthetic events with known truth; one common detection threshold for the 2022 vs Willow rates; a "loudest check" localization baseline | About a day |
 | **C. B + larger runs** | A true-model information estimate (for any "near the fundamental limit" claim); sandwich over several amplitudes and backgrounds; measured array-size scaling; formal onset and anisotropic-footprint fits; a table of mechanism signatures (data X/Z, measure dephasing, readout, leakage, T1) | Several days of cluster time |
+
+**Plan (option B plus one item from C):**
+- Coverage of the 68%/95% position regions: inject events with known truth and deliberately
+  misspecified physics (anisotropic transport, wrapped phase, per-qubit response spread) onto
+  **real quiet Willow d=29 shots**, then refit as for the real events.
+- Leave-one-check-out and leave-two-adjacent-out jackknife of the six real events' positions.
+- One common detection threshold for the 2022 vs Willow comparison, with stated denominators
+  (patch-cycles, distance-5/7 only where needed) and per-area rates.
+- A "loudest check" localization baseline.
+- A mechanism-signature table from circuit analysis: data X/Z errors, dephasing between the
+  Hadamards, readout assignment error, decay during readout (asymmetric 1→0; **testable**: the public
+  distance-29 data include raw measurement outcomes and randomized initial bitstrings, so the
+  event-time flip rates 0→1 and 1→0 can be compared directly), leakage (multi-round lag), with the
+  partial discriminants (outcome symmetry, onset shape, re-brightening after phase wrapping).
+- Wording: the bound is the estimator's own asymptotic precision; "measurement-type errors on
+  measure qubits", with dephasing as the interpretation supported by Kurilovich et al.;
+  "syndrome-detectable" rates; online detection plus offline diagnostics; "seismology"
+  explicitly contrasted with Valenti et al.'s arrival-time seismometry (active sensors vs passive
+  footprint inversion).
+- No true-model information bound unless a referee asks.
 
 **Out of scope for Paper 1:** source forensics (a second paper); tomography of uninstrumented gaps
 (a third); neighbour-informed decoding (negative); muon tracks; early warning; active probing.
 
 ## 7. Questions for a reader
 
-1. **A, B or C (§6)?** Is B enough for a first submission to *Physical Review Applied*, or would
-   a referee insist on a C item, especially a true-model information estimate for the accuracy
-   claim?
-2. With overdispersed real-event fits (χ²/dof 5–29), what is the right way to make and check
-   position regions: quasi-likelihood scaling (what we do), a per-check random effect, or
-   coverage calibrated on injected events?
-3. Can syndromes alone separate dephasing between the Hadamards from readout error or decay during
-   readout, for example through the both-basis signature, the onset shape or the amplitude? Or is
-   "measurement-type errors on measure qubits" the honest ceiling?
-4. With six large events, what is the strongest physics claim the Willow data supports, and what
-   would a hardware team most want from it?
-5. Is footprint inversion of syndromes distinct enough from arrival-time seismometry (Valenti) and
-   witness-qubit reconstruction (Celi) to keep "seismology" in the title?
-6. Prior work we may still be missing.
+1. Is the plan in §6 enough for a first submission to *Physical Review Applied*?
+2. If coverage on injected events comes out low (say 50% for nominal 68%), which fix is most
+   defensible: a beta-binomial per-check random effect, a learned per-qubit response map χ, or
+   empirically recalibrated region sizes?
+3. Beyond raw-outcome asymmetry and phase re-brightening, is there any syndrome-level way to tell
+   dephasing between the Hadamards from dispersive-shift readout error?
+4. Is "syndrome-detectable extended-event rate" the right quantity to compare across hardware
+   generations, and what normalization (per cycle, per patch-cycle, per area) would a hardware
+   team trust?
+5. Prior work we may still be missing.
