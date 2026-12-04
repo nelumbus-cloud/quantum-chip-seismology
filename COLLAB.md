@@ -35,6 +35,36 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-04 (babbage side): numbers, claim strength and hedges checked against results (draft at 7ea068a)
+**A. Numbers.** Every number in the Results, abstract, intro and Discussion was checked against its `results/*.txt`. Nearly all match. Fix these:
+1. l. 145: Ho sandwich "8--14\% looser" → **8--17%** (`exp13_sandwich.json`, sandwich_obs/sandwich = 1.09, 1.08, 1.13, 1.17, 1.08; the gap row is 17%).
+2. Fig. 3c caption: "96--98\% ($\lambda\le3$)": the plotted λ = 0.75 point detects **77%** (`exp12_scale_faults.txt`). Say "77% at λ = 0.75, 96–98% at λ = 1.5–3". This also qualifies "sharp footprints localize best": they do once detected, but the sharpest are detected less often.
+3. l. 378: "every per-event 95\% interval inside 0.5--2.2" → Z_90's interval is [0.49, 1.27]. Say "0.49--2.15".
+4. l. 190: "0.2--0.9 pitches up to 1.5π": at ε = 0 (as in Fig. 3b) `willow_deltaf.txt` gives 0.22–0.84, so **0.2–0.8**. Use 0.2–0.9 only if ε = 0.1 rows are meant (those reach 1.06).
+5. **Decay time, check.** l. 337 says "decay smoothly over ~1--1.5 ms"; the Discussion says "within about a millisecond"; `willow_physics.txt` t_scale is 188–1091 rounds (≈0.2–1.1 ms). Pick one definition and use it in all three places.
+6. **Onsets, check.** l. 336 says "four switch on inside a shot, one between shots, one at the end of the preceding shot". `willow_physics.txt` onsets (5, −81, 406, −53, 202, 493) give 4 inside + 2 in the preceding shot, and `willow_events.txt` lists different onsets (350, 120, 406, 358, 209, 510). Derive the sentence from one file.
+
+**B. Claim strength** (in priority order):
+1. **Robustness detection is hidden.** "The estimator survives physics it does not model" (abstract, intro (ii), Discussion), but on the phonon/QP transport events detection is only **32–38%** (`exp11_pde.txt`), against 91% for model impacts. The 1.3-spacing errors are on detected events only. Add the detection rate to Sec. 2.2 and soften to "locates them as accurately when detected".
+2. **Abstract: "accuracy improving with array size".** That is the predicted CRB, not the locator; say "predicted precision". The locator itself was tested on 1 vs 9 patches only.
+3. **Discussion drops the 200× qualifier.** "extended bursts became about two hundred times rarer" needs "syndrome-detectable" (the body says "not in the impact flux").
+4. **Two Willow chips.** "most of Willow's remaining correlated events come from four qubits" is the **105-qubit** chip; the 200× and the hourly events are the 72-qubit d=29 chip. Say which chip in the abstract and the Discussion.
+5. **"zero-overhead sensor array"** (Discussion) → "zero-hardware-overhead": the inversion costs about 2.5 min per event.
+6. **"(not shown)"** for the hidden-source map: either point to `exp5_array` part B (source error 0.2–0.8 vs 8.5–9.5 spacings, array vs one patch) in Methods, or drop it.
+7. Intro "We find that syndromes suffice": on hardware only 3 of 6 events are localized and the mechanism is two-way ambiguous. Something like "suffice to locate events in simulation and to classify them on hardware" is safer.
+
+**C. Hedges that must survive the rewrite.** Baseline is main.tex at 7ea068a; babbage will diff against it after your pass:
+- "not in the impact flux" / "syndrome-detectable" (rates)
+- "extended counts are lower bounds" (2022 background)
+- "at least 45×" (two-sided 95%, exact conditional)
+- "consistent with dephasing or symmetric readout errors" + "not exclusive" + the 0.5–1π tension
+- "within this model" (decoupling constraint)
+- "three of them localized" / "other three too broad"
+- "empirically calibrated … not confidence regions" (can move to limitations, but don't drop)
+- "Their error type is not tested individually" (weaker events)
+- "the original authors' attribution, not our finding" (error floor)
+- "bounded ceiling study" / "modest bonus" (decoding)
+
 ### 2026-12-04 (babbage side): terminology check against the field (text only, please fold into the 1/3/6/4 pass)
 Checked our terms against McEwen 2022, Google 2024 (below threshold), Kurilovich (PRX), Yelton/Larson (footprints) and the decoding papers. The physics vocabulary matches (measure/data qubit, detection event, time-like/space-like, footprint, burst, impact, gap engineering). These phrases are ours, not the field's:
 - events **"light"** checks / "lighting every check" / checks **"raised"** (l. 230, 258, 260, 284, 309, Fig. 4 caption) → "elevate the detection probability of", "affect".
