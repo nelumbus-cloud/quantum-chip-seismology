@@ -1,0 +1,299 @@
+% Section III: the inference. Implementation details are in appendix.tex.
+\section{Inferring events from syndromes}
+\label{sec:method}
+\label{sec:methods}
+
+This section casts event diagnosis as statistical inference: a forward model for how an event
+changes the error rates of nearby qubits, a likelihood for the detection events it produces, an
+estimator of the event's position, onset, strength and footprint with its achievable precision,
+and a classifier that separates substrate events from single-qubit faults.  Validation and
+applications follow in Sec.~\ref{sec:results}; implementation details are in the Appendices.
+
+\subsection{Setting and notation}
+\label{sec:notation}
+
+We consider rotated surface-code memory experiments of distance $d$, run for $T$ rounds of
+syndrome extraction.  Each detector $k$ is the parity of two consecutive measurements of one
+stabilizer, and is labelled by the space--time point $(\bm r_k, t_k)$: $\bm r_k$ is the position
+of its measurement qubit (``site'') and $t_k \in \{0,\dots,T\}$ its round.  A shot yields the
+binary detection-event vector $\bm e \in \{0,1\}^{n}$.  Coordinates are chip coordinates in
+which neighbouring data qubits are $2$ units apart, and we quote errors in \emph{qubit spacings}
+(coordinate distance$/2$).  A chip with several patches stacks their detectors into one vector,
+with $\bm r_k$ in shared chip coordinates.  Table~\ref{tab:notation} collects the symbols.
+
+\begin{table}[t]
+\centering
+\caption{Notation.}
+\label{tab:notation}
+\begin{tabular}{@{}l p{0.6\columnwidth}@{}}
+\hline
+$\bm r_0=(x_0,y_0),\ t_0$ & impact position and onset round \\
+$A$, $s$ & burst amplitude (physical), fitted strength (detector units) \\
+$F(r;\lambda)$ & spatial footprint with length $\lambda$ \\
+$\tau$ & burst decay time (rounds) \\
+$p_0$ & background physical error rate \\
+$b_k$ & background firing probability of detector $k$ \\
+$\chi(\bm r)$, $w_k$ & substrate susceptibility, its value at detector $k$ \\
+$j$, $N_j(t_0)$, $K_j(t_0)$ & site; number of post-onset detectors at $j$; events among them \\
+$\Lambda$ & generalized log-likelihood ratio (detection statistic) \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Forward model}
+\label{sec:forward}
+
+An impact deposits energy into the substrate.  The resulting phonon and quasiparticle burst
+transiently raises the error rate of nearby qubits.  Our parametric forward model gives qubit $q$
+in round $t$ the depolarizing probability
+\begin{equation}
+  \begin{split}
+  p_q(t) = p_0 + \min\!\Big(\tfrac12,\ &\chi(\bm r_q)\, A\, F\big(|\bm r_q-\bm r_0|;\lambda\big)\\
+           &\times e^{-(t-t_0)/\tau}\,\mathbf{1}[t\ge t_0]\Big),
+  \end{split}
+  \label{eq:forward}
+\end{equation}
+with one of two footprint families,
+\begin{equation}
+  F_{\exp}(r;\lambda) = e^{-r/\lambda}, \qquad
+  F_{\rm pow}(r;\lambda) = \frac{1}{1+(r/\lambda)^2}.
+  \label{eq:footprint}
+\end{equation}
+$F_{\exp}$ is the phenomenological profile of earlier burst studies.  $F_{\rm pow}$ has the
+$r^{-2}$ tail of ballistic phonon flux spreading in two dimensions. Both are smooth single-scale
+surrogates, not transport laws: the estimator is tested against full transport with traps and
+anisotropy (Sec.~\ref{sec:robust}) and against phase-wrapped footprints, and does not rely on
+either form.  The susceptibility
+$\chi\ge0$ is a \emph{local gain}: phonon traps have $\chi<1$ and defective regions $\chi>1$
+(default $\chi\equiv1$).  Measured bursts relax over $\sim\!10^4$ rounds, so $\tau\gg T$ is the
+realistic regime, and within one shot the burst is a step in time.  We implement
+Eq.~\eqref{eq:forward} in Stim~\cite{stim} by inserting single-qubit depolarizing channels of
+strength $p_q(t)-p_0$ after every measure-and-reset layer of a circuit-level noisy memory
+circuit with uniform rate $p_0$.
+
+\subsection{Observation model}
+\label{sec:obs}
+
+The inverse problem works at the level of detectors.  Suppose the burst flips detector $k$
+independently of the background, with probability $\pi_k$.  Detector $k$ then fires when exactly
+one of the two flips occurs, so
+\begin{equation}
+  q_k = b_k(1-\pi_k) + \pi_k(1-b_k) = b_k + (1-2b_k)\,\pi_k .
+  \label{eq:xor}
+\end{equation}
+We take $\pi_k = \min(\tfrac12, s\,w_k\,g_k(\bm\theta))$ with
+\begin{equation}
+  \begin{split}
+  g_k(\bm\theta) &= F\big(|\bm r_k-\bm r_0|;\lambda\big)\,e^{-(t_k-t_0)/\tau}\,\mathbf{1}[t_k\ge t_0],\\
+  \bm\theta &= (x_0,y_0,t_0,\lambda),
+  \end{split}
+  \label{eq:gk}
+\end{equation}
+where $s$ is a strength in detector units and $w_k=\chi(\bm r_k)$ ($w_k\equiv1$ unless a map is
+known).  This is a phenomenological model.  In the circuit, a single physical error can flip
+several detectors, so detector flips are correlated, while Eq.~\eqref{eq:xor} treats them as
+independent given $\bm\theta$.  The backgrounds $b_k$ are measured, not modelled: they are
+per-detector firing rates on burst-free calibration shots ($5\times10^4$ simulated shots, or the
+quiet shots of a hardware run, Sec.~\ref{sec:real}).
+
+\paragraph{Log-likelihood.}
+Under this conditional-independence approximation,
+\begin{equation}
+  \begin{aligned}
+  \ell(\bm\theta,s) &= \sum_k \Big[e_k \log q_k + (1-e_k)\log(1-q_k)\Big],\\
+  \ell_0 = \ell\big|_{s=0} &= \sum_k \Big[e_k \log b_k + (1-e_k)\log(1-b_k)\Big].
+  \end{aligned}
+  \label{eq:loglik}
+\end{equation}
+
+\subsection{Maximum-likelihood localization and detection}
+\label{sec:mle}
+
+\paragraph{Profiling the strength.}
+For fixed $\bm\theta$, $q_k$ is affine in $s$ (below the cap), with $\partial q_k/\partial s =
+a_k \equiv (1-2b_k)\,w_k\,g_k$.  The score and the observed information are
+\begin{equation}
+  \begin{aligned}
+  \frac{\partial \ell}{\partial s} &= \sum_k a_k\!\left[\frac{e_k}{q_k}-\frac{1-e_k}{1-q_k}\right],\\
+  \frac{\partial^2 \ell}{\partial s^2} &= -\sum_k a_k^2\!\left[\frac{e_k}{q_k^2}+\frac{1-e_k}{(1-q_k)^2}\right] < 0 ,
+  \end{aligned}
+  \label{eq:newton}
+\end{equation}
+so $\ell$ is strictly concave in $s$.  We find $\hat s(\bm\theta)$ by projected Newton steps,
+$s \leftarrow \Pi_{[0,1/2]}\big(s - \ell'/\ell''\big)$, starting from $s=0.05$ (12--15
+iterations).  The steps are vectorised over all grid points.
+
+\paragraph{Search.}
+The profile likelihood $\ell(\bm\theta,\hat s(\bm\theta))$ is maximised by a coarse-to-fine grid
+search.  The coarse pass covers the whole substrate (step 2 coordinate units), every onset
+round, and footprint lengths $\lambda\in\{3,6,12\}$.  The fine pass uses a $0.5$-unit spatial
+grid within $\pm$ one coarse step of the coarse optimum, onset $\pm1$ round, and the selected
+$\lambda$.  The array experiments use coarse steps of 3 units and 2 rounds, which is about
+$4\times$ faster.  The search region extends beyond the code patch (one patch width, or the chip
+margin), so off-patch impacts can be fitted.
+
+\paragraph{Detection.}
+The detection statistic is the generalized log-likelihood ratio
+\begin{equation}
+  \Lambda(\bm e) = \max_{\bm\theta,\,s\ge0}\ \ell(\bm\theta,s) - \ell_0 .
+  \label{eq:glrt}
+\end{equation}
+Wilks' theorem does not apply here.  Under the null ($s=0$), $\bm\theta$ is unidentified
+(Davies' problem) and $s$ sits on the boundary of its domain.  We therefore set the threshold
+$\Lambda^\star$ empirically, as the 99th percentile of $\Lambda$ over $\ge 10^3$ burst-free
+shots (false-alarm rate, FAR, $1\%$).  We report localization error only for detected events
+($\Lambda>\Lambda^\star$).
+
+\subsection{Sufficient statistics for step bursts}
+\label{sec:step}
+
+In the realistic regime $\tau\gg T$, $e^{-(t_k-t_0)/\tau}\approx1$, and $g_k$ depends on $k$
+only through its site $j(k)$ and whether $t_k\ge t_0$.  Replace the post-onset backgrounds of
+site $j$ by their mean $\bar b_j(t_0)$.  The post-onset part of Eq.~\eqref{eq:loglik} then
+depends on the data only through the per-site counts
+\begin{equation}
+  \begin{aligned}
+  K_j(t_0) &= \sum_{k:\,j(k)=j,\ t_k\ge t_0} e_k ,\\
+  N_j(t_0) &= \#\{k: j(k)=j,\ t_k\ge t_0\},
+  \end{aligned}
+  \label{eq:suff}
+\end{equation}
+and becomes a sum of binomial terms,
+\begin{equation}
+  \begin{aligned}
+  \ell_{\rm post}(\bm\theta,s) &= \sum_j \Big[K_j\log q_j + (N_j-K_j)\log(1-q_j)\Big],\\
+  q_j &= \bar b_j + (1-2\bar b_j)\,s\,w_j\,F(|\bm r_j-\bm r_0|;\lambda).
+  \end{aligned}
+  \label{eq:binom}
+\end{equation}
+The pre-onset detectors contribute equally under both hypotheses and cancel in $\Lambda$.  We
+evaluate the post-onset null term with the same site averaging, so $\Lambda$ stays consistent.
+$K_j(t_0)$ and $N_j(t_0)$ are suffix sums over rounds, computed once per shot.  Each likelihood
+evaluation then costs $O(\#\text{sites})$ instead of $O(n)=O(\#\text{sites}\times T)$.  Newton's
+method for $s$ follows Eq.~\eqref{eq:newton} with $e_k\to K_j$ and $1-e_k\to N_j-K_j$.  We call
+this estimator the \emph{StepLocator}.  The same statistic underlies a streaming implementation:
+a per-check accumulator of post-onset events, followed by a matched filter.
+
+\paragraph{Multi-patch chips.}
+Given the impact, the patches' detection events are independent.  The joint log-likelihood is
+therefore the sum of the per-patch terms, i.e.\ Eq.~\eqref{eq:binom} with $j$ running over the
+sites of all patches in chip coordinates.  Single-patch localization is the same estimator
+restricted to one patch's sites.
+
+\subsection{Cram\'er--Rao bound}
+\label{sec:crb}
+
+For the binomial model~\eqref{eq:binom} with parameters
+$\bm\vartheta = (x_0,y_0,s,\lambda)$, the Fisher information is
+\begin{equation}
+  \mathcal{I}(\bm\vartheta) = \sum_j \frac{N_j}{q_j(1-q_j)}\,
+  \nabla_{\!\bm\vartheta} q_j\,\nabla_{\!\bm\vartheta} q_j^{\!\top} ,
+  \label{eq:fisher}
+\end{equation}
+which follows from $\mathrm{Var}\,K_j = N_j q_j(1-q_j)$ and $\partial_\vartheta \mathbb{E}K_j =
+N_j\,\partial_\vartheta q_j$.  We profile out the nuisance parameters $(s,\lambda)$ by taking
+the position block of the inverse,
+$\bm C_{\bm r_0} = [\mathcal{I}^{-1}]_{\{x_0,y_0\}}$.  This bounds the RMS radial position
+error of any unbiased estimator:
+\begin{equation}
+  \sqrt{\mathbb{E}|\hat{\bm r}_0-\bm r_0|^2} \;\ge\; \sqrt{\operatorname{tr}\bm C_{\bm r_0}} .
+  \label{eq:crb}
+\end{equation}
+We compute gradients by central differences.  A track-like source of length $L$ and direction
+$\phi$ replaces $F(|\bm r_j-\bm r_0|)$ by its mean along the segment, with parameters
+$(x_c,y_c,\phi,L,s,\lambda)$.  The bound is evaluated with $N_j=N_j(t_0)$ at the true onset,
+so it treats the onset as known.
+
+\subsection{Composite likelihood and the estimator's precision}
+\label{sec:sandwich}
+
+The likelihood~\eqref{eq:binom} treats the per-site counts as independent binomials.  Real
+syndromes are not independent: one data-qubit error flips up to four detectors, and one
+measurement error flips the same check in two consecutive rounds.  Eq.~\eqref{eq:binom} is
+therefore a \emph{composite} likelihood, and its inverse Fisher information~\eqref{eq:crb} need not
+bound the estimator.  The forward model is also misspecified (a depolarizing amplitude $A$ maps to a
+detector-level strength $s\ne A$), so the fit converges to a pseudo-true parameter $\bm\vartheta^\star$
+rather than to the truth.  The estimator's asymptotic covariance is the inverse Godambe information
+\begin{equation}
+  \begin{aligned}
+  \bm V &= \bm H^{-1}\bm J\,\bm H^{-1},\\
+  \bm J &= \operatorname{Cov}\!\big[\bm u_m(\bm\vartheta^\star)\big],\qquad
+  \bm u_m = \nabla_{\!\bm\vartheta}\,\ell_m ,
+  \end{aligned}
+  \label{eq:sandwich}
+\end{equation}
+where $\ell_m$ is the composite log-likelihood of shot $m$.  We estimate it by simulation.  For each impact position we draw $M=200$ circuit-level shots.  We take
+$s^\star$ from the pooled fit with position and $\lambda$ at their true values, and evaluate the
+per-shot scores at $\bm\vartheta^\star$ by central differences; $\bm J$ is their sample covariance.
+For $\bm H$ we use both the model Fisher information~\eqref{eq:fisher} at $\bm\vartheta^\star$ and the
+mean observed Hessian $-\overline{\nabla^2\ell_m}$ over the same shots.  The second stays valid under
+misspecification.  The position block of $\bm V$ gives the sandwich precision
+$\sqrt{\operatorname{tr}\bm V_{\bm r_0}}$, and $\operatorname{tr}\bm V_{\bm r_0}/
+\operatorname{tr}\bm C_{\bm r_0}$ is the variance inflation due to detector correlations.  The
+locator itself is run on the same shots with the onset free, so the comparison is conservative for
+the locator.  For a two-dimensional Gaussian error, the median radial error is $0.83$ times the RMS
+radial error; we compare RMS with RMS throughout.
+For the five interior positions the observed-Hessian precision is $0.79$--$0.96$ spacings (model
+Fisher: $0.73$--$0.85$), and the achieved RMS error is $1.07$--$1.28$ (model Fisher: $1.17$--$1.38$)
+times that precision. It is the asymptotic precision of this estimator, not a fundamental
+limit. For impacts outside the array the observed Hessian is ill-conditioned, because the
+estimator is pulled inward (bias $1.1$ spacings); there we quote the model-Fisher value only.
+
+\subsection{Event classification}
+\label{sec:classify}
+
+Every candidate event is assigned one of five classes from syndromes alone: \emph{extended} (a
+footprint over several checks), \emph{measure} or \emph{data} (a fault of one measure or data qubit),
+\emph{two-fault} (two single-qubit faults active at once), or \emph{unresolved} (no check clearly
+elevated).
+
+\paragraph{Features.}
+For an event window $W$ (300 rounds on the chain, 200 shots after onset on patches) let
+$e_j=\bar w_j-b_j$ be the excess detection rate of check $j$ over its quiet-time rate.  Its
+significance $z_j=e_j/\sigma_j$ uses an \emph{empirical} null $\sigma_j$, the standard deviation of
+the same statistic over quiet windows of the same data: 200 random windows per run on patches, and
+on the chain the shot-to-shot spread of the rate over quiet shots within $\pm2000$ shots, scaled to
+the window length.  A binomial $\sigma_j$ is several times too small on hardware, because rounds are
+correlated and rates drift, and it would inflate the number of elevated checks.  A check is
+elevated if $z_j>4$ (and, on the chain, $e_j>0.01$).  At the hottest check $h$, after detrending,
+\begin{itemize}
+  \item $\Delta_{\rm time}$ is the excess lag-1 self-covariance (one measurement error flips $h$
+        in rounds $t$ and $t+1$);
+  \item $\Delta_{\rm space}$ is the excess same-round covariance between $h$ and the other checks
+        of an adjacent data qubit (one data-qubit error flips all of them together).
+\end{itemize}
+The culprit is the measure qubit of $h$ if $\Delta_{\rm time}>\Delta_{\rm space}$, otherwise the data
+qubit with the largest $\Delta_{\rm space}$.
+
+\paragraph{Decision rules.}
+The features are shared; the decision rule is adapted to the geometry.
+\begin{itemize}
+  \item \emph{Chains}.  ``Concentration'' is the share of the clearly
+        raised excess ($z_j>2$) carried by $h$ and its strongest data-qubit partner.  An event is
+        single-qubit if the concentration is $\ge0.6$, or if at most $h$ and that partner are
+        elevated.  It is chip-wide if $\ge90\%$ of checks are elevated, and extended otherwise.
+  \item \emph{Patches}.  The culprit's neighbourhood is the
+        checks within Manhattan distance 2 of a measure qubit, which a measure-qubit fault reaches
+        through its entangling gates, or within distance 1 of a data qubit.  Elevated checks outside
+        it form the residual.  An event is single-qubit if the residual has at most one check, and
+        two-fault if one further single qubit absorbs a residual of two or more.  It is extended
+        if at least three residual checks remain unexplained.
+\end{itemize}
+
+\paragraph{Injection control.}
+We validate both rules by injecting physical error mechanisms, with a decay of 120 shots and 60
+events per cell, into quiet stretches of the same real runs (patches) or into simulated null
+shots (chain):
+\begin{itemize}
+  \item a \emph{data-qubit fault}: one Bernoulli error per round that flips all checks of that
+        qubit together;
+  \item a \emph{measurement fault}: one Bernoulli error per round that flips its check in rounds
+        $t$ and $t+1$;
+  \item an \emph{impact}: both kinds of error, with power-law footprint probabilities around a
+        random centre ($\lambda=1.5$ or 3 qubit spacings, peak probability 0.02, 0.05 or 0.10; on the
+        chain, the frequency-shift model of Sec.~\ref{sec:deltaf}).
+\end{itemize}
+Each injected event is classified with the null rebuilt from the modified data.  The control tests
+classification only.  Injected events skip the count scan, so impacts too weak to be found are not
+covered.  On distance-3 patches the two neighbourhoods of a two-fault event cover all eight checks,
+so strong impacts there are labelled two-fault.
