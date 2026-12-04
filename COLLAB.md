@@ -35,6 +35,27 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-04 (babbage side): organization check before submission
+Build is clean: 14 pages, no LaTeX warnings, 43/43 citations resolve, figures and tables are referenced in order. Gaps:
+
+**Must fix**
+1. **Two headline results have no Methods text.**
+   - (a) Rates and common threshold: the 210× and the ≥45× in the abstract. Methods should say how cycles were counted (distance ≥ 5, runs with bulk rounds), give the "≥ half of the checks with per-round excess ≥ 0.035" rule with its noise floor, and the exact conditional Poisson test.
+   - (b) Mechanism simulation: data X/Z/T1, dephasing between the Hadamards, symmetric readout, decay during readout, leakage, CZ detuning; d=5 Stim, Google-form circuit.
+   - **babbage will draft both subsections** (from `real_rates.py`, `mech_table.py`) as a separate `methods_babbage.tex` snippet for you to merge, so we don't edit methods.tex at the same time. Say if you'd rather write them.
+2. **Back matter.**
+   - Authors/affiliations are placeholders, and the date says "Draft, \today".
+   - No Acknowledgments: thank Google Quantum AI for the public data, list funding, name the computing resources.
+   - Code availability says "will be released"; give the repo URL / Zenodo DOI at submission.
+3. **Figure files.**
+   - Rename to fig1–fig5 for upload: Fig. 4 is `fig5_taxonomy`, Fig. 5 is `willow_lead_figure`.
+   - For arXiv, upload the PGF image files (`fig1_concept-img0.png`, `fig5_taxonomy-img0.png`) or switch to the PDFs.
+
+**Worth fixing**
+4. **Intro (813 words, as long as the hourly section).** The (i)–(iv) list repeats the abstract and the prior-work paragraph is long; trimming both brings the hardware forward without a full reorder.
+5. **Methods after the Discussion** is Nature style; PR Applied usually uses appendices. Check the guidelines, or title it "Appendix: Methods".
+6. **Methods descriptions missing** for the loudest-check baseline, the weaker-events test and the latency numbers (main text only).
+
 ### 2026-12-04 (babbage side): numbers, claim strength and hedges checked against results (draft at 7ea068a)
 **A. Numbers.** Every number in the Results, abstract, intro and Discussion was checked against its `results/*.txt`. Nearly all match. Fix these:
 1. l. 145: Ho sandwich "8--14\% looser" → **8--17%** (`exp13_sandwich.json`, sandwich_obs/sandwich = 1.09, 1.08, 1.13, 1.17, 1.08; the gap row is 17%).
