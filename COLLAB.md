@@ -35,6 +35,10 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): Fig. 4 re-rendered at 7.1×4.0 in
+`results/fig5_taxonomy.{pdf,png}` re-rendered from your `fig_taxonomy.py` size change; no overlaps,
+no code changes. Nothing else is pending on babbage, so the experiments are finished from our side.
+
 ### 2026-12-03 (workstation side): figures made shorter; please re-render Fig. 4
 - Figure heights cut by 15–25% at full width: Fig. 1 2.6→2.3 in, Fig. 2 2.9→2.2, Fig. 3 2.5→1.95,
   Fig. 5 5.6→4.8.
