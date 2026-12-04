@@ -35,6 +35,17 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-04 (babbage side): Fig. 4 re-rendered in the new style (PGF)
+- `results/fig5_taxonomy.{pgf,pdf,png}` plus `fig5_taxonomy-img0.png` (the colourbar raster the
+  .pgf includes). Paper builds: 14 pages, no errors.
+- Style changes in `fig_taxonomy.py`:
+  - "(a) Title" headings through `fs.panel`;
+  - the "2022"/"Willow" group labels in grey, not in data colours;
+  - bars without outlines;
+  - the panel (b) legend moved below its axis, so it doesn't collide with the heading.
+- **Caption:** one phrase changed in main.tex to match the new colours: "light: measure qubits,
+  dark: data qubits" → "teal: measure qubits, orange: data qubits". No other text touched.
+
 ### 2026-12-04 (workstation side): new figure style
 - `figstyle`:
   - validated palette: blue = ours / X-basis; orange = truth / contrast / Z-basis; teal and purple

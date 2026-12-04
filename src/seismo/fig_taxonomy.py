@@ -47,10 +47,10 @@ def panel_a(ax, e22, e24):
         ax.plot([x - 0.28, x + 0.28], [np.median(v)] * 2, color=col, lw=2.2, zorder=3, solid_capstyle="butt")
     ax.set_xticks(xs, [f"d={g[1]}" for g in groups])
     ax.tick_params(axis="x", length=0)
-    ax.text(1, 112, "2022", ha="center", color=fs.RED, fontweight="bold", fontsize=8)
-    ax.text(4.6, 112, "Willow", ha="center", color=fs.BLUE, fontweight="bold", fontsize=8)
+    ax.text(1, 106, "2022", ha="center", color=fs.GREY, fontsize=7.5)
+    ax.text(4.6, 106, "Willow", ha="center", color=fs.GREY, fontsize=7.5)
     ax.set_xlim(-0.6, 6.2)
-    ax.set_ylim(0, 118)
+    ax.set_ylim(0, 112)
     ax.set_yticks([0, 50, 100])
     ax.set_ylabel("checks raised (%)")
     ax.spines["bottom"].set_visible(False)
@@ -70,21 +70,21 @@ def panel_b(ax, e22, e24, d29):
                 continue
             if i == 0 and k == "two-fault":      # 2022 d=3: impact and two faults not separable
                 wd3 = d3_two / n
-                ax.barh(i, wd3, left=left, color="white", edgecolor=CCOL[k], hatch="////", lw=0.6, height=0.6)
+                ax.barh(i, wd3, left=left, color="white", edgecolor=CCOL[k], hatch="////", lw=0, height=0.6)
                 ax.barh(i, w - wd3, left=left + wd3, color=CCOL[k], lw=0, height=0.6)
             else:
-                ax.barh(i, w, left=left, color=CCOL[k], edgecolor="white", lw=0.8, height=0.6)
+                ax.barh(i, w, left=left, color=CCOL[k], lw=0, height=0.6)
             left += w
     ax.set_yticks(range(len(rows)), [r[0] for r in rows])
     ax.invert_yaxis()
     ax.set_xlim(0, 1)
     ax.set_xticks([0, 0.5, 1], ["0", "50", "100%"])
     ax.set_xlabel("share of events")
-    ax.tick_params(axis="y", length=0)
+    ax.tick_params(axis="y", length=0, pad=7)
     ax.spines["left"].set_visible(False)
     hs = [plt.Rectangle((0, 0), 1, 1, color=CCOL[k]) for k in CLS[:4]]
-    ax.legend(hs, [NAME[k] for k in CLS[:4]], ncol=4, loc="lower right", bbox_to_anchor=(1.0, 1.0),
-              fontsize=6.3, handlelength=0.8, handletextpad=0.3, columnspacing=0.7, borderaxespad=0.2)
+    ax.legend(hs, [NAME[k] for k in CLS[:4]], ncol=4, loc="upper center", bbox_to_anchor=(0.45, -0.36),
+              fontsize=7, handlelength=0.8, handletextpad=0.3, columnspacing=0.9, borderaxespad=0.2)
 
 
 def patch_map(ax, e, title, mark=None):
@@ -98,7 +98,6 @@ def patch_map(ax, e, title, mark=None):
     ax.set_aspect("equal")
     ax.margins(0.1)
     ax.axis("off")
-    ax.set_title("     " + title, fontsize=8, loc="left", color=fs.INK, pad=4)
     return sc
 
 
@@ -118,7 +117,6 @@ def chip_map(ax, e24):
     ax.set_aspect("equal")
     ax.margins(0.05)
     ax.axis("off")
-    ax.set_title("     Willow faults on the chip", fontsize=8, loc="left", color=fs.INK, pad=4)
 
 
 def main():
@@ -127,7 +125,7 @@ def main():
     e24 = json.load(open(R("real_willow105_events.json")))["events"]
     d29 = json.load(open(R("taxonomy_willow_d29.json")))["events"]
     fig = plt.figure(figsize=(7.1, 4.0))
-    gs = fig.add_gridspec(2, 6, height_ratios=[1, 1.15], hspace=0.55, wspace=0.6)
+    gs = fig.add_gridspec(2, 6, height_ratios=[1, 1.15], hspace=0.78, wspace=0.6)
     a = fig.add_subplot(gs[0, :3]); b = fig.add_subplot(gs[0, 3:])
     c = fig.add_subplot(gs[1, :2]); d = fig.add_subplot(gs[1, 2:4]); e = fig.add_subplot(gs[1, 4:])
     panel_a(a, e22, e24)
@@ -142,9 +140,9 @@ def main():
     cb.outline.set_visible(False)
     cb.set_label("excess (z)", fontsize=6, labelpad=1)
     chip_map(e, e24)
-    for ax, k, x, y in ((a, "a", -0.16, 1.06), (b, "b", -0.27, 1.06), (c, "c", -0.04, 1.04), (d, "d", -0.04, 1.04),
-                        (e, "e", -0.04, 1.04)):
-        fs.label(ax, k, x=x, y=y)
+    for ax, k, t in ((a, "a", "Checks raised per event"), (b, "b", "Event classes"), (c, "c", "2022 burst"),
+                     (d, "d", "Willow data-qubit fault"), (e, "e", "Willow faults on the chip")):
+        fs.panel(ax, k, t)
     fs.save(fig, R("fig5_taxonomy"))
     print("wrote", R("fig5_taxonomy.pdf"))
 
