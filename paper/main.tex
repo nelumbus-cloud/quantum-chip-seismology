@@ -20,20 +20,21 @@
 
 \begin{abstract}
 Correlated error events limit current quantum error correction, but diagnosing them has required
-dedicated sensors. We show that the syndromes a running code already measures form a calibrated
+dedicated sensors. We show that the syndromes a running code already measures form a
 sensor array for its chip. Casting event diagnosis as a statistical inverse problem, we locate
 events to about one qubit spacing, within $1.1$--$1.4\times$ of the estimator's own asymptotic
 (sandwich) precision, with accuracy improving with array size. The estimator survives physics it
 does not model, including phonon/quasiparticle transport with traps and the coherent,
 phase-wrapping frequency-shift errors of gap-engineered qubits. We apply the same pipeline to
 public data from two generations of superconducting processors. Extended bursts, frequent on 2022
-hardware, are about two hundred times rarer per cycle on the newer generation, and most of
-its remaining events trace to a few faulty qubits that the syndromes identify. Without monitor
+hardware, are about two hundred times rarer per cycle on the newer generation (at least
+$45\times$ under a common threshold), and most of its remaining events trace to a few faulty qubits that the syndromes identify. Without monitor
 qubits, we also recover the rare hourly events reported to limit its repetition code: they switch on
 abruptly, decay within about a millisecond and have two-dimensional structure in the chip plane, three of them localized
 despite the one-dimensional chain. Their errors
-are symmetric measurement-type flips of the measure qubits, consistent with dephasing, and a
-simulation of the device's frequency-shift mechanism reproduces their signature. Error correction can double as continuous,
+are symmetric measurement-type flips of the measure qubits, consistent with dephasing or
+symmetric readout errors, and a simulation of the device's frequency-shift mechanism reproduces
+their syndrome signature. Error correction can double as continuous,
 hardware-free chip diagnostics.
 \end{abstract}
 \maketitle
@@ -64,15 +65,12 @@ decoding and, in aggregate, for estimating detector error models and flagging
 anomalies~\cite{arms2025}, or as a latent field that informs the decoder~\cite{nayak2026}, but
 not to reconstruct individual physical events with calibrated accuracy.
 
-Here we treat the syndrome stream as a sensor network: each stabilizer check is a pixel, each
-logical patch a station, the tiled chip an array. We cast the location, onset, strength and
-footprint of a correlated event as a likelihood inversion of the syndromes, quantify how well it
-can be done, test it against physics the model does not contain, and apply it to public data from
-two processor generations (Fig.~\ref{fig:concept}).
-
-Our question is whether the syndromes a code already measures are enough to locate, time and
-classify individual correlated error events, and how well. We find that they are, at close to the
-estimator's own precision and on real hardware. Four results support this:
+Here we ask whether the syndromes a code already measures are enough to locate, time and classify
+individual correlated error events, and how well. We treat the syndrome stream as a sensor network
+(each stabilizer check a pixel, each logical patch a station, the tiled chip an array) and cast the
+location, onset, strength and footprint of an event as a likelihood inversion of the syndromes
+(Fig.~\ref{fig:concept}). We find that syndromes suffice, at close to the estimator's own precision
+and on real hardware. Four results support this:
 \begin{enumerate}
   \renewcommand{\labelenumi}{(\roman{enumi})}
   \item syndromes locate events to about one qubit spacing, near the estimator's asymptotic sandwich precision, and
@@ -89,7 +87,7 @@ The main use of these results is passive chip diagnostics: separating impacts fr
 qubits behind most of the newest chip's events, with no dedicated characterization runs. As a
 bounded ceiling study, decoding with the located event lowers the logical error rate of burst-hit
 shots by 8--9\%, close to the ceiling set by perfect knowledge of the impact; that low ceiling
-is why mitigation at the chip level, not reweighting within a patch, is the larger lever
+suggests that mitigation at the chip level, not reweighting within a patch, is the larger lever
 (Sec.~\ref{sec:payoff}).
 
 \textit{Relation to prior work.} Using QEC data to characterize a device is not new: in-situ
@@ -155,9 +153,10 @@ inverting all patches' syndromes jointly instead of one patch's raises detection
 and cuts the median error from $5.9$ to $1.4$ spacings. A naive estimate, the loudest check, has a
 median error of $3.9$ spacings (90th percentile $16$) on the same events and detects $38\%$ of them. Impacts in the uninstrumented gaps between
 patches are located to $1.4$ spacings (one patch: $4.5$), and impacts outside the array to $2.4$
-(one patch: $15$). The sandwich precision keeps improving with array size, from $5.9$ spacings for one patch to
-$1.4$ ($3\times3$) and $1.1$ ($4\times4$). Lower physical error rates help most for weak events: the
-predicted error for a weak burst halves from $p_0=3\times10^{-3}$ to $10^{-4}$.
+(one patch: $15$). The predicted error (median independent-detector Cram\'er--Rao bound over the chip) keeps
+improving with array size, from $5.9$ spacings for one patch to $1.4$ ($3\times3$) and $1.1$
+($4\times4$), where it levels off. Lower physical error rates help most for weak events: the
+predicted error for a weak burst halves when $p_0$ falls from $3\times10^{-3}$ to $10^{-4}$.
 
 \begin{figure*}[!tbp]
 \centering
@@ -202,7 +201,7 @@ Single-qubit faults (leakage- or TLS-like) trigger the footprint detector in onl
 \caption{\textbf{Robustness.} (a) Median localization error on impacts from a phonon/quasiparticle
 transport model, for the likelihood locator (1.33, 1.35, 1.26 spacings) and a centroid baseline
 (6.4--7.4). (b) Median error vs peak
-per-cycle phase for frequency-shift bursts on the Willow chain (data-qubit leakage $\varepsilon=0$);
+per-cycle phase for frequency-shift bursts on the Willow chain (data-qubit phase fully decoupled, $\varepsilon=0$);
 grey band: the physical range of the device; dotted line: $\theta=\pi$, beyond which the flip
 probability wraps. (c) Median error vs true footprint scale at fixed deposited energy; detection
 probability falls from 96--98\% ($\lambda\le3$) to 59\% ($\lambda=12$) and 21\% ($\lambda=24$).}
@@ -223,8 +222,9 @@ A check counts as elevated against an empirical null, the spread of the same sta
 windows of the same data, because real syndromes are overdispersed and binomial errors would be
 far too small. We validate the classifier by injecting events into simulated and real quiet data
 (Table~\ref{tab:validation}). Single-qubit faults are never called extended on any code (0 of 120
-on the simulated chain, 0\% on distance-5 and 7 patches of both generations). Impacts are called
-extended in 93\% of cases on the chain, and in 82--100\% on distance-5 and 7 patches at amplitudes
+on the simulated chain, 0\% on the distance-$\geq5$ codes of both generations). Impacts are called
+extended in 93\% of cases on the chain, and in 57--100\% (Willow) and 82--100\% (2022) of cases on
+distance-5 and larger codes at amplitudes
 $\geq0.05$ or footprints of three pitches. Weak, sharp impacts can be read as single-qubit faults,
 so extended counts are lower bounds. Distance-3 patches have too few checks (eight) to separate one footprint from two nearby
 faults; there, events lighting every check are labelled \emph{two-fault}.
@@ -254,41 +254,46 @@ Willow $d=5,7$ (real) & impact$^b$ & 57--100\% & -- & -- & 0\% & -- \\
 3 pitches; weaker, sharper impacts are partly read as single-qubit (Methods).
 \end{table*}
 
-On 2022 processors without gap engineering~\cite{mcewen2022}, events light 60--100\% of a
-patch's checks (all eight on distance-3 patches; median 62\% on distance 5 and 73\% on the
-distance-25 chain), and on the codes where the classifier is validated, 10 of 12 strong events are
-extended. On the newer generation, the 105-qubit surface-code data contain no extended event among
-379 candidates, where the 2022 rate would predict about 200 in its distance-5 and -7 cycles
-(distance-3 patches cannot yield the extended label, so we count only distance $\geq5$). Per cycle, extended events occur at
-$2.4\times10^{-7}$ on 2022 hardware (10 in $4.2\times10^7$ distance-$\geq5$ cycles; 95\% CI
-$1.2$--$4.4\times10^{-7}$; a lower bound because of the higher background) and at $1.15\times10^{-9}$ on
-the Willow chain (23 in $2\times10^{10}$; $0.73$--$1.7\times10^{-9}$): about $210\times$ fewer per cycle
-and $240\times$ per qubit-cycle. This is the drop in the syndrome-detectable rate, not in the impact
-flux. With one physical threshold for both generations (at least half of a patch's checks with
-per-round excess $\geq0.035$, above both noise floors), the 2022 data hold 10 such events and the
-105-qubit data none where 204 are expected; an exact conditional Poisson test bounds the ratio
-below at $45\times$ (two-sided 95\%), and at $19\times$ for threshold $0.05$. Six of the chain's 23 are large
-($\geq17\sigma$; the next is $15\sigma$) and are analyzed in Sec.~\ref{sec:hourly}; the other 17
-are weaker ($8$--$15\sigma$) and light fewer checks ($11$--$32\%$ against $32$--$71\%$). The
-classifier calls no injected single fault extended ($0/120$), so we count them as weaker
-impact-like events, about three per hour. Pooled, they behave like the large ones: the
-chip-plane signature of Sec.~\ref{sec:hourly} appears in 15 of 16, all 17 decay rather than
-switch on and off, and their hottest checks are spread over 11 different checks (uniformity
-$p=0.16$). Their error type is not tested individually. The 105-qubit candidates are
-nearly all single-qubit faults. Four qubits account for 78\% of them: measure qubit (6,6), its
+\emph{Two generations, two populations.} On 2022 processors without gap
+engineering~\cite{mcewen2022}, events light 60--100\% of a patch's checks (all eight on distance-3
+patches; median 62\% on distance 5 and 73\% on the distance-25 chain), and on the codes where the
+classifier is validated, 10 of 12 strong events are extended. On the newer generation, events light
+two to four checks whatever the patch size (Fig.~\ref{fig:taxonomy}a), and the 105-qubit
+surface-code data contain no extended event among 379 candidates. These candidates are nearly all
+single-qubit faults, and four qubits account for 78\% of the 366 single-qubit faults: measure qubit (6,6), its
 neighbouring data qubit (6,7), and data qubits (8,5) and (10,9). Each recurs in every patch that
-contains it (7, 6, 4 and 5 patches). Willow's zero is not a sensitivity effect: on its lower background the
-classifier detects weak impacts better than on 2022 data. The extended events of this generation
-are rare: at the chain's rate about one is expected in the $8.5\times10^8$ distance-$\geq5$ cycles of
-the 105-qubit data ($P(0)=0.38$), so its zero is consistent with the chain, whose
-$2\times10^{10}$ cycles contain six large events, all extended.
+contains it (7, 6, 4 and 5 patches; Fig.~\ref{fig:taxonomy}e). The syndromes thus name the few
+qubits behind most of this chip's correlated events, without a characterization run.
+
+\emph{Rates.} Per cycle, extended events occur at $2.4\times10^{-7}$ on 2022 hardware (10 in
+$4.2\times10^7$ cycles of distance $\geq5$, since distance-3 patches cannot yield the extended
+label; 95\% CI $1.2$--$4.4\times10^{-7}$) and at $1.15\times10^{-9}$ on the Willow chain (23 in
+$2\times10^{10}$; $0.73$--$1.7\times10^{-9}$): about $210\times$ fewer per cycle and $240\times$
+per qubit-cycle. This is the drop in the syndrome-detectable rate, not in the impact flux. It is not
+a sensitivity effect: on its lower background the classifier detects weak impacts better on Willow
+than on 2022 data, and the 2022 count is a lower bound because of the higher background. With one
+physical threshold for both generations (at least half of a patch's checks with per-round excess
+$\geq0.035$, above both noise floors), the 2022 data hold 10 such events and the 105-qubit data
+none where 204 are expected; an exact conditional Poisson test bounds the ratio below at $45\times$
+(two-sided 95\%), and at $19\times$ for threshold $0.05$. At the chain's rate, about one extended
+event is expected in the $8.5\times10^8$ distance-$\geq5$ cycles of the 105-qubit data ($P(0)=0.38$),
+so the two Willow datasets agree.
+
+\emph{Weaker events.} Six of the chain's 23 extended events are large ($\geq17\sigma$; the next is
+$15\sigma$) and are analyzed in Sec.~\ref{sec:hourly}. The other 17 are weaker ($8$--$15\sigma$)
+and light fewer checks ($11$--$32\%$ against $32$--$71\%$). The classifier calls no injected single
+fault extended ($0/120$), so we count them as weaker impact-like events, about three per hour.
+Pooled, they behave like the large ones: the chip-plane signature of Sec.~\ref{sec:hourly} appears
+in 15 of the 16 that have far checks to compare, all 17 decay rather than switch on and off, and their hottest checks are spread over 11
+different checks (uniformity $p=0.16$), as impacts and not a recurring faulty qubit would give.
+Their error type is not tested individually.
 
 \begin{table*}[!tbp]
 \centering
 \caption{\textbf{Event taxonomy from syndromes alone.} Counts per class. Extended counts are lower
 bounds where the background is high (2022). On distance-3 patches strong impacts and two
-simultaneous faults are not separable (Table~\ref{tab:validation}). Willow distance-29 counts use
-the empirical null; the 105-qubit and 2022 counts use the same rules (Methods).}
+simultaneous faults are not separable (Table~\ref{tab:validation}). All counts use the empirical null; the
+distance-29 chain and the patches use their own decision rules (Methods).}
 \label{tab:taxonomy}
 \small\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lrrrrrr}
@@ -344,7 +349,8 @@ events. Uncalibrated quasi-likelihood regions are overconfident: nominal 68\% re
 truth in only 16--43\% of injections, because the dominant error is bias from unmodelled footprint
 shape, not noise. No single effect is responsible (coverage 43\% with the exact footprint, 33\%
 with response spread alone, 30\% with wrapping, 21\% with anisotropy), so we quote empirically
-calibrated localization envelopes under this ensemble of misspecifications, not confidence regions.
+calibrated localization envelopes under this ensemble of misspecifications, not confidence regions;
+their coverage varies across the individual misspecifications (50--85\% at nominal 68\%).
 On the injections the median position error is $0.3$--$1.4$ pitches and the 90th percentile
 $1.2$--$3.5$. Three real events are localized (68\% envelope radius $0.8$, $1.8$ and $3.3$ pitches);
 the other three are too broad for the sparse chain, and the largest is nearly chip-wide. No single
@@ -362,7 +368,7 @@ between their two Hadamards, so a frequency shift dephases them and flips their 
 events appear in the bit-flip (Z-basis) runs with the same millisecond duration. Simulating the
 frequency-shift mechanism on the real chain reproduces this fingerprint: all six real events fall
 in the cloud of simulated measure-qubit dephasing and outside the cloud obtained when even 10\% of
-the data qubits' idle phase leaks through decoupling (Fig.~\ref{fig:hourly}c), which bounds the
+the data qubits' idle phase leaks through decoupling (Fig.~\ref{fig:hourly}c), which, within this model, constrains the
 device's decoupling quality without a monitor qubit.
 
 \emph{Which mechanism.} The raw measurement outcomes, which the public data include, fix the
@@ -378,15 +384,16 @@ lag, and CZ-gate detuning adds a space-like part; the events show none of these.
 dephasing between the Hadamards or symmetric readout misassignment, which have the same syndrome
 and raw-outcome signatures; only the phase wrapping of a coherent shift would tell them apart. A
 frequency shift moves both the phase between the Hadamards and the dispersive readout, so the two
-are not exclusive. Together they may also explain why the observed rate increases need a per-cycle
-phase of $\sim0.5$--$1\pi$ in the $74$~ns window, at or above the largest shifts reported for this
-device~\cite{kurilovich2026}, or the hourly events are larger than typical bursts.
+are not exclusive. One tension remains: if dephasing alone produced the observed excess, it would
+need a per-cycle phase of $\sim0.5$--$1\pi$ in the $74$~ns window, at or above the largest shifts
+reported for this device~\cite{kurilovich2026}. Either readout misassignment contributes, or the
+hourly events are larger than typical bursts.
 
 \emph{Logical failures.} Measurement-type errors alone do not flip the repetition code's logical
 observable; they cause a failure only when dense enough for the decoder to misread them as data
 errors, consistent with none of the six causing a logical failure here. That such events set the
-code's published error floor is the original authors' attribution~\cite{kurilovich2026}, not our
-finding.
+code's published error floor is the original authors' attribution~\cite{google2024below,kurilovich2026},
+not our finding.
 
 \begin{figure*}[!tbp]
 \centering
@@ -411,13 +418,13 @@ to the hottest check vs checks far in both senses.}
 A located event tells the decoder which qubits were noisy and when. We test this in a two-pass
 decoder: locate the burst from the shot's own syndromes, rebuild the detector error model with the
 fitted footprint and strength, and decode again with minimum-weight matching~\cite{pymatching};
-if no event is detected, the static model is used. The test was pre-registered (fixed seeds,
+if no event is detected, the static model is used. The primary test was fixed in advance (fresh seeds,
 primary endpoint distance 11, amplitudes $\geq0.05$) after an exploratory run, and compares
 the same shots under three models: static, located and oracle (the true impact's error model).
 
 \begin{table*}[!tbp]
 \centering
-\caption{\textbf{Decoding with the located event} (pre-registered confirmation, fresh seeds,
+\caption{\textbf{Decoding with the located event} (confirmation run with its test fixed in advance, fresh seeds,
 circuit-level noise, impact amplitudes $\geq0.05$). Logical error of burst-hit shots with the
 static error model, with the model rebuilt from the event located in the same shot, and with the
 true impact's model (oracle). Paired McNemar test, one-sided; gap closed = (static $-$ located) /
@@ -438,30 +445,31 @@ The located event lowers the logical error rate of burst-hit shots by 8--9\% at 
 11, and recovers 73--80\% of what perfect knowledge of the impact would give
 (Table~\ref{tab:decode}); at distance 15 the effect is the same size but burst failures are too
 rare in 3{,}000 shots to be significant. The ceiling is low because a burst that covers a patch
-for a whole shot leaves little for reweighting to exploit; for the same reason, locating the event
-from neighbouring patches instead of the patch itself does not help. The decoding gain is therefore
+for a whole shot leaves little for reweighting to exploit; for the same reason, in our tests locating the event
+from neighbouring patches instead of the patch itself did not help. The decoding gain is therefore
 a modest bonus; the main value of the located event is diagnostic.
 
 %======================================================================
 \section{Discussion}
 \label{sec:discussion}
 
-The syndromes of a running code are a calibrated, zero-overhead sensor array: they locate events
-at close to the estimator's own precision, survive the physics that real events carry, tell
-impacts from faulty qubits, and recover, on the newest public hardware, the rare events reported to
-set the logical error floor, together with their error type. The same per-check counts that drive the estimator can be
-accumulated beside the decoder in real time: one addition per check per round, which takes a few
-microseconds per round for 432 checks even in unoptimised single-core Python and would be trivial in
-the decoder's hardware. The full inversion runs offline, in minutes per event on one core, against
-events that arrive about hourly; this is the cost of an unoptimised exhaustive grid search in
-Python, not of the inverse problem, and a coarser grid scales it down in proportion.
+The syndromes of a running code are a zero-overhead sensor array. In simulation they locate events
+at close to the estimator's own precision and survive physics the estimator does not model. On
+public hardware they tell impacts from faulty qubits and recover the rare events reported to set
+the logical error floor. Three things were learned about the hardware itself, from syndromes alone:
+extended bursts became about two hundred times rarer between the 2022 and Willow generations; most
+of Willow's remaining correlated events come from four qubits; and its hourly events live in the
+chip plane, decay within about a millisecond, and flip the outcomes of measure qubits symmetrically,
+as dephasing between the Hadamards or symmetric readout errors would, and not as energy decay would.
 
-Aggregating events turns diagnostics into maps. In simulation, a tiled chip detects and locates
-a weak localized source of events (a contamination speck or an injected fault) against background,
-where a single patch cannot. On the real hourly events, the per-qubit response learned from the
-first half agrees with that learned from the second half ($r=0.55$), although 33 events are too
-few for it to predict better than a flat map. Both are
-directions for larger datasets.
+The method is cheap enough to run alongside a code. The per-check counts that drive the estimator
+need one addition per check per round, a few microseconds per round for the 432 checks of a
+$3\times3$ chip of distance-7 patches even in unoptimised single-core Python. The full inversion
+takes minutes per event on one core, against events that arrive about hourly. Aggregating events
+then turns diagnostics into maps: in simulation (not shown), a tiled chip locates a weak localized
+source of events against background where a single patch cannot, and on the real distance-29 data
+per-qubit response maps learned from the two halves agree ($r=0.55$), although there are still too
+few events with a footprint for the map to predict better than a flat one.
 
 Limitations: a repetition chain samples the chip sparsely, the composite likelihood needs the
 sandwich or empirical calibration we use throughout, and real events are more overdispersed than

@@ -35,6 +35,19 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude):** Paper consistency pass (own read plus an independent cold referee read). Fixed:
+  - array-size scaling was labelled sandwich precision but is the median CRB;
+  - Willow impact validation 57–100% (text said 82–100%);
+  - 78% is of the 366 single-qubit faults;
+  - z>5 taxonomy scan now defined in Methods; d=29 blocks are per basis;
+  - garbled mechanism/phase sentence;
+  - the Discussion's stray "33 events";
+  - decoder named "located" throughout;
+  - "pre-registered" replaced by "test fixed in advance";
+  - abstract: adds the 45× common-threshold bound and "dephasing or symmetric readout errors".
+  
+  Taxonomy results split into generations / rates / weaker events. Discussion now states what was learned about the hardware. Intro de-duplicated. STATUS R3 label fixed.
+
 ### 2026-12-04 (babbage side): Fig. 4 re-rendered in the new style (PGF)
 - `results/fig5_taxonomy.{pgf,pdf,png}` plus `fig5_taxonomy-img0.png` (the colourbar raster the
   .pgf includes). Paper builds: 14 pages, no errors.

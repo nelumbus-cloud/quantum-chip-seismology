@@ -13,7 +13,7 @@ stabilizer, and is labelled by the space--time point $(\bm r_k, t_k)$: $\bm r_k$
 of its measurement qubit (``site'') and $t_k \in \{0,\dots,T\}$ its round.  A shot yields the
 binary detection-event vector $\bm e \in \{0,1\}^{n}$.  Coordinates are chip coordinates in
 which neighbouring data qubits are $2$ units apart, and we quote errors in \emph{qubit spacings}
-(coordinate distance$/2$).  A chip with several patches stacks their detectors into one vector,
+(coordinate distance$/2$), also called pitches.  A chip with several patches stacks their detectors into one vector,
 with $\bm r_k$ in shared chip coordinates.  Table~\ref{tab:notation} collects the symbols.
 
 \begin{table}[t]
@@ -271,7 +271,6 @@ sets $\bm\mu=\sum_i\rho_i\hat{\bm r}_{0i}/\sum_i\rho_i$,
 $\sigma^2=\sum_i\rho_i|\hat{\bm r}_{0i}-\bm\mu|^2/(2\sum_i\rho_i)$ (floored at $\sigma=0.5$) and
 $\pi=\langle\rho_i\rangle$.  The source estimate is $\hat{\bm\mu}$.  This mixture fit ignores
 the position dependence of the detection efficiency and the per-event localization covariance.
-An efficiency-weighted scan statistic is future work (Sec.~\ref{sec:discussion}).
 
 \subsection{Burst-aware decoding}
 \label{sec:decoding}
@@ -280,18 +279,18 @@ For each shot we decode the logical observable by minimum-weight perfect matchin
 (PyMatching~\cite{pymatching}), using three detector error models (DEMs):
 \begin{itemize}
   \item \emph{static}: the DEM of the burst-free circuit;
-  \item \emph{seismic}: the DEM of the circuit with the burst of Eq.~\eqref{eq:forward}
+  \item \emph{located}: the DEM of the circuit with the burst of Eq.~\eqref{eq:forward}
         re-inserted at the impact located from the same shot's syndrome
         (two-pass decoding: locate $\to$ reweight $\to$ decode);
   \item \emph{oracle}: the DEM with the true impact, an upper bound.
 \end{itemize}
-The seismic decoder falls back to static when $\Lambda\le\Lambda^\star$.  The fitted strength
+The located decoder falls back to static when $\Lambda\le\Lambda^\star$.  The fitted strength
 $\hat s$ is in detector units, so we convert it to a physical amplitude, $\hat A=\kappa\hat s$.
 The factor $\kappa$ is calibrated on separate shots as $\kappa=\operatorname{median}(A/\hat s)$
 over detected impacts inside the decoded patch.  The decoders are compared on the same shots, so
 we use the exact McNemar test.  Let $n_{10}$ ($n_{01}$) count shots that only the static (only
-the seismic) decoder gets wrong.  Under $H_0$, $n_{10}\sim\mathrm{Bin}(n_{10}+n_{01},\tfrac12)$.
-The replication fixed its primary test before the run: a one-sided test at $\alpha=0.01$, at
+the located) decoder gets wrong.  Under $H_0$, $n_{10}\sim\mathrm{Bin}(n_{10}+n_{01},\tfrac12)$.
+The confirmation run fixed its primary test in advance: a one-sided test at $\alpha=0.01$, at
 $d=11$ and $A\ge0.05$.  It also reports a paired-bootstrap interval on the relative reduction in
 logical error rate.
 
@@ -381,7 +380,7 @@ Let $c_m=\sum_k e_{mk}$ be the detection-event count of shot $m$, and $\bar c_m$
 over 100 shots.  We call a burst where the robust score
 $z_m=(\bar c_m-\operatorname{median}\bar c)/(1.4826\,\mathrm{MAD}(\bar c))$ exceeds $8$, merging
 candidates closer than 2000 shots.  As a control, the same scan on randomly permuted shot order
-finds no bursts in any run.
+finds no bursts in any run.  For the event taxonomy we keep all candidates with $z>5$.
 
 \paragraph{Localization.}
 The backgrounds $b_k$ are per-detector rates over quiet shots, i.e.\ shots more than 3000 shots
@@ -408,7 +407,7 @@ We use two public Willow-generation datasets from Ref.~\cite{google2024below} (Z
         order.  The data do keep temporal structure, which a random order would erase: the lag-1
         autocorrelation of the per-shot count has median $z=3.7$ over runs, and the shuffled-order
         scan finds no events.
-  \item \emph{Distance-29 repetition code:} $X$ and $Z$, 100 sequential blocks of $10^5$ shots
+  \item \emph{Distance-29 repetition code:} $X$ and $Z$, each 100 sequential blocks of $10^5$ shots
         $\times$ 1000 cycles each, about $2\times10^{10}$ cycles.  Each block's
         detection events are streamed from the public archive and reduced to per-shot,
         per-check counts.  Events are shots whose total count exceeds the block's robust baseline
