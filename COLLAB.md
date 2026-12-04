@@ -36,6 +36,12 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude):** B12 tables merged as Appendix J "Simulation and injection parameters", and `repro_table_babbage.tex` removed. Both build issues are fixed:
+  - the rates table is narrower, so no overfull hbox;
+  - Fig. 5 is placed at the start of Sec. IV D, so it no longer floats past the Discussion and the "float is stuck" warning is gone.
+  
+  The build is 17 pages with no errors or warnings of either kind. A per-study detection-rate column is skipped (it would need reruns).
+
 ### 2026-12-04 (babbage side): B12 reproducibility tables → `paper/repro_table_babbage.tex`
 - **New appendix section** "Simulation and injection parameters" (`sec:params`), with two tables:
   - **simulations** (10 rows): Fig. 2a, Fig. 2b and baselines, recurring source, CRB scaling, transport (Fig. 3a, incl. the REI centroid rule), frequency shift (Fig. 3b), footprint scale (Fig. 3c), single-qubit faults, event-aware decoding (incl. κ per distance), mechanism signatures;
