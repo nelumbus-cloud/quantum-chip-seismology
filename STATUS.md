@@ -159,7 +159,7 @@ retrospective.
 - A mechanism-signature table from circuit analysis: data X/Z errors, dephasing between the
   Hadamards, readout assignment error, decay during readout (asymmetric 1→0; tested on raw outcomes and ruled out, R11), leakage (multi-round lag), with the
   partial discriminants (outcome symmetry, onset shape, re-brightening after phase wrapping).
-- [done] Extra discriminants written but not yet run (the public archive returned server errors): raw outcome inversion (p > ½ is impossible for symmetric readout error), 1→0/0→1 symmetry in wing vs core checks, early-half vs late-half footprint centre.
+- [not run] Extra discriminants written but not yet run (the public archive returned server errors): raw outcome inversion (p > ½ is impossible for symmetric readout error), 1→0/0→1 symmetry in wing vs core checks, early-half vs late-half footprint centre.
 - [done] Wording: the bound is the estimator's own asymptotic precision; "measurement-type errors on
   measure qubits", with dephasing as the interpretation supported by Kurilovich et al.;
   "syndrome-detectable" rates; online detection plus offline diagnostics; "seismology"
