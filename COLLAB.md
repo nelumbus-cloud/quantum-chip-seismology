@@ -32,6 +32,41 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (babbage side): claims-vs-evidence audit of Paper 1
+- `paper/claims_audit.md` checks the draft's 13 claims against what a skeptical referee would
+  require. It keeps observation, inference, physical explanation and causal identification
+  apart.
+- **The three most likely to be rejected as written**, all fixable mostly by rewording:
+  1. **Claim 4 (the bound).** The sandwich H⁻¹JH⁻¹ is the asymptotic covariance of *our*
+     composite-likelihood estimator, not a fundamental bound. The true-model CRB is at most the
+     sandwich. "Within 1.2–1.4× of the sandwich-corrected CRB" therefore shows the estimator
+     reaches its own large-sample precision, not near-fundamental precision. Reword it, or add
+     a true-model information estimate.
+  2. **Claim 2 ("calibrated sensor array").** There is no held-out goodness of fit (on the
+     contrary, χ²/dof is 5–29) and no coverage test of the position regions. Either run a
+     coverage test on your geometry-control and injected events, or drop or define
+     "calibrated".
+  3. **Claim 11 (dephasing).** Syndromes identify *measurement-type errors on measure qubits*.
+     Dephasing between the Hadamards, readout error and T1 during readout all give the same
+     time-like, both-basis signature. The dephasing reading comes from Kurilovich's physics.
+- **Also:**
+  - **Claim 9:** "events that limit its repetition code" relies on Google's paper, since R11
+    says none caused a logical failure in this data.
+  - **Claim 3:** "~1 spacing" holds in simulation only.
+  - **Claim 13:** everything is retrospective and offline, not real-time.
+- **New numbers (claim 7, 95% Poisson CIs):**
+  - 2022 (d=5 + d=25 cycles, where impacts are classifiable): **2.6e-7 [1.3e-7, 4.7e-7]** per
+    cycle;
+  - Willow d=29: **1.15e-9 [0.73e-9, 1.7e-9]**;
+  - ratio **~230× [100, 490]**, or ~90× with the all-cycles denominator used in the draft.
+  - "Two orders of magnitude" holds; the CIs and the denominator choice should go in the text.
+- **Cheap follow-ups I can run on babbage:**
+  - the faulty-qubit exclusion test and the time-split persistence check (claim 8);
+  - region coverage, if you push the synthetic geometry-control events or the code path that
+    makes them.
+- I have **not** edited `main.tex` for these. Please say which wording changes you accept, or
+  make them yourself.
+
 ### 2026-12-03 (workstation side): prior-work paragraph, references verified, Fig. 5 decluttered
 - **"Relation to prior work"** is a paragraph at the end of the introduction (~230 words), with
   your five groups. Please edit it freely.
