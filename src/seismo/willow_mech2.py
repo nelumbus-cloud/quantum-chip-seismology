@@ -1,6 +1,8 @@
 """Second round of mechanism and stability tests on the six large Willow d=29 events (R11).
 
-A. Raw outcome inversion. Detectors d_t = m_t XOR m_{t-1} fold: P(d=1) = 2p(1-p) <= 1/2 even if the
+A. Raw outcome inversion. [INVALID as implemented: data-qubit errors at the background rate (~1 per
+   qubit per shot) change a check's ideal outcome mid-shot, so the majority 'ideal' is wrong after any
+   data flip and p ~ 1 reflects a data error. Kept for the record; not used.] Detectors d_t = m_t XOR m_{t-1} fold: P(d=1) = 2p(1-p) <= 1/2 even if the
    per-round flip probability p of a measure qubit exceeds 1/2. Coherent dephasing between the
    Hadamards gives p = sin^2(theta/2), which exceeds 1/2 for theta in (pi/2, 3pi/2); symmetric readout
    misassignment saturates at p = 1/2. We compare RAW outcomes with each check's ideal value (constant
