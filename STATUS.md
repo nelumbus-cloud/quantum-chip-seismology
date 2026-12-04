@@ -66,15 +66,16 @@ qubit. **No extra hardware:** the sensor is the error correction the machine alr
 | Prior work | Our boundary |
 |---|---|
 | In-situ QEC characterization: Combes 2014; Fowler 2014; Kelly *PRA* 2016; Wagner *PRL* 2023; Gicev *PRR* 2024. Pairwise and per-qubit flags: Google *Nature* 2021; leakage detection (Varbanov 2020, Miao 2023) | They estimate static or drifting channels or flag qubits; we invert **transient events** with position, onset and uncertainty. |
-| **Arms et al. 2025** (arXiv 2512.10814); **Hoyt et al. 2026** (arXiv 2609.29018) | Same or similar public data: error-model estimation, anomaly flagging, decoder-model compatibility. No localization, timing or classification of events. |
+| **Arms et al. 2025** (arXiv 2512.10814); **Hoyt et al. 2026** (arXiv 2609.29018); Takou et al. 2026 (arXiv 2606.11496) | Same or similar public data: error-model estimation, anomaly flagging, decoder-model compatibility, logical-error estimation from syndromes. No localization, timing or classification of events. |
 | **Vallero et al.**, *Adv. Quantum Technol.* 2026 (REI) | **Closest syndrome-based localization:** a rule-based centroid with no likelihood or accuracy. 5× worse than ours in R9. |
 | **Celi et al. 2026** (arXiv 2604.13176) | Likelihood reconstruction of impact vertex and energy, but with dedicated witness qubits and slow T1 recovery, which gap engineering removes. |
 | **Valenti et al.**, *PRB* 113, 174504 (2026) | **Naming precedent ("seismometry"):** an on-chip resonator array locating impacts from phonon arrival times. Added sensors; ours is footprint inversion of syndromes. |
 | **Kurilovich et al.**, *PRX* 16, 021025 (2026) | Ground truth for R11: phase-error bursts on gap-engineered Willow, measured with monitor qubits. We recover the events from syndromes alone. |
 | Added sensors: Orrell & Loer *PRApplied* 2021; SQUAT *PRApplied* 2024; Harrington *Nat. Commun.* 2025; Li *Nat. Commun.* 2025. Ancestor: SuperCDMS phonon position reconstruction (Anderson, *JLTP* 2014) | We use no added hardware. |
-| Burst-aware decoding: Q3DE (MICRO 2022); AlphaQubit (*Nature* 2024); Nayak et al. (ISIT 2026). Burst thresholds: Tan, Pattison, McEwen & Preskill (*PRA* 2026) | They use or assume event knowledge; they do not localize. |
+| Burst-aware decoding: Q3DE (MICRO 2022); AlphaQubit (*Nature* 2024); Nayak et al. (ISIT 2026). Burst thresholds and mitigation: Tan, Pattison, McEwen & Preskill (*PRA* 2026); Baity et al. 2026; TETRIS-Q (Vallero et al. 2026, tiling plus phonon barriers) | They use or assume event knowledge; they do not localize. |
 | van der Meer et al. 2026 (arXiv 2606.07377) | Coherent and stochastic injected errors look alike on hardware, which supports our stochastic forward model. |
-| McEwen *Nat. Phys.* 2022; Wilen *Nature* 2021; McEwen *PRL* 2024 (gap engineering); Google *Nature* 2025 (Willow) | Characterize bursts and their suppression; no inversion. |
+| McEwen *Nat. Phys.* 2022; Wilen *Nature* 2021; McEwen *PRL* 2024 and Pinckney et al. 2026 (gap engineering); Nho et al. *PRL* 2026 (gap engineering gives only ~5× fewer bursts: slow phonon thermalization); Iaia *Nat. Commun.* 2022 (phonon traps); Yang et al. 2026 (µs-resolved impacts); Google *Nature* 2025 (Willow) | Characterize bursts and their suppression; no inversion. |
+| Composite likelihood: Lindsay 1988; Varin, Reid & Firth, *Stat. Sin.* 2011. Phonon Monte Carlo: G4CMP (*NIM A* 2023) | Statistical basis of R2; our transport test (R9) is a reduced model, not full phonon Monte Carlo. |
 
 ## 6. Paper 1
 
@@ -181,4 +182,3 @@ retrospective.
 4. Is "syndrome-detectable extended-event rate" the right quantity to compare across hardware
    generations, and what normalization (per cycle, per patch-cycle, per area) would a hardware
    team trust?
-5. Prior work we may still be missing.

@@ -1,0 +1,174 @@
+"""Calibration of the real-event position regions (R11): coverage on injected events + jackknife.
+
+1. Coverage. Synthetic events with known truth are injected onto REAL quiet shots of the Willow d=29
+   repetition code (per-check counts of a burst-free shot), then fitted exactly as the real events
+   (willow_uncert: power-law footprint, binomial composite likelihood, quasi-likelihood regions
+   Delta(2 logL) <= 2.30 phi / 5.99 phi with phi = Pearson chi2/dof). Injection is in the physics of
+   the real events: measurement-type errors on measure qubits, each adding TWO detection events
+   (the same check in consecutive rounds), so the injected counts carry the same kind of
+   overdispersion as the data. Variants of the injected physics (the fit model is never changed):
+     exact      power-law footprint, uniform response
+     chi        per-qubit response chi_j ~ lognormal(0, 0.5)   (R14-scale heterogeneity)
+     aniso      3:1 elliptical power-law footprint, random orientation
+     wrap       flip probability ~ sin^2(theta0 F / 2), theta0 ~ U(0.5, 1.5) pi   (phase wrapping)
+     all        chi + aniso + wrap
+   Strength: the total excess is drawn uniformly over the range of the six real large events
+   (1,100-3,200 detection events per shot); footprint lambda ~ {1, 1.5, 2, 3}; position uniform over
+   the chain's bounding box +-1.
+   Reports, per variant: coverage of the nominal 68% and 95% regions, median error, median r68.
+2. Jackknife of the six real large events: refit with each single check left out and with each pair
+   of adjacent checks left out; reports the largest shift of the fitted centre and the fraction of
+   leave-outs that move it outside the event's own 68% region.
+
+Run:  .venv/bin/python -m src.seismo.willow_calib        (SEISMO_QUICK=1: 30 injections per variant)
+"""
+from __future__ import annotations
+
+import json
+import os
+from multiprocessing import Pool
+
+import numpy as np
+
+from .willow_uncert import LAMS, N_ROUND, SCAN, fit, grid, profile
+
+ROOT = os.path.join(os.path.dirname(__file__), "../..")
+QUICK = os.environ.get("SEISMO_QUICK") == "1"
+N_INJ = 30 if QUICK else 300
+VARIANTS = ("exact", "chi", "aniso", "wrap", "all")
+LAM_TRUE = (1.0, 1.5, 2.0, 3.0)
+EXCESS = (1100, 3200)
+
+_S = {}
+
+
+def _setup():
+    if _S:
+        return _S
+    ev = json.load(open(os.path.join(ROOT, "results/willow_events.json")))
+    xy = np.array(ev["site_xy"])
+    gx, gy = grid(xy)
+    npos = len(gx)
+    D = np.hypot(xy[None, :, 0] - gx[:, None], xy[None, :, 1] - gy[:, None])
+    G = np.concatenate([1 / (1 + (D / l) ** 2) for l in LAMS])
+    bad = {}
+    for e in ev["events"]:
+        bad.setdefault(e["block"], []).append((e["first"] - 5, e["last"] + 6))
+    _S.update(ev=ev, xy=xy, gx=gx, gy=gy, npos=npos, G=G, bad=bad)
+    return _S
+
+
+def quiet_shot(rng):
+    """A real burst-free shot: (per-check counts, per-check background from +-2000 shots of the same block)."""
+    S = _setup()
+    blocks = sorted(f[:-4] for f in os.listdir(SCAN) if f[0] in "XZ" and f.endswith(".npz"))
+    while True:
+        blk = blocks[rng.integers(len(blocks))]
+        site = np.load(os.path.join(SCAN, f"{blk}.npz"))["site"].astype(float)
+        ok = np.ones(len(site), bool)
+        for a, b in S["bad"].get(blk, []):
+            ok[max(0, a):max(0, b)] = False
+        tot = site.sum(1)
+        ok &= tot < np.median(tot) + 4 * tot.std()          # no unlisted burst in the background shot
+        idx = np.flatnonzero(ok)
+        if len(idx) < 5000:
+            continue
+        pk = int(idx[rng.integers(len(idx))])
+        lo, hi = max(0, pk - 2001), min(len(site), pk + 2001)
+        w = np.arange(lo, hi)
+        w = w[ok[w] & (w != pk)]
+        return site[pk], site[w].mean(0)
+
+
+def inject(args):
+    variant, i = args
+    S = _setup()
+    xy, gx, gy, npos, G = S["xy"], S["gx"], S["gy"], S["npos"], S["G"]
+    rng = np.random.default_rng(1_000 * VARIANTS.index(variant) + i)
+    c0, bmean = quiet_shot(rng)
+    lo, hi = xy.min(0) - 1, xy.max(0) + 1
+    x0, y0 = rng.uniform(lo, hi)
+    lam = rng.choice(LAM_TRUE)
+    dx, dy = xy[:, 0] - x0, xy[:, 1] - y0
+    if variant in ("aniso", "all"):
+        a = rng.uniform(0, np.pi)
+        u, v = dx * np.cos(a) + dy * np.sin(a), -dx * np.sin(a) + dy * np.cos(a)
+        r = np.hypot(u / np.sqrt(3), v * np.sqrt(3))       # 3:1 axes, same area
+    else:
+        r = np.hypot(dx, dy)
+    F = 1 / (1 + (r / lam) ** 2)
+    shape = np.sin(rng.uniform(0.5, 1.5) * np.pi * F / 2) ** 2 if variant in ("wrap", "all") else F
+    chi = np.exp(rng.normal(0, 0.5, len(xy))) if variant in ("chi", "all") else np.ones(len(xy))
+    shape = shape * chi
+    target = rng.uniform(*EXCESS)
+    p = np.clip(target / (2 * N_ROUND * shape.sum()) * shape, 0, 0.4)   # measurement-error prob / round
+    c = c0 + 2 * rng.binomial(N_ROUND, p)
+    b = bmean / N_ROUND
+    ll, k, s = fit(c, b, xy, G)
+    xf, yf = gx[k % npos], gy[k % npos]
+    bb = np.clip(b, 1e-4, 0.5)
+    q = bb + (1 - 2 * bb) * s * G[k]
+    phi = max(float((((c - N_ROUND * q) ** 2) / (N_ROUND * q * (1 - q))).sum() / (len(c) - 4)), 1.0)
+    prof = profile(c, b, G, npos)
+    d2 = 2 * (prof.max() - prof)
+    jt = int(np.argmin(np.hypot(gx - x0, gy - y0)))            # grid point nearest the truth
+    rr = np.hypot(gx - xf, gy - yf)
+    return dict(variant=variant, err=float(np.hypot(xf - x0, yf - y0)), phi=phi,
+                in68=bool(d2[jt] <= 2.30 * phi), in95=bool(d2[jt] <= 5.99 * phi),
+                r68=float(rr[d2 <= 2.30 * phi].max()), raw68=bool(d2[jt] <= 2.30))
+
+
+def jackknife():
+    S = _setup()
+    xy, gx, gy, npos, G = S["xy"], S["gx"], S["gy"], S["npos"], S["G"]
+    unc = json.load(open(os.path.join(ROOT, "results/willow_uncert.json")))["events"]
+    rows = []
+    for e in unc:
+        c, b = np.array(e["counts"], float), np.array(e["base"], float) / N_ROUND
+        drops = [[j] for j in range(len(c))] + [[j, j + 1] for j in range(len(c) - 1)]
+        shifts = []
+        for dset in drops:
+            m = np.ones(len(c), bool); m[dset] = False
+            _, k, _ = fit(c[m], b[m], xy[m], G[:, m])
+            shifts.append(np.hypot(gx[k % npos] - e["x0"], gy[k % npos] - e["y0"]))
+        shifts = np.array(shifts)
+        n1 = len(c)
+        rows.append(dict(event=e["event"], r68=e["r68"], max1=float(shifts[:n1].max()), max2=float(shifts[n1:].max()),
+                         out1=float(np.mean(shifts[:n1] > e["r68"])), out2=float(np.mean(shifts[n1:] > e["r68"])),
+                         worst=int(np.argmax(shifts[:n1]))))
+    return rows
+
+
+def main():
+    _setup()
+    jobs = [(v, i) for v in VARIANTS for i in range(N_INJ)]
+    with Pool(min(24, os.cpu_count())) as pool:
+        res = pool.map(inject, jobs, chunksize=4)
+    L = [f"A. Coverage of quasi-likelihood position regions: {N_INJ} injections per variant onto real quiet "
+         f"Willow d=29 shots (measurement-type errors, 2 detection events each; excess {EXCESS[0]}-{EXCESS[1]} "
+         f"per shot; lambda {LAM_TRUE}). Fit model unchanged (power-law, uniform response).",
+         f"  {'variant':>8} {'cov68':>6} {'cov95':>6} {'raw68':>6} {'med err':>8} {'p90 err':>8} {'med r68':>8} {'med phi':>8}"]
+    for v in VARIANTS:
+        r = [x for x in res if x["variant"] == v]
+        e = np.array([x["err"] for x in r])
+        L.append(f"  {v:>8} {np.mean([x['in68'] for x in r]):>6.2f} {np.mean([x['in95'] for x in r]):>6.2f} "
+                 f"{np.mean([x['raw68'] for x in r]):>6.2f} {np.median(e):>8.2f} {np.percentile(e, 90):>8.2f} "
+                 f"{np.median([x['r68'] for x in r]):>8.2f} {np.median([x['phi'] for x in r]):>8.1f}")
+    L.append("  cov68/cov95: fraction of injections whose true position lies in the nominal 68%/95% region; raw68: "
+             "the same without the phi inflation. Errors and radii in qubit pitches.")
+    jk = jackknife()
+    L.append("\nB. Jackknife of the six real large events (refit with checks left out)")
+    L.append(f"  {'event':>12} {'r68':>5} {'max shift (1 out)':>18} {'frac > r68':>10} {'max shift (2 adj)':>18} "
+             f"{'frac > r68':>10} {'worst check':>11}")
+    for r in jk:
+        L.append(f"  {r['event']:>12} {r['r68']:>5.2f} {r['max1']:>18.2f} {r['out1']:>10.2f} {r['max2']:>18.2f} "
+                 f"{r['out2']:>10.2f} {r['worst']:>11}")
+    txt = "\n".join(L)
+    print(txt)
+    if not QUICK:
+        open(os.path.join(ROOT, "results/willow_calib.txt"), "w").write(txt)
+        json.dump(dict(coverage=res, jackknife=jk), open(os.path.join(ROOT, "results/willow_calib.json"), "w"))
+
+
+if __name__ == "__main__":
+    main()

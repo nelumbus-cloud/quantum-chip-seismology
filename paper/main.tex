@@ -47,7 +47,8 @@ superconducting processors the best-documented such events are bursts from ioniz
 an impact deposits energy in the substrate, phonons spread it across the chip, and the resulting
 quasiparticles raise error rates of many qubits at once for milliseconds~\cite{mcewen2022,
 wilen2021}. Gap engineering of the Josephson junctions suppresses the energy-relaxation part of
-these bursts~\cite{mcewen2024gap}, yet the newest generation of processors still shows rare
+these bursts~\cite{mcewen2024gap,pinckney2026}, though by less than expected because phonons
+thermalize slowly~\cite{nho2026}, and the newest generation of processors still shows rare
 correlated events, roughly once per hour, that set the error floor of a distance-29 repetition
 code~\cite{google2024below}. On gap-engineered devices, impacts shift qubit frequencies for about
 a millisecond and cause correlated phase errors~\cite{kurilovich2026}.
@@ -90,16 +91,18 @@ methods estimate static or slowly drifting error channels from syndrome statisti
 \cite{combes2014,fowler2014,kelly2016,wagner2023,gicev2024}, and pairwise detection-event
 correlations and leakage flags identify misbehaving qubits
 \cite{google2021,varbanov2020,miao2023}. More recent work fits detector error models to the same
-public Willow data and flags anomalous intervals \cite{arms2025}, or compares syndromes with a
+public Willow data and flags anomalous intervals \cite{arms2025}, estimates logical error from
+syndrome data \cite{takou2026}, or compares syndromes with a
 stationary decoder model to detect drifting and correlated noise \cite{hoyt2026}. These methods
 estimate channels or flag anomalies; none inverts a single transient event for its position, onset
 and strength with a calibrated uncertainty, or aggregates events across a chip. Decoders that adapt
-to bursts \cite{suzuki2022q3de,bausch2024,nayak2026}, and threshold analyses of the surface code
+to bursts \cite{suzuki2022q3de,bausch2024,nayak2026}, layouts and models that mitigate or quantify
+radiation-induced faults \cite{tetrisq2026,baity2026}, and threshold analyses of the surface code
 under bursts \cite{tan2026}, use or assume knowledge of an event but do not localize it.
 Localization itself has so far required added sensors: phonon-mediated position reconstruction in
 cryogenic particle detectors \cite{supercdms_pos} is the methodological ancestor of our approach,
 and qubit-based or resonator-based sensors have been proposed or built for the
-purpose~\cite{orrell2021,fink2024squat,celi2026,valenti2026}. Our forward model treats burst
+purpose~\cite{orrell2021,fink2024squat,celi2026,valenti2026,yang2026}. Our forward model treats burst
 errors as stochastic, an approximation supported by the observation that coherent and stochastic
 injected errors look alike on hardware \cite{vandermeer2026}.
 
@@ -127,7 +130,7 @@ the footprint, so the likelihood depends on the syndromes only through per-check
 onset (Eq.~\ref{eq:suff}), and the maximum-likelihood fit over $(\bm r_0, t_0, s, \lambda)$ is fast.
 
 Because one physical error flips several detectors, the independent-detector likelihood is a
-\emph{composite} likelihood, and its inverse Fisher information is not a valid bound. We
+\emph{composite} likelihood~\cite{lindsay1988,varin2011}, and its inverse Fisher information is not a valid bound. We
 therefore compare the estimator with the Godambe (sandwich) bound $H^{-1}JH^{-1}$, with $J$ the
 covariance of the score over full circuit-level simulations (Fig.~\ref{fig:accuracy}a). Detector
 correlations inflate the position variance by $1.8$--$2.2\times$; the locator, which also searches
@@ -164,7 +167,8 @@ to 94\% (on a patch), 47\% to 95\% (in a gap) and 15\% to 83\% (outside the arra
 The estimator assumes a radial, depolarizing, step-like burst. We test it on data from two
 independent forward models (Fig.~\ref{fig:robust}).
 
-\emph{Phonon and quasiparticle transport.} We generate impacts by quasi-static phonon diffusion
+\emph{Phonon and quasiparticle transport.} As a reduced stand-in for full phonon Monte Carlo
+(e.g.\ G4CMP~\cite{g4cmp}), we generate impacts by quasi-static phonon diffusion
 with reflecting edges, absorbing trap stripes that shadow the far side, or 3:1 anisotropy,
 followed by quasiparticle diffusion with $x^2$ recombination and T1-like errors. The locator finds
 them with median errors of $1.33$, $1.35$ and $1.26$ spacings; a REI-style
@@ -179,7 +183,7 @@ footprints far past wrapping (Fig.~\ref{fig:robust}b); the physical range on thi
 $\theta\lesssim0.45\pi$.
 
 \emph{Footprint scale.} At fixed deposited energy, sharp footprints localize best and broad,
-chip-wide ones worst (Fig.~\ref{fig:robust}c): phonon-trapped chips are the favourable regime.
+chip-wide ones worst (Fig.~\ref{fig:robust}c): phonon-trapped chips~\cite{iaia2022} are the favourable regime.
 Single-qubit faults (leakage- or TLS-like) trigger the footprint detector in only 2--6\% of cases.
 
 \begin{figure*}[!tbp]
