@@ -14,10 +14,10 @@ applications follow in Sec.~\ref{sec:results}; implementation details are in the
 
 We consider rotated surface-code memory experiments of distance $d$, run for $T$ rounds of
 syndrome extraction.  Each detector $k$ is the parity of two consecutive measurements of one
-stabilizer, and is labelled by the space--time point $(\bm r_k, t_k)$: $\bm r_k$ is the position
+stabilizer, and is labeled by the space--time point $(\bm r_k, t_k)$: $\bm r_k$ is the position
 of its measurement qubit (``site'') and $t_k \in \{0,\dots,T\}$ its round.  A shot yields the
 binary detection-event vector $\bm e \in \{0,1\}^{n}$.  Coordinates are chip coordinates in
-which neighbouring data qubits are $2$ units apart, and we quote errors in \emph{qubit spacings}
+which neighboring data qubits are $2$ units apart, and we quote errors in \emph{qubit spacings}
 (coordinate distance$/2$).  A chip with several patches stacks their detectors into one vector,
 with $\bm r_k$ in shared chip coordinates.  Table~\ref{tab:notation} collects the symbols.
 
@@ -92,7 +92,7 @@ We take $\pi_k = \min(\tfrac12, s\,w_k\,g_k(\bm\theta))$ with
 where $s$ is a strength in detector units and $w_k=\chi(\bm r_k)$ ($w_k\equiv1$ unless a map is
 known).  This is a phenomenological model.  In the circuit, a single physical error can flip
 several detectors, so detector flips are correlated, while Eq.~\eqref{eq:xor} treats them as
-independent given $\bm\theta$.  The backgrounds $b_k$ are measured, not modelled: they are
+independent given $\bm\theta$.  The backgrounds $b_k$ are measured, not modeled: they are
 per-detector firing rates on burst-free calibration shots ($5\times10^4$ simulated shots, or the
 quiet shots of a hardware run, Sec.~\ref{sec:real}).
 
@@ -121,10 +121,10 @@ a_k \equiv (1-2b_k)\,w_k\,g_k$.  The score and the observed information are
 \end{equation}
 so $\ell$ is strictly concave in $s$.  We find $\hat s(\bm\theta)$ by projected Newton steps,
 $s \leftarrow \Pi_{[0,1/2]}\big(s - \ell'/\ell''\big)$, starting from $s=0.05$ (12--15
-iterations).  The steps are vectorised over all grid points.
+iterations).  The steps are vectorized over all grid points.
 
 \paragraph{Search.}
-The profile likelihood $\ell(\bm\theta,\hat s(\bm\theta))$ is maximised by a coarse-to-fine grid
+The profile likelihood $\ell(\bm\theta,\hat s(\bm\theta))$ is maximized by a coarse-to-fine grid
 search.  The coarse pass covers the whole substrate (step 2 coordinate units), every onset
 round, and footprint lengths $\lambda\in\{3,6,12\}$.  The fine pass uses a $0.5$-unit spatial
 grid within $\pm$ one coarse step of the coarse optimum, onset $\pm1$ round, and the selected
@@ -199,9 +199,7 @@ error of any unbiased estimator:
   \sqrt{\mathbb{E}|\hat{\bm r}_0-\bm r_0|^2} \;\ge\; \sqrt{\operatorname{tr}\bm C_{\bm r_0}} .
   \label{eq:crb}
 \end{equation}
-We compute gradients by central differences.  A track-like source of length $L$ and direction
-$\phi$ replaces $F(|\bm r_j-\bm r_0|)$ by its mean along the segment, with parameters
-$(x_c,y_c,\phi,L,s,\lambda)$.  The bound is evaluated with $N_j=N_j(t_0)$ at the true onset,
+We compute gradients by central differences.  The bound is evaluated with $N_j=N_j(t_0)$ at the true onset,
 so it treats the onset as known.
 
 \subsection{Composite likelihood and the estimator's precision}
@@ -224,7 +222,9 @@ rather than to the truth.  The estimator's asymptotic covariance is the inverse 
 \end{equation}
 where $\ell_m$ is the composite log-likelihood of shot $m$.  We estimate it by simulation.  For each impact position we draw $M=200$ circuit-level shots.  We take
 $s^\star$ from the pooled fit with position and $\lambda$ at their true values, and evaluate the
-per-shot scores at $\bm\vartheta^\star$ by central differences; $\bm J$ is their sample covariance.
+per-shot scores at $\bm\vartheta^\star$ by central differences; $\bm J$ is their sample covariance.  Because the true $\lambda$ is on the search grid and the
+interior bias is at most $0.17$ spacings, $\bm\vartheta^\star$ is close to the truth inside the
+array; the distinction matters only outside it, where the estimator is pulled inward.
 For $\bm H$ we use both the model Fisher information~\eqref{eq:fisher} at $\bm\vartheta^\star$ and the
 mean observed Hessian $-\overline{\nabla^2\ell_m}$ over the same shots.  The second stays valid under
 misspecification.  The position block of $\bm V$ gives the sandwich precision
@@ -272,7 +272,7 @@ The features are shared; the decision rule is adapted to the geometry.
         raised excess ($z_j>2$) carried by $h$ and its strongest data-qubit partner.  An event is
         single-qubit if the concentration is $\ge0.6$, or if at most $h$ and that partner are
         elevated.  It is chip-wide if $\ge90\%$ of checks are elevated, and extended otherwise.
-  \item \emph{Patches}.  The culprit's neighbourhood is the
+  \item \emph{Patches}.  The culprit's neighborhood is the
         checks within Manhattan distance 2 of a measure qubit, which a measure-qubit fault reaches
         through its entangling gates, or within distance 1 of a data qubit.  Elevated checks outside
         it form the residual.  An event is single-qubit if the residual has at most one check, and
@@ -290,10 +290,10 @@ shots (chain):
   \item a \emph{measurement fault}: one Bernoulli error per round that flips its check in rounds
         $t$ and $t+1$;
   \item an \emph{impact}: both kinds of error, with power-law footprint probabilities around a
-        random centre ($\lambda=1.5$ or 3 qubit spacings, peak probability 0.02, 0.05 or 0.10; on the
+        random center ($\lambda=1.5$ or 3 qubit spacings, peak probability 0.02, 0.05 or 0.10; on the
         chain, the frequency-shift model of Sec.~\ref{sec:deltaf}).
 \end{itemize}
 Each injected event is classified with the null rebuilt from the modified data.  The control tests
 classification only.  Injected events skip the count scan, so impacts too weak to be found are not
-covered.  On distance-3 patches the two neighbourhoods of a two-fault event cover all eight checks,
-so strong impacts there are labelled two-fault.
+covered.  On distance-3 patches the two neighborhoods of a two-fault event cover all eight checks,
+so strong impacts there are labeled two-fault.

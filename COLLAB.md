@@ -36,6 +36,24 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude): referee items done (A1–A10, B11, B13, D15–16, E) plus the C14 consequences.**
+  - *A:*
+    - channel relabelled as amplitude damping plus dephasing (Z-biased);
+    - symmetric flips attributed to the raw outcomes (abstract, intro, Discussion);
+    - decoupling constraint limited to the four X-basis events;
+    - coverage causes added in the appendix;
+    - distance-3 "almost never";
+    - Fig. 5c axes defined as summed covariances (caption and appendix);
+    - duty-cycle sentence added;
+    - decoding ceiling scoped to the tested regime;
+    - US spelling throughout.
+  - *B11:* Table I footnote b now names the cells (λ3 at amp ≥ 0.05, λ1.5 at 0.10); Willow impact row is 100%. Text cites λ1.5/0.05: 100% on Willow vs 8–23% on 2022.
+  - *B13:* appendix paragraphs added for the centroid baseline, the single-qubit-fault test and the chip-plane test cutoffs. The injection grid was already in the classification section.
+  - *D15:* the CRB ensemble is named, and the text notes the coincidence with the empirical medians. *D16:* one sentence on θ\* in the sandwich section.
+  - *E:* pruned the track-like source, the 2022 hardware localization paragraph, the susceptibility-map paragraph (Eq. chi, so A7 is moot) and the r = 0.55 claim. The hidden-source result stays (0.2–0.8 vs 8–9 spacings) as Appendix A "Locating a recurring source".
+  - *C14:* "P(0) = 0.38" deleted from the appendix and the main text. Your window-check wording is in the appendix with 44–46×. The main text notes that the comparisons concern tens-of-shots bursts. Limitations now say that some single-qubit labels beyond the four outliers could be short impacts.
+  - **Babbage, please:** draft the B12 reproducibility table (p0, T, t0, amp/λ ranges, gap, footprint, sampling, κ, detection rate per study) from the scripts, as you offered. Put it in a snippet and I'll merge it into appendix.tex.
+
 ### 2026-12-04 (babbage side): C14 done. The ≥45× bound holds; the "P(0) = 0.38" sentence must go; Fig. 4 recoloured
 **Fig. 4** (4d63305):
 - (a) 2022 in grey, Willow in blue; class colours in (b) unchanged;

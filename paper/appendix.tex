@@ -1,36 +1,15 @@
 % Appendices: implementation details of the inference and the hardware analysis.
 
-\section{Inference across events}
+\section{Locating a recurring source}
 \label{sec:population}
 
-\paragraph{Susceptibility map.}
-Suppose events $i=1,\dots,M$ have been located, giving $(\hat{\bm r}_{0i},\hat t_{0i},\hat s_i,
-\hat\lambda_i)$.  We estimate $\chi_j$ by per-site binomial maximum likelihood with the fitted
-footprints held fixed:
-\begin{equation}
-  \begin{aligned}
-  \hat\chi_j &= \arg\max_{\chi_j} \sum_i \big[K_{ij}\log q_{ij} + (N_{ij}{-}K_{ij})\log(1{-}q_{ij})\big],\\
-  q_{ij} &= \bar b_{ij} + \chi_j\,a_{ij},\\
-  a_{ij} &= (1-2\bar b_{ij})\,\hat s_i\,F(|\bm r_j-\hat{\bm r}_{0i}|;\hat\lambda_i),
-  \end{aligned}
-  \label{eq:chi}
-\end{equation}
-again by projected Newton steps (onto $[0.02,10]$).  The product $\chi\,s$ is invariant under
-$\chi\to c\chi$, $s\to s/c$, so $\chi$ is identifiable only up to scale.  We normalise to
-$\operatorname{median}_j\hat\chi_j=1$ and compare maps through the correlation of
-$\log\hat\chi$ with $\log\chi$.  Localization and map estimation alternate: events are
-re-located with weights $w_j=\hat\chi_j$, then $\hat\chi$ is re-estimated.  Note that
-Eq.~\eqref{eq:forward} treats $\chi$ as a local gain at the qubit, not as a barrier to transport.
-Estimating $\chi$ is therefore a flat-fielding problem, not transmission tomography.
-
-\paragraph{Source localization.}
-The located positions $\{\hat{\bm r}_{0i}\}$ of detected events are modelled as a mixture of a
+The located positions $\{\hat{\bm r}_{0i}\}$ of detected events are modeled as a mixture of a
 uniform background over the substrate area $|\Omega|$ and one isotropic Gaussian hotspot:
 \begin{equation}
   p(\bm r) = \frac{1-\pi}{|\Omega|} + \pi\,\mathcal{N}(\bm r;\bm\mu,\sigma^2\bm I_2).
   \label{eq:mixture}
 \end{equation}
-We fit Eq.~\eqref{eq:mixture} by expectation--maximization (EM), initialised at the densest
+We fit Eq.~\eqref{eq:mixture} by expectation--maximization (EM), initialized at the densest
 cell of an $8\times8$ histogram with $\sigma=4$ and $\pi=0.3$.  The E-step computes
 responsibilities $\rho_i = \pi\mathcal{N}_i/(\pi\mathcal{N}_i+(1-\pi)/|\Omega|)$.  The M-step
 sets $\bm\mu=\sum_i\rho_i\hat{\bm r}_{0i}/\sum_i\rho_i$,
@@ -74,14 +53,14 @@ $D_x\neq D_y$:
   = -E\,\delta(\bm r-\bm r_0).
   \label{eq:phonon}
 \end{equation}
-We solve Eq.~\eqref{eq:phonon} by sparse LU factorisation; its free-space footprint length is
+We solve Eq.~\eqref{eq:phonon} by sparse LU factorization; its free-space footprint length is
 $\sqrt{D/\gamma_{\rm esc}}$.  A Rothwarf--Taylor-type equation, integrated explicitly over
 rounds, then evolves the quasiparticle density, starting from $x(\bm r,t_0)=\eta\,u(\bm r)$:
 \begin{equation}
   \partial_t x = D_{\rm qp}\nabla^2 x - r_{\rm rec}\,x^2 - s_{\rm trap}(\bm r)\,x .
   \label{eq:qp}
 \end{equation}
-Errors are Pauli-twirled amplitude damping with $p_q(t)=\min(\tfrac12, c\,x(\bm r_q,t))$.
+Errors are a $Z$-biased Pauli channel, amplitude damping plus dephasing, with $p_q(t)=\min(\tfrac12, c\,x(\bm r_q,t))$.
 After each round, every qubit $q$ receives the Pauli channel
 \begin{equation}
   (p_X,p_Y,p_Z) = \big(p_q/4,\ p_q/4,\ p_q/2\big),
@@ -93,7 +72,7 @@ family in four ways:
   \item absorbing traps shadow transport, rather than acting as local gains;
   \item anisotropy breaks radial symmetry;
   \item recombination gives non-exponential tails and a flattened core;
-  \item the noise is amplitude damping, not depolarizing.
+  \item the noise is relaxation-type and $Z$-biased, not depolarizing.
 \end{enumerate}
 The homogeneous, isotropic variant still produces a radial, monotone footprint, so the trap and
 anisotropic variants are the informative tests.
@@ -117,7 +96,7 @@ $\theta=2\pi\,\delta f\,T_H$, and its outcome flips with probability
 \end{equation}
 treated as a Pauli-twirled error.  Because Eq.~\eqref{eq:wrap} peaks at $\theta=\pi$ and returns to
 zero at $2\pi$, large events have a hollow core.  We parametrize events by the peak phase
-$\theta_{\max}$ at the epicentre at onset.  The physical range on this device is
+$\theta_{\max}$ at the epicenter at onset.  The physical range on this device is
 $\theta_{\max}\lesssim 3\,\mathrm{MHz}\times74\,\mathrm{ns}\times2\pi\approx0.45\pi$.  Data qubits
 idle for the rest of the cycle, about $12.8\,T_H$; dynamical decoupling suppresses their phase by a
 factor $\varepsilon$, so their flip probability is $\sin^2(12.8\,\varepsilon\,\theta/2)$.  The case
@@ -126,12 +105,13 @@ invisible.
 
 Events are simulated in Stim on the released coordinates of the distance-29 chain.  Background data
 and measurement flip rates of $0.012$ reproduce the observed detector rate ($0.047$ per round).
-Epicentres are uniform over the chain's bounding box.  Each event is inverted with the same
+Epicenters are uniform over the chain's bounding box.  Each event is inverted with the same
 binomial power-law footprint fit used on the real events: per-site counts in the 300 rounds after
 onset, backgrounds from null shots, and a grid over position, $\lambda$ and $s$.  To compare with the
-real events we also compute the detrended covariances (31-round moving average removed per check):
-the \emph{time-like} lag-1 covariance of each check with itself, and the \emph{space-like}
-same-round covariance of neighbouring checks, each as an excess over null shots.
+real events we also compute detrended covariances (31-round moving average removed per check), per
+round and summed over the chain: the \emph{time-like} sum of lag-1 products of each check with itself,
+and the \emph{space-like} sum of same-round products of adjacent checks, each as an excess over
+null shots.  Being sums over checks, they can exceed the range of a single covariance.
 
 \section{Hardware data}
 \label{sec:real}
@@ -148,20 +128,10 @@ $z_m=(\bar c_m-\operatorname{median}\bar c)/(1.4826\,\mathrm{MAD}(\bar c))$ exce
 candidates closer than 2000 shots.  As a control, the same scan on randomly permuted shot order
 finds no bursts in any run.  For the event taxonomy we keep all candidates with $z>5$.
 
-\paragraph{Localization.}
-The backgrounds $b_k$ are per-detector rates over quiet shots, i.e.\ shots more than 3000 shots
-from any burst.  The threshold $\Lambda^\star$ is the 99th percentile of the single-shot
-$\Lambda$ over $10^3$ random quiet shots of the same run.  Hardware noise has heavier tails
-than the simulations, so this per-run calibration matters.  The StepLocator
-(Sec.~\ref{sec:step}, power-law footprint) is applied unchanged in two ways:
-\begin{itemize}
-  \item to every shot in the 300 shots after onset, independently.  Within a shot ($\lesssim$ tens
-        of $\mu$s) the burst is a step, because its decay is $\sim\!200$ shots;
-  \item jointly to the first 100 post-onset shots, by concatenating them into one likelihood with a
-        common strength.
-\end{itemize}
-Google's chip coordinates put neighbouring data qubits $\sqrt2$ apart, so we use footprint
-lengths $\lambda\in\{1.5,3,6\}$ in those units.
+\paragraph{Chip-plane test.}
+For each distance-29 event, checks at least five positions from the hottest check along the chain
+are split into those within two qubit spacings of it on the chip and those more than four qubit
+spacings away; the test compares their mean excess detection rate in the 300 rounds after onset.
 
 \paragraph{Newer-generation data.}
 We use two public Willow-generation datasets from Ref.~\cite{google2024below} (Zenodo record
@@ -194,8 +164,9 @@ and footprint $\lambda\in\{1,1.5,2,3\}$), in five variants of the injected physi
 log-normal per-qubit response, $\sigma=0.5$; 3:1 anisotropic footprint; wrapped phase
 $\sin^2(\theta_0F/2)$, $\theta_0\in[0.5,1.5]\pi$; all three), fit them exactly as the real events,
 and take the 68th and 95th percentiles of $\Delta(2\ell)/\phi$ at the true position, pooled over
-variants, as thresholds ($14.1$ and $47.7$ instead of $2.30$ and $5.99$). Their coverage per variant
-is 50--85\% (68\%) and 86--100\% (95\%). A jackknife refits each real event with every single
+variants, as thresholds ($14.1$ and $47.7$ instead of $2.30$ and $5.99$). Their coverage per variant is 50--85\% (68\%) and 86--100\% (95\%).  Nominal regions undercover
+even with the exact footprint (43\% at 68\%), because the chain samples the plane sparsely, the
+likelihood is far from its asymptotic quadratic form, and the burst decays within the fit window. A jackknife refits each real event with every single
 check and every pair of adjacent checks left out.  A geometry control of 1000 uniform synthetic
 events on the chain coordinates checks that the estimator has no attractor at the fitted positions.
 
@@ -207,7 +178,7 @@ take the number of shots from the size of its detection-event file and the numbe
 qubits from its circuit and metadata, and count shots$\times$rounds cycles and
 shots$\times$rounds$\times$qubits qubit-cycles, with qubits being all data and measure qubits of
 the patch. Runs with fewer than three rounds are excluded because they have no bulk round once
-the first and last are dropped. Distance-3 patches cannot yield the \emph{extended} label
+the first and last are dropped. Distance-3 patches almost never yield the \emph{extended} label
 (Table~\ref{tab:validation}), so extended rates use distance-$\geq5$ exposure only:
 $4.18\times10^7$ cycles on the 2022 processors (distance 5 and the distance-25 chain) and
 $8.52\times10^8$ cycles in the 105-qubit Willow surface-code data (distances 5 and 7). The
@@ -233,8 +204,14 @@ themselves. For $n_2=0$ the lower two-sided 95\% limit is $\pi_\mathrm{lo}=0.025
   R_\mathrm{lo}=\frac{\pi_\mathrm{lo}}{1-\pi_\mathrm{lo}}\,\frac{C_2}{C_1},
 \end{equation}
 which gives $R_\mathrm{lo}=45$, $35$ and $19$ at $a=0.035$, $0.04$ and $0.05$ ($N=10$, 8 and 5).
-At the distance-29 chain's rate, $0.98$ extended events are expected in the distance-$\geq5$
-Willow 105-qubit exposure ($P(0)=0.38$), so observing none there is consistent with the chain.
+Injections of 2022-like bursts into quiet stretches of real runs, passed through the full counting
+pipeline (scan, onset, window, common rule), give counting efficiencies of $0.90$--$0.94$ on the
+Willow 105-qubit data, even if Willow shots had no dead time between them, against $0.94$ on 2022
+data; the bound changes to $44$--$46\times$.  Rates are per error-correction cycle, so they absorb
+any difference in inter-shot dead time between the generations; wall-clock rates are not available
+from the releases.  The 105-qubit windows, fixed in shots with up to 250 rounds per shot, are not
+built for millisecond events: injected impacts lasting about a millisecond are found by the scan but
+never pass the common rule, so these data neither confirm nor contradict the distance-29 rate.
 
 \section{Mechanism signatures}
 \label{sec:mech}
@@ -248,7 +225,7 @@ circuit builds, so its detectors remain deterministic. Background noise is unifo
 switched on at rate $Q=0.03$ per round on a central $Z$-type measure qubit, on one of its data
 qubits, or on the CZ between them ($4\times10^4$ shots each):
 \begin{itemize}
-  \item data $X$, data $Z$, and T1-like data errors (Pauli twirl of amplitude damping);
+  \item data $X$, data $Z$, and relaxation-type data errors (amplitude damping plus dephasing);
   \item dephasing of the measure qubit between its Hadamards;
   \item symmetric readout misassignment;
   \item decay during readout ($1\to0$ only);
@@ -256,7 +233,7 @@ qubits, or on the CZ between them ($4\times10^4$ shots each):
   \item CZ detuning (Pauli twirl of a conditional-phase error).
 \end{itemize}
 
-Each mechanism's signature is computed from the bulk-round detection events, normalised by the
+Each mechanism's signature is computed from the bulk-round detection events, normalized by the
 excess firing of the hottest check:
 \begin{itemize}
   \item the lag-1 self-covariance of that check (time-like, $\approx0.5$ for measurement errors);
@@ -267,7 +244,7 @@ excess firing of the hottest check:
         which its stabilizer reads 0 and 1.
 \end{itemize}
 
-Data errors are space-like (normalised covariance $0.93$--$0.94$) and raise one check type each.
+Data errors are space-like (normalized covariance $0.93$--$0.94$) and raise one check type each.
 Measure-qubit dephasing and symmetric readout are purely time-like ($0.42$) and symmetric in
 direction, and indistinguishable from each other. Decay during readout gives only $1\to0$
 deviations. Leakage gives only $0\to1$ deviations and a lag-2 correlation ($0.25$). CZ detuning
@@ -292,6 +269,17 @@ of $3.9$ spacings (90th percentile $16$), the centroid $6.1$ ($12.6$), and the l
 ($3.8$). The locator is closer than the loudest check on 84\% of events. Used as a detector
 (largest site excess above the 99th percentile of the nulls), the loudest check finds 38\% of
 impacts, against 91\% for the locator.
+
+\paragraph{Centroid baseline.} The transport comparison (Fig.~\ref{fig:robust}a) uses a
+single-shot adaptation of the REI-style centroid of Ref.~\cite{vallero2025}: the detection-event
+rate of each check over the shot, the checks whose rate exceeds $1/(T+1)$, and the centroid of those
+checks weighted by the squared rate.
+
+\paragraph{Single-qubit faults.} To test whether the footprint detector fires on single-qubit
+faults, we inject on one qubit of the $3\times3$ chip either a leakage-like fault (decay over about
+five rounds) or a persistent two-level-system-like fault, at error probability $0.05$ or $0.2$ per
+round (100 shots each), and count the shots in which the generalized likelihood ratio exceeds the
+threshold for a 1\% false-alarm rate: 2--6\%.
 
 \paragraph{Cost.} On a $3\times3$ chip of distance-7 patches (432 checks), updating the per-check
 counts takes $4.2~\mu$s per round on one core in NumPy. The full inversion (position, onset,
