@@ -1,18 +1,21 @@
-# Quantum Research
+# Quantum chip seismology
 
-Research workspace for quantum computing / quantum information projects.
+Using the syndromes of a running quantum error-correcting code as a sensor array: locate, time and
+classify the correlated error events (radiation impacts, faulty qubits) that limit current hardware.
 
-## Layout
+- `STATUS.md`: self-contained project brief (idea, results, prior work, paper plan).
+- `COLLAB.md`: who owns what, and the working log.
+- `paper/`: the manuscript (REVTeX; build with `pdflatex main; bibtex main; pdflatex main` twice).
+- `src/seismo/`: all code; `src/seismo/README.md` maps each paper result to its script.
+- `results/`: outputs (text, JSON, figures) of those scripts.
+- `scripts/`: cluster job and bibliography helpers.
 
-- `src/` — reusable Python code (simulations, utilities)
-- `notebooks/` — exploratory Jupyter notebooks
-- `results/` — figures and outputs
-- `data/` — input data
+Data are public (Zenodo 6804040 and 13273331) and downloaded on demand; they are not stored here.
 
 ## Setup
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m src.seismo.<module>        # e.g. src.seismo.willow_physics
 ```

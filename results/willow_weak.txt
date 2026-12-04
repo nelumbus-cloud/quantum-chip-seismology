@@ -1,0 +1,11 @@
+Weaker (8-15 sigma) vs large (>=17 sigma) extended events on the Willow d=29 chain
+
+  large: n = 6 (z 17.7-49.1)
+    cross-fold: near/far excess 2.70 [95% 2.25, 3.98]; events with near > far: 6/6
+    hottest check: 4 distinct of 6; most repeated 2x; uniformity p = 0.04
+    decay preferred over on/off boxcar: 6/6
+
+  weak: n = 17 (z 8.1-15.1)
+    cross-fold: near/far excess 9.83 [95% 3.95, 49.22]; events with near > far: 15/16
+    hottest check: 11 distinct of 17; most repeated 3x; uniformity p = 0.16
+    decay preferred over on/off boxcar: 17/17

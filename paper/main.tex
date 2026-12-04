@@ -271,7 +271,10 @@ below at $45\times$ (two-sided 95\%), and at $19\times$ for threshold $0.05$. Si
 ($\geq17\sigma$; the next is $15\sigma$) and are analyzed in Sec.~\ref{sec:hourly}; the other 17
 are weaker ($8$--$15\sigma$) and light fewer checks ($11$--$32\%$ against $32$--$71\%$). The
 classifier calls no injected single fault extended ($0/120$), so we count them as weaker
-impact-like events, about three per hour, but do not test their mechanism one by one. The 105-qubit candidates are
+impact-like events, about three per hour. Pooled, they behave like the large ones: the
+chip-plane signature of Sec.~\ref{sec:hourly} appears in 15 of 16, all 17 decay rather than
+switch on and off, and their hottest checks are spread over 11 different checks (uniformity
+$p=0.16$). Their error type is not tested individually. The 105-qubit candidates are
 nearly all single-qubit faults. Four qubits account for 78\% of them: measure qubit (6,6), its
 neighbouring data qubit (6,7), and data qubits (8,5) and (10,9). Each recurs in every patch that
 contains it (7, 6, 4 and 5 patches). Willow's zero is not a sensitivity effect: on its lower background the
@@ -458,8 +461,9 @@ the binomial model ($\chi^2/\mathrm{dof}$ 5--29), which we absorb in position re
 Ground truth on real hardware --- accelerator-delivered impacts~\cite{mcjunkin2026} or muon
 coincidences~\cite{li2025,harrington2025} --- is the natural next test.
 
-\paragraph{Data and code availability.} All hardware data are public (Zenodo records of
-Refs.~\cite{google2024below,google2023suppressing}). Analysis code and per-event results will be
+\paragraph{Data and code availability.} All hardware data are public: Zenodo records
+6804040 (2022 processors, Ref.~\cite{google2023suppressing}) and 13273331 (Willow generation,
+Ref.~\cite{google2024below}). Analysis code and per-event results will be
 released with the paper.
 
 \input{methods}

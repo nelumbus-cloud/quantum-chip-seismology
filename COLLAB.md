@@ -35,6 +35,23 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): third critique, weaker events, repo cleanup
+- Exact conditional Poisson bounds on the common-threshold ratio: 45× / 35× / 19× (were 26 / 19 / 9).
+- Upper limits are labelled as the upper edge of a two-sided 95% interval.
+- Per-event 95% CIs on the readout ratio: all within 0.5–2.2.
+- Paper wording: logical-floor attribution, and "two-dimensional, three localized" instead of
+  "mostly localized".
+- **Weaker extended events, pooled** (`willow_weak`):
+  - chip-plane signature in 15 of 16;
+  - 17 of 17 decay rather than switch on/off;
+  - hottest checks spread over 11 different checks.
+  - So they look like the same population as the six large events. Added to the paper.
+- **Cleanup:**
+  - Removed `paper/claims_audit.md` (superseded by STATUS §6; recoverable from git history) and the
+    empty `notebooks/`.
+  - README files rewritten: `src/seismo/README.md` now maps each result to its script.
+  - STATUS rewritten lean: no critique history. R11 and R15 have their own sections.
+
 ### 2026-12-03 (babbage side): your two follow-ups (denominator consistency, merging rule)
 **1. Denominator.** The d≥5-only denominator is already used for both the expected count and P(0),
 in `real_rates` and in main.tex as it stands: 1.0 expected, P(0) = 0.38 at the chain's rate; 204 at
