@@ -100,7 +100,7 @@ def main():
                     color=INK, zorder=5)
     ax.scatter([8.0], [7.5], marker="x", s=26, color=INK, lw=1.0, zorder=4)
     ax.set_aspect("equal"); ax.set_xlim(-1.5, 12); ax.set_ylim(-2.5, 11)
-    ax.set_xlabel("chip x (qubit pitch)", fontsize=7); ax.set_ylabel("chip y (qubit pitch)", fontsize=7)
+    ax.set_xlabel("chip x (qubit spacings)", fontsize=7); ax.set_ylabel("chip y (qubit spacings)", fontsize=7)
     ax.tick_params(labelsize=6.5)
     _title(ax, "a  Six hourly events on the chip")
     # b: traces, 2 x 3

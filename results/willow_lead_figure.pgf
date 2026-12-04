@@ -268,7 +268,7 @@
 \definecolor{textcolor}{rgb}{0.098039,0.098039,0.098039}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=1.433527in,y=2.126253in,,top]{\color{textcolor}{\rmfamily\fontsize{7.000000}{8.400000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}chip x (qubit pitch)}}%
+\pgftext[x=1.433527in,y=2.126253in,,top]{\color{textcolor}{\rmfamily\fontsize{7.000000}{8.400000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}chip x (qubit spacings)}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \pgfsetbuttcap%
@@ -449,7 +449,7 @@
 \definecolor{textcolor}{rgb}{0.098039,0.098039,0.098039}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=0.307196in,y=3.210848in,,bottom,rotate=90.000000]{\color{textcolor}{\rmfamily\fontsize{7.000000}{8.400000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}chip y (qubit pitch)}}%
+\pgftext[x=0.307196in,y=3.210848in,,bottom,rotate=90.000000]{\color{textcolor}{\rmfamily\fontsize{7.000000}{8.400000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}chip y (qubit spacings)}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \pgfpathrectangle{\pgfqpoint{0.585042in}{2.362364in}}{\pgfqpoint{1.696970in}{1.696970in}}%

@@ -6,7 +6,7 @@
 %Control: page (0) single
 %Control: year (1) truncated
 %Control: production of eprint (0) enabled
-\begin{thebibliography}{43}%
+\begin{thebibliography}{42}%
 \makeatletter
 \providecommand \@ifxundefined [1]{%
  \@ifx{#1\undefined}
@@ -95,14 +95,6 @@
   }\href@noop {} {\bibfield  {journal} {\bibinfo  {journal} {Phys. Rev. Lett.}\
   }\textbf {\bibinfo {volume} {136}},\ \bibinfo {pages} {050601} (\bibinfo
   {year} {2026})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {{Google Quantum AI and
-  collaborators}}(2025)}]{google2024below}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Google Quantum AI and
-  collaborators}}},\ }\bibfield  {title} {\bibinfo {title} {Quantum error
-  correction below the surface code threshold},\ }\href@noop {} {\bibfield
-  {journal} {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {638}},\
-  \bibinfo {pages} {920} (\bibinfo {year} {2025})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Kurilovich}\ \emph {et~al.}(2026)\citenamefont
   {Kurilovich} \emph {et~al.}}]{kurilovich2026}%
   \BibitemOpen
@@ -113,6 +105,14 @@
   Rev. X}\ }\textbf {\bibinfo {volume} {16}},\ \bibinfo {pages} {021025}
   (\bibinfo {year} {2026})},\ \Eprint {https://arxiv.org/abs/2506.18228}
   {arXiv:2506.18228} \BibitemShut {NoStop}%
+\bibitem [{\citenamefont {{Google Quantum AI and
+  collaborators}}(2025)}]{google2024below}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Google Quantum AI and
+  collaborators}}},\ }\bibfield  {title} {\bibinfo {title} {Quantum error
+  correction below the surface code threshold},\ }\href@noop {} {\bibfield
+  {journal} {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {638}},\
+  \bibinfo {pages} {920} (\bibinfo {year} {2025})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Celi}\ \emph {et~al.}(2026)\citenamefont {Celi} \emph
   {et~al.}}]{celi2026}%
   \BibitemOpen
@@ -165,6 +165,13 @@
   \href@noop {} {\emph {\bibinfo {booktitle} {2026 IEEE International Symposium
   on Information Theory (ISIT)}}}\ (\bibinfo {year} {2026})\ \Eprint
   {https://arxiv.org/abs/2603.18231} {arXiv:2603.18231} \BibitemShut {NoStop}%
+\bibitem [{\citenamefont {{Google Quantum AI}}(2023)}]{google2023suppressing}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Google Quantum AI}}},\
+  }\bibfield  {title} {\bibinfo {title} {Suppressing quantum errors by scaling
+  a surface code logical qubit},\ }\href@noop {} {\bibfield  {journal}
+  {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {614}},\ \bibinfo
+  {pages} {676} (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Combes}\ \emph {et~al.}(2014)\citenamefont {Combes},
   \citenamefont {Ferrie}, \citenamefont {Cesare}, \citenamefont {Tiersch},
   \citenamefont {Milburn}, \citenamefont {Briegel},\ and\ \citenamefont
@@ -385,23 +392,6 @@
   {High-temporal-resolution measurements of the impacts of ionizing radiation
   on superconducting qubits}} (\bibinfo {year} {2026}),\ \Eprint
   {https://arxiv.org/abs/2602.23544} {arXiv:2602.23544} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {van~der Meer}\ \emph {et~al.}(2026)\citenamefont
-  {van~der Meer}, \citenamefont {Serra-Peralta}, \citenamefont {Xin},
-  \citenamefont {Finkel}, \citenamefont {Veen}, \citenamefont {Beekman},
-  \citenamefont {DiCarlo},\ and\ \citenamefont {Terhal}}]{vandermeer2026}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {S.~L.~M.}\
-  \bibnamefont {van~der Meer}}, \bibinfo {author} {\bibfnamefont
-  {M.}~\bibnamefont {Serra-Peralta}}, \bibinfo {author} {\bibfnamefont
-  {Y.}~\bibnamefont {Xin}}, \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont
-  {Finkel}}, \bibinfo {author} {\bibfnamefont {H.~M.}\ \bibnamefont {Veen}},
-  \bibinfo {author} {\bibfnamefont {M.~W.}\ \bibnamefont {Beekman}}, \bibinfo
-  {author} {\bibfnamefont {L.}~\bibnamefont {DiCarlo}},\ and\ \bibinfo {author}
-  {\bibfnamefont {B.~M.}\ \bibnamefont {Terhal}},\ }\href@noop {} {\bibinfo
-  {title} {Coherent versus stochastic error injection on a repetition-code
-  logical qubit in superconducting hardware}} (\bibinfo {year} {2026}),\
-  \Eprint {https://arxiv.org/abs/2606.07377} {arXiv:2606.07377} \BibitemShut
-  {NoStop}%
 \bibitem [{\citenamefont {Lindsay}(1988)}]{lindsay1988}%
   \BibitemOpen
   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {B.~G.}\ \bibnamefont
@@ -469,13 +459,6 @@
   correlated errors in superconducting qubits from a particle accelerator}}
   (\bibinfo {year} {2026}),\ \Eprint {https://arxiv.org/abs/2603.13124}
   {arXiv:2603.13124} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {{Google Quantum AI}}(2023)}]{google2023suppressing}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Google Quantum AI}}},\
-  }\bibfield  {title} {\bibinfo {title} {Suppressing quantum errors by scaling
-  a surface code logical qubit},\ }\href@noop {} {\bibfield  {journal}
-  {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {614}},\ \bibinfo
-  {pages} {676} (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Gidney}(2021)}]{stim}%
   \BibitemOpen
   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {C.}~\bibnamefont

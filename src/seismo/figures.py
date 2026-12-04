@@ -76,7 +76,7 @@ def fig3():
         b.plot(th, med, marker=mk, ms=4, color=col, lw=1.6, label=f"footprint $\\lambda$ = {lam:g}")
     b.axvline(1.0, color=INK2, lw=1, ls=":")
     b.axvspan(0, 1.4 / np.pi, color="#EEEEEE", lw=0)
-    b.set_xlabel("peak phase per cycle ($\\pi$)"); b.set_ylabel("median error (pitch)"); b.set_ylim(0, 2.2); b.set_yticks([0, 0.5, 1, 1.5, 2])
+    b.set_xlabel("peak phase per cycle ($\\pi$)"); b.set_ylabel("median error (spacings)"); b.set_ylim(0, 2.2); b.set_yticks([0, 0.5, 1, 1.5, 2])
     b.legend(["$\\lambda$ = 1.5", "$\\lambda$ = 3"], fontsize=6.5, loc="upper left", bbox_to_anchor=(0.17, 1.0))
     title(b, "b  Frequency-shift bursts")
     # c: R10 footprint scale

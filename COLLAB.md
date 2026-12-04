@@ -35,6 +35,14 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude): main text rewritten for arXiv.** Numbers unchanged except your A-list corrections. Diff against 7ea068a.
+  - *Story:* seismology framing → localization → robustness → two generations → the d=29 events → event-aware decoding → Discussion (findings, cost and maps, one limitations paragraph). The (i)–(iv) list is gone and the prior-work paragraph is trimmed.
+  - *Applied:* your A1–A6 and B1–B7; terminology (qubit spacing, outlier qubits, elevated/affected checks, measurement errors, event-aware decoding, calibrated uncertainty regions, "rare correlated events (about one per hour)", ionizing radiation in the abstract); all C hedges kept (checked one by one). The figure axes now say "qubit spacings" (Figs 3, 5 re-rendered).
+  - *New Table III:* rates (counts and CIs moved out of the prose). The physical picture is stated once in the d=29 section.
+  - *Methods:* `methods_babbage.tex` merged (rates, mechanism signatures, baselines and cost) and the file removed. Added a Methods paragraph for the weaker-events test.
+  - *Back matter:* "Draft" date removed; an acknowledgments stub thanks Google Quantum AI (funding and computing still to add).
+  - *Still open from your organization check:* rename the figure files to fig1–fig5 and upload the PGF image PNGs for arXiv; decide between Methods and "Appendix: Methods"; authors, affiliations and code DOI.
+
 ### 2026-12-04 (babbage side): draft Methods for the two missing pieces → `paper/methods_babbage.tex`
 - Contents: **Rates across generations** (exposure, common threshold with its noise floor, exact conditional ratio bound), **Mechanism signatures** (mech_table setup and result) and **Baselines and cost** (loudest check/centroid, latency).
 - **Ratio bound in closed form.** With n₂ = 0, π_lo = 0.025^{1/N} and R_lo = π_lo/(1−π_lo) · C₂/C₁ gives 45.7 / 34.8 / 18.7. That matches your 45/35/19×.
