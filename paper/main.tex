@@ -26,7 +26,7 @@ events to about one qubit spacing, within $1.2$--$1.4\times$ of the estimator's 
 does not model, including phonon/quasiparticle transport with traps and the coherent,
 phase-wrapping frequency-shift errors of gap-engineered qubits. We apply the same pipeline to
 public data from two generations of superconducting processors. Extended bursts, frequent on 2022
-hardware, are nearly a hundred times rarer per cycle on the newer generation, and most of
+hardware, are about two hundred times rarer per cycle on the newer generation, and most of
 its remaining events trace to a few faulty qubits that the syndromes identify. Without monitor
 qubits, we also recover the rare hourly events that limit its repetition code: they switch on
 abruptly, decay within about a millisecond and are mostly localized in the chip plane. Their error
@@ -151,7 +151,8 @@ Cram\'er--Rao bound can only be tighter. Impacts outside the array sit at the sa
 Patches share a substrate, so a tiled chip is one detector array (Fig.~\ref{fig:accuracy}b). On a
 $3\times3$ array of distance-7 patches, with the same impacts and a 1\% false-alarm rate,
 inverting all patches' syndromes jointly instead of one patch's raises detection from 34\% to 91\%
-and cuts the median error from $5.9$ to $1.4$ spacings. Impacts in the uninstrumented gaps between
+and cuts the median error from $5.9$ to $1.4$ spacings. A naive estimate, the loudest check, has a
+median error of $3.9$ spacings (90th percentile $16$) on the same events and detects $38\%$ of them. Impacts in the uninstrumented gaps between
 patches are located to $1.4$ spacings (one patch: $4.5$), and impacts outside the array to $2.4$
 (one patch: $15$). The sandwich precision keeps improving with array size, from $5.9$ spacings for one patch to
 $1.4$ ($3\times3$) and $1.1$ ($4\times4$). Lower physical error rates help most for weak events: the
@@ -256,10 +257,16 @@ On 2022 processors without gap engineering~\cite{mcewen2022}, events light 60--1
 patch's checks (all eight on distance-3 patches; median 62\% on distance 5 and 73\% on the
 distance-25 chain), and on the codes where the classifier is validated, 10 of 12 strong events are
 extended. On the newer generation, the 105-qubit surface-code data contain no extended event among
-379 candidates, where the 2022 rate would predict about 200. Per cycle, extended events occur at
-$\gtrsim1\times10^{-7}$ on 2022 hardware (11 in $1.1\times10^8$ cycles, a lower bound because of the
-higher background) and at $1.2\times10^{-9}$ on the Willow chain (23 in $2\times10^{10}$): about $90\times$
-fewer, before correcting for the different areas the codes cover. Six of the chain's 23 are large
+379 candidates, where the 2022 rate would predict about 200 in its distance-5 and -7 cycles
+(distance-3 patches cannot yield the extended label, so we count only distance $\geq5$). Per cycle, extended events occur at
+$2.4\times10^{-7}$ on 2022 hardware (10 in $4.2\times10^7$ distance-$\geq5$ cycles; 95\% CI
+$1.2$--$4.4\times10^{-7}$; a lower bound because of the higher background) and at $1.15\times10^{-9}$ on
+the Willow chain (23 in $2\times10^{10}$; $0.73$--$1.7\times10^{-9}$): about $210\times$ fewer per cycle
+and $240\times$ per qubit-cycle. This is the drop in the syndrome-detectable rate, not in the impact
+flux. With one physical threshold for both generations (at least half of a patch's checks with
+per-round excess $\geq0.035$, above both noise floors), the 2022 data hold 10 such events and the
+105-qubit data none where 204 are expected; the ratio is at least $26\times$ (95\%), and still $9\times$
+at threshold $0.05$. Six of the chain's 23 are large
 ($\geq17\sigma$; the next is $15\sigma$) and are analyzed in Sec.~\ref{sec:hourly}; the other 17
 are weaker ($8$--$15\sigma$) and light fewer checks ($11$--$32\%$ against $32$--$71\%$). The
 classifier calls no injected single fault extended ($0/120$), so we count them as weaker
@@ -268,9 +275,9 @@ nearly all single-qubit faults. Four qubits account for 78\% of them: measure qu
 neighbouring data qubit (6,7), and data qubits (8,5) and (10,9). Each recurs in every patch that
 contains it (7, 6, 4 and 5 patches). Willow's zero is not a sensitivity effect: on its lower background the
 classifier detects weak impacts better than on 2022 data. The extended events of this generation
-are rare: about one large event is expected in the $2.4\times10^9$ cycles of the 105-qubit data,
-whose small patches also cover a smaller part of the chip than the distance-29 chain, and the
-$2\times10^{10}$ cycles of the chain contain six large ones, all extended.
+are rare: at the chain's rate about one is expected in the $8.5\times10^8$ distance-$\geq5$ cycles of
+the 105-qubit data ($P(0)=0.38$), so its zero is consistent with the chain, whose
+$2\times10^{10}$ cycles contain six large events, all extended.
 
 \begin{table*}[!tbp]
 \centering
@@ -343,8 +350,12 @@ errors: a single-round deviation of a measure qubit's outcome is 1$\to$0 or 0$\t
 ideal value, which is constant within a shot in this circuit. In quiet shots, 1$\to$0 deviations are
 $1.7\times$ more common than 0$\to$1, as expected from decay during readout. During the events the
 excess is symmetric in all six: excess 1$\to$0 / 0$\to$1 ratio $0.79$--$1.40$, mean $0.94$. Decay
-during readout is therefore not the mechanism; a symmetric flip of the measure qubit is. Syndromes
-alone do not separate dephasing between the Hadamards from symmetric readout misassignment. In this circuit the measure qubits sit in superposition
+during readout is therefore not the mechanism; a symmetric flip of the measure qubit is. Simulating each
+candidate mechanism on one qubit of the same circuit, data-qubit errors give a space-like excess,
+measure-qubit leakage gives only 0$\to$1 flips with a two-round lag, and CZ-gate detuning adds a
+space-like part; the events show none of these. Syndromes and raw outcomes alone do not separate
+dephasing between the Hadamards from symmetric readout misassignment, which only the phase
+wrapping of a coherent shift would distinguish. In this circuit the measure qubits sit in superposition
 between their two Hadamards, so a frequency shift dephases them and flips their outcome in
 \emph{both} bases, while data qubits are protected by decoupling; this explains why two of the six
 events appear in the bit-flip (Z-basis) runs with the same millisecond duration. Simulating the

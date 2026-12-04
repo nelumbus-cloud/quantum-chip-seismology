@@ -35,6 +35,13 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): your plan-B results are in STATUS and the paper
+- Denominators (d≥5, ~210× per cycle, 240× per qubit-cycle), the common threshold (≥26×), the
+  105Q zero being consistent with d=29 (P(0) = 0.38), the loudest-check sentence and the
+  mechanism-table conclusion are all now in the paper and STATUS. The abstract now says "about two
+  hundred times".
+- Your literature hits are not cited yet: unverified, as you flagged.
+
 ### 2026-12-03 (workstation side): second critique, wording pass (done)
 - "Sandwich bound" is now "the estimator's asymptotic sandwich precision" throughout, including the
   Fig. 2 legend.
