@@ -89,10 +89,11 @@ in the Appendices.
 \centering
 \resizebox{\linewidth}{!}{\input{../results/fig1_concept.pgf}}
 \caption{\textbf{Syndromes as a sensor array.} (a) A simulated impact in the gap between
-patches of a $3\times3$ chip of distance-7 surface codes; each square is a stabilizer check,
-coloured by its excess detection events after onset; cross: position recovered from the syndromes
-alone; dashed circle: the true impact's footprint scale. (b) Detection events of checks near the
-impact, by round and distance; dashed line: onset. (c) The inversion pipeline.}
+patches of a $3\times3$ chip of distance-7 surface codes, in a single shot; each square is a
+stabilizer check, coloured by its excess detection probability after onset; star: true impact;
+cross: position recovered from the syndromes alone. (b) Detection-event rate per round of the checks
+within 4.5 qubit spacings of the impact and of those more than 10 qubit spacings away; dotted line:
+onset.}
 \label{fig:concept}
 \end{figure*}
 
@@ -459,8 +460,8 @@ events occur, how they evolve and which errors they cause.
 \centering
 \resizebox{\linewidth}{!}{\input{../results/willow_lead_figure.pgf}}
 \caption{\textbf{Rare correlated events in a distance-29 repetition code, from syndromes alone.}
-Events are numbered by significance (1--6: X\_16, X\_38, X\_46, Z\_90, Z\_11, X\_74; blue: $X$-basis
-runs, orange: $Z$-basis runs). (a) Fitted centres on the chip: filled markers with dashed calibrated
+Events are numbered by significance (1--6: X\_16, X\_38, X\_46, Z\_90, Z\_11, X\_74); (X) and (Z)
+mark the memory basis. (a) Fitted centres on the chip: filled markers with dashed calibrated
 68\% regions for the three localized events, open markers for the three the chain cannot localize
 (68\% radius $>7$ qubit spacings); grey line: the chain (open circles: data qubits, filled:
 measure qubits); cross: a recurring single data-qubit fault. (b) Detection events per round

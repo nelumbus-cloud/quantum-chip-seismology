@@ -13,7 +13,7 @@ from .willow_physics import bits
 ROOT = os.path.join(os.path.dirname(__file__), "../..")
 # Shared paper style (figstyle.py). Both bases are Willow events, so blue and violet; red is kept
 # for 2022 hardware in the taxonomy figure.
-C = {"X": fs.BLUE, "Z": fs.VIOLET}
+C = {"X": fs.BLUE, "Z": fs.BLUE}          # one role colour: the real events
 INK, INK2, GRID = fs.INK, fs.GREY, fs.NEUTRAL
 fs.use()
 
@@ -52,7 +52,7 @@ def fig_c(c, big):
     c.set_xlabel("$\\Delta$ space-like covariance", fontsize=7)
     c.set_ylabel("$\\Delta$ time-like covariance", fontsize=7)
     c.tick_params(labelsize=6.5)
-    _title(c, "c  Error type: real (dots) vs simulated")
+    _title(c, "c  Error type")
 
 
 def fig_d(dd, big):
@@ -67,7 +67,7 @@ def fig_d(dd, big):
     dd.set_ylabel("excess detections\nper round per check", fontsize=7)
     dd.tick_params(labelsize=6.5)
     dd.legend(fontsize=6.5, loc="upper right")
-    _title(dd, "d  Cross-fold test")
+    _title(dd, "d  Chip plane vs chain")
 
 
 def main():
@@ -97,12 +97,12 @@ def main():
         ax.scatter([u["x0"]], [u["y0"]], s=26, color=col if loc else "white", ec=col if not loc else "white",
                    lw=0.8 if loc else 1.2, zorder=4)
         ax.annotate(str(k), (u["x0"], u["y0"]), xytext=off[k], textcoords="offset points", fontsize=7,
-                    color=INK, zorder=5)
+                    color=INK, zorder=5, bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.85))
     ax.scatter([8.0], [7.5], marker="x", s=26, color=INK, lw=1.0, zorder=4)
-    ax.set_aspect("equal"); ax.set_xlim(-1.5, 12); ax.set_ylim(-2.5, 11)
+    ax.set_aspect("equal"); ax.set_xlim(-1, 12); ax.set_ylim(-0.8, 11); ax.set_xticks([0, 5, 10]); ax.set_yticks([0, 5, 10])
     ax.set_xlabel("chip x (qubit spacings)", fontsize=7); ax.set_ylabel("chip y (qubit spacings)", fontsize=7)
     ax.tick_params(labelsize=6.5)
-    _title(ax, "a  Six hourly events on the chip")
+    _title(ax, "a  Fitted positions")
     # b: traces, 2 x 3
     gb = G[0, 1].subgridspec(2, 3, wspace=0.12, hspace=0.45)
     for i, e in enumerate(big):
@@ -120,7 +120,7 @@ def main():
         a.axhline(pre, color=INK2, lw=0.6, ls=":")
         a.set_xlim(-600, 2100); a.set_ylim(0, 8.5)
         a.set_xticks([-1100 + 501, 501, 1100 + 501]); a.set_xticklabels(["$-$1", "0", "+1"])
-        a.text(0.04, 0.95, f"{i + 1}", transform=a.transAxes, fontsize=7, color=INK, va="top")
+        a.text(0.97, 0.95, f"{i + 1}  ({e['block'][0]})", transform=a.transAxes, fontsize=7, color=INK, va="top", ha="right")
         a.tick_params(labelsize=6)
         if i % 3: a.set_yticklabels([])
         else: a.set_ylabel("detections/round", fontsize=6.5, labelpad=1)

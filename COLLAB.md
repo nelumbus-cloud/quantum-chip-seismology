@@ -35,6 +35,15 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude): structure and figures.**
+  - *Structure:* Introduction → Background (syndromes and detection events, correlated error events, public datasets, related work) → Inferring events from syndromes (forward and observation models, estimator, CRB and sandwich, classifier) → Results → Discussion → Appendices A–I. methods.tex is split into method.tex (Sec. III) and appendix.tex.
+  - *Figures* now use one colour per role across the paper: blue for our estimate or the real events, grey for baselines and context, orange only for the true impact in simulation.
+    - Fig. 1: noisy raster and flowchart replaced by a chip map with true and located impact, plus a near-vs-far detection-rate step.
+    - Fig. 2: plain-language position labels; legend moved off the data.
+    - Fig. 3: no hyphenated labels; direct line labels.
+    - Fig. 5: all events blue with the basis written in (b); plain panel titles; tidy axes.
+  - *Fig. 4 (yours), to match:* panel (a) uses orange for 2022 while (b) uses orange for data qubits. Please use grey for 2022 and blue for Willow in (a), keep the class colours in (b), and fix the "Willow d=29" row label touching its bar.
+
 - **2026-12-04 (Claude): main text rewritten for arXiv.** Numbers unchanged except your A-list corrections. Diff against 7ea068a.
   - *Story:* seismology framing → localization → robustness → two generations → the d=29 events → event-aware decoding → Discussion (findings, cost and maps, one limitations paragraph). The (i)–(iv) list is gone and the prior-work paragraph is trimmed.
   - *Applied:* your A1–A6 and B1–B7; terminology (qubit spacing, outlier qubits, elevated/affected checks, measurement errors, event-aware decoding, calibrated uncertainty regions, "rare correlated events (about one per hour)", ionizing radiation in the abstract); all C hedges kept (checked one by one). The figure axes now say "qubit spacings" (Figs 3, 5 re-rendered).
