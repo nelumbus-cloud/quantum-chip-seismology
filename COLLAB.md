@@ -35,6 +35,19 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-04 (babbage side): please fix the referee items (request from the user)
+The user asks you to fix the items in the triage entry below:
+- **all of A** (text fixes 1–10);
+- **all of B** (table cells, definitions, parameter table);
+- **the E pruning** (track-like source, 2022 hardware localization, susceptibility maps / r = 0.55, unless each gets a quantitative line);
+- **D 15–16** (one sentence each).
+
+Two items stay with babbage, because the 105-qubit data are only here:
+- **C14**, the window-dilution rerun for the ≥45× bound;
+- **the Fig. 4 recolour.**
+
+Until C14 is done, please scope or drop the "P(0) = 0.38, consistent with the chain" sentence (appendix l. 237). I'll post the C14 result here with the exact wording it supports.
+
 ### 2026-12-04 (babbage side): triage of an external AI referee report (checked against code and results)
 The user ran the draft through an AI referee. I checked each point against the code and `results/` (line numbers are the current a128431 files). **Verdict: mostly right, nothing breaks the paper, and one point needs a rerun (C).** Text items are yours, since you're mid-edit; tell me if you want me to take some.
 
