@@ -19,7 +19,7 @@ Run any module from the repository root: `.venv/bin/python -m src.seismo.<module
 
 | result | module |
 |---|---|
-| R1 single-patch localization | `exp1_localize.py`, `exp2_detect.py` |
+| R1 single-patch localization | `exp2_detect.py` |
 | R2 sandwich precision vs achieved error | `exp13_sandwich.py` (and `exp6_crb.py`) |
 | R3 tiled chip as an array; loudest-check baseline | `exp5_array.py`, `exp5_baseline.py` |
 | R4–R6 (not in Paper 1): sensitivity, susceptibility map, source finding | `exp2_detect.py`, `exp3_tomography.py`, `exp8_array_tomo.py` |
@@ -38,12 +38,12 @@ Run any module from the repository root: `.venv/bin/python -m src.seismo.<module
 | R11 Willow d=29: scan and events | `willow_scan.py` (streams the archive), `willow_events.py` |
 | R11 physics: decay, error type, cross-fold | `willow_physics.py` |
 | R11 positions, calibration, jackknife | `willow_uncert.py`, `willow_calib.py` |
-| R11 readout direction; raw-outcome tests | `willow_readout.py`, `willow_mech2.py` |
+| R11 readout direction, core vs wings, early vs late | `willow_mechanism.py` |
 | R11 weaker extended events, pooled | `willow_weak.py` |
 | R11 mechanism-signature table | `mech_table.py` |
 | R13 frequency-shift simulation | `willow_deltaf.py` |
 | R14 per-qubit response map | `willow_oos.py` |
-| Checks: onset vs tail, recurrence, latency, detrending | `checks/` |
+| Checks: recurrence of a position, latency | `checks/` |
 
 ## Figures
 

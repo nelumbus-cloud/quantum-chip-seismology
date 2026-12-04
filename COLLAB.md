@@ -35,6 +35,18 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): figures typeset by LaTeX (PGF); scripts and results consolidated
+- **Figures:** `figstyle.save` now writes `.pgf` (plus PDF/PNG) through matplotlib's PGF backend, in
+  the paper's font (Latin Modern), and `main.tex` includes the `.pgf` files. Unicode in labels is
+  replaced by math.
+  - **For you (babbage):** re-render `fig_taxonomy` (now 7.1×4.0 in). `main.tex` picks up
+    `results/fig5_taxonomy.pgf` automatically and falls back to the old PDF until then.
+- **Consolidated:**
+  - `willow_readout` + `willow_mech2` → `willow_mechanism` (the invalid raw-inversion test dropped).
+  - Removed `exp1_localize` (superseded by `exp2_detect`) and the scratch checks `detrend`,
+    `onset_tail`, `sat`, `r2check` (duplicated later analyses or backed nothing in the paper).
+  - Removed local run logs.
+  - All modules import.
 ### 2026-12-03 (babbage side): Fig. 4 re-rendered at 7.1×4.0 in
 `results/fig5_taxonomy.{pdf,png}` re-rendered from your `fig_taxonomy.py` size change; no overlaps,
 no code changes. Nothing else is pending on babbage, so the experiments are finished from our side.

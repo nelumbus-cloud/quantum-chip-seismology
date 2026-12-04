@@ -74,11 +74,11 @@ def fig3():
     for lam, col, mk in ((1.5, S1, "o"), (3.0, S2, "s")):
         th = sorted({r["theta"] for r in res})
         med = [np.median([r["err"] for r in res if r["theta"] == t and r["lam"] == lam and r["eps"] == 0]) for t in th]
-        b.plot(th, med, marker=mk, ms=4, color=col, lw=1.6, label=f"footprint λ = {lam:g}")
+        b.plot(th, med, marker=mk, ms=4, color=col, lw=1.6, label=f"footprint $\\lambda$ = {lam:g}")
     b.axvline(1.0, color=INK2, lw=1, ls=":")
     b.axvspan(0, 1.4 / np.pi, color="#EEEEEE", lw=0)
-    b.set_xlabel("peak phase per cycle (π)"); b.set_ylabel("median error (pitch)"); b.set_ylim(0, 2.2); b.set_yticks([0, 0.5, 1, 1.5, 2])
-    b.legend(["λ = 1.5", "λ = 3"], fontsize=6.5, loc="upper left", bbox_to_anchor=(0.17, 1.0))
+    b.set_xlabel("peak phase per cycle ($\\pi$)"); b.set_ylabel("median error (pitch)"); b.set_ylim(0, 2.2); b.set_yticks([0, 0.5, 1, 1.5, 2])
+    b.legend(["$\\lambda$ = 1.5", "$\\lambda$ = 3"], fontsize=6.5, loc="upper left", bbox_to_anchor=(0.17, 1.0))
     title(b, "b  Frequency-shift bursts")
     # c: R10 footprint scale
     txt = open(R("exp12_scale_faults.txt")).read()
@@ -86,7 +86,7 @@ def fig3():
     lam_sp, pdet, err = zip(*rows)
     c.plot(lam_sp, err, marker="o", ms=4, color=S1, lw=1.6, label="median error (spacings)")
     c.set_xscale("log"); c.set_xticks(lam_sp); c.set_xticklabels(["0.75" if v < 0.8 else f"{v:g}" for v in lam_sp])
-    c.set_xlabel("footprint λ (spacings)"); c.set_ylabel("median error (spacings)"); c.set_ylim(0, 10)
+    c.set_xlabel("footprint $\\lambda$ (spacings)"); c.set_ylabel("median error (spacings)"); c.set_ylim(0, 10)
     c.minorticks_off()
     title(c, "c  Footprint scale")
     fs.save(fig, R("fig3_robustness"))

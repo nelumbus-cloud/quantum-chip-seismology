@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run one QEC-seismology experiment on a babbage compute node.
 # Usage (from the repo root):  sbatch scripts/run_seismo.slurm exp2_detect
-# Experiments: exp1_localize exp2_detect exp3_tomography exp4_decode exp5_array exp6_crb exp8_array_tomo exp9_array_decode exp4_confirm
+# Experiments: exp2_detect exp3_tomography exp4_decode exp5_array exp6_crb exp8_array_tomo exp9_array_decode exp4_confirm
 # Note: each experiment overwrites its files in results/ when it finishes.
 #SBATCH --job-name=seismo
 #SBATCH --partition=research-cpu
