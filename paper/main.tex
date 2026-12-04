@@ -316,7 +316,13 @@ along the code, which rules out crosstalk along the chain and single-qubit fault
 
 The excess detections are almost entirely time-like: after removing the decay envelope, the lag-1
 self-covariance of each check doubles while neighbouring checks show no extra co-firing, and
-there is no positive lag-2 correlation. In this circuit the measure qubits sit in superposition
+there is no positive lag-2 correlation. The raw measurement outcomes, which the public data include, fix the direction of these
+errors: a single-round deviation of a measure qubit's outcome is 1$\to$0 or 0$\to$1 relative to its
+ideal value, which is constant within a shot in this circuit. In quiet shots, 1$\to$0 deviations are
+$1.7\times$ more common than 0$\to$1, as expected from decay during readout. During the events the
+excess is symmetric in all six: excess 1$\to$0 / 0$\to$1 ratio $0.79$--$1.40$, mean $0.94$. Decay
+during readout is therefore not the mechanism; a symmetric flip of the measure qubit is. Syndromes
+alone do not separate dephasing between the Hadamards from symmetric readout misassignment. In this circuit the measure qubits sit in superposition
 between their two Hadamards, so a frequency shift dephases them and flips their outcome in
 \emph{both} bases, while data qubits are protected by decoupling; this explains why two of the six
 events appear in the bit-flip (Z-basis) runs with the same millisecond duration. Simulating the
