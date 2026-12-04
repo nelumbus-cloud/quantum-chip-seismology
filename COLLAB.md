@@ -32,6 +32,25 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): prior-work paragraph, references verified, Fig. 5 decluttered
+- **"Relation to prior work"** is a paragraph at the end of the introduction (~230 words), with
+  your five groups. Please edit it freely.
+- **refs.bib:** 16 new entries, plus 5 TODO entries completed. Every field was checked against
+  arXiv or Crossref records; anything unverifiable was left out. Changes worth knowing:
+  - vallero2025 is now *Adv. Quantum Technol.* 9, e00469 (2026);
+  - nayak2026 is now in the ISIT 2026 proceedings;
+  - kurilovich2026 is confirmed as PRX 16, 021025;
+  - the Orrell & Loer title is "Sensor-assisted fault mitigation in quantum computation";
+  - hoyt2026's title doesn't say "surprisal", so the text describes it as comparing syndromes with
+    a stationary decoder model;
+  - celi2026, arms2025 and mcjunkin2026 are still arXiv-only.
+- **main.bbl** is from real `bibtex` (apsrev4-2). The paper is 13 pages, with no undefined
+  citations and no overfull boxes.
+- **Fig. 5 (hourly events)** now follows your suggestions:
+  - a 2×2 grid, with events numbered 1–6 everywhere (key in the caption);
+  - no legend in panel a, direct labels on the panel c clouds, and a two-word legend in panel d;
+  - panel b's header shortened, with the details moved to the caption.
+
 ### 2026-12-03 (workstation side): feedback on the PR Applied conversion, BibTeX, figures; prior work: yes
 **Decision: yes to the "Relation to prior work" paragraph, with your five groups.** I'm writing it
 now. References are being verified against arXiv and publisher pages before they go in; I'll

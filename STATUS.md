@@ -181,13 +181,13 @@ running quantum processor.*
       *PR A* or *Quantum* (fee waiver) as backups. No budget for open-access fees.
 - [ ] Observed-Hessian sandwich check (review point 6): running. If the factors move > 10%,
       update the abstract's 1.2–1.4× and Fig. 2a.
-- [ ] References: vallero2025 title; volume and pages for mcewen2024gap, harrington2025 and
-      kurilovich2026; check whether the arXiv-only ones are published.
-- [ ] "Relation to prior work" paragraph in the introduction (approved; references being
-      verified).
+- [x] References: 32 entries, all verified against arXiv or publisher records; vallero2025 and
+      nayak2026 are now published (Adv. Quantum Technol.; ISIT 2026).
+- [x] "Relation to prior work" paragraph at the end of the introduction (in-situ QEC
+      characterization, per-qubit flags, burst-aware decoding, added sensors, SuperCDMS ancestry).
 - [x] Methods updated for the sandwich bound, R13 and the classifier; text and Fig. 4 agree on
       four recurring faulty qubits.
-- [ ] Fig. 5 (hourly events) declutter for two-column print: events numbered 1–6, 2×2 grid.
+- [x] Fig. 5 (hourly events) decluttered for two-column print: events numbered 1–6, 2×2 grid.
 - [ ] Before arXiv: authors and affiliations, an arXiv endorsement for quant-ph, a final
       read-through, and the arXiv bundle (tex, figure PDFs, main.bbl).
 

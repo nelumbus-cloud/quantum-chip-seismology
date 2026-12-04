@@ -1,6 +1,6 @@
 % References for Paper 1 (style: apsrev4-2). Converted from the former thebibliography block;
-% only information that was already there is included. TODO marks entries that still need
-% checking before submission.
+% all entries verified against arXiv/publisher records on 2026-12-03; celi2026, arms2025 and
+% mcjunkin2026 have no journal version yet.
 
 @article{mcewen2022,
   author  = {McEwen, M. and others},
@@ -20,11 +20,12 @@
   year    = {2021}
 }
 
-% TODO: volume and article number.
 @article{mcewen2024gap,
   author  = {McEwen, M. and others},
   title   = {Resisting high-energy impact events through gap engineering in superconducting qubit arrays},
   journal = {Phys. Rev. Lett.},
+  volume  = {133},
+  pages   = {240601},
   year    = {2024}
 }
 
@@ -37,17 +38,17 @@
   year    = {2025}
 }
 
-% TODO: volume and article number.
 @article{kurilovich2026,
   author        = {Kurilovich, V. D. and others},
   title         = {Correlated phase error bursts in a gap-engineered superconducting qubit array},
   journal       = {Phys. Rev. X},
+  volume        = {16},
+  pages         = {021025},
   year          = {2026},
   eprint        = {2506.18228},
   archiveprefix = {arXiv}
 }
 
-% TODO: check whether it is published.
 @misc{celi2026,
   author        = {Celi, E. and others},
   title         = {Measuring quasiparticle dynamics for particle impact reconstruction in a superconducting qubit chip},
@@ -65,11 +66,12 @@
   year    = {2026}
 }
 
-% TODO: volume and article number.
 @article{harrington2025,
   author  = {Harrington, P. M. and others},
   title   = {Synchronous detection of cosmic rays and correlated errors in superconducting qubit arrays},
   journal = {Nat. Commun.},
+  volume  = {16},
+  pages   = {6428},
   year    = {2025}
 }
 
@@ -82,7 +84,6 @@
   year    = {2025}
 }
 
-% TODO: check whether it is published.
 @misc{arms2025,
   author        = {Arms, K. E. and others},
   title         = {Estimating detector error models on {Google's} {Willow}},
@@ -91,24 +92,26 @@
   archiveprefix = {arXiv}
 }
 
-% TODO: check whether it is published.
-@misc{nayak2026,
+@inproceedings{nayak2026,
   author        = {Nayak, A. K. and others},
   title         = {Iterative decoding of stabilizer codes under radiation-induced correlated noise},
+  booktitle     = {2026 IEEE International Symposium on Information Theory (ISIT)},
   year          = {2026},
   eprint        = {2603.18231},
   archiveprefix = {arXiv}
 }
 
-% TODO: title missing; check whether it is published.
-@misc{vallero2025,
-  author        = {Vallero, M. and others},
-  year          = {2025},
+@article{vallero2025,
+  author        = {Vallero, M. and Casagranda, G. and Vella, F. and Rech, P.},
+  title         = {Radiation-induced fault detection in superconducting quantum devices},
+  journal       = {Adv. Quantum Technol.},
+  volume        = {9},
+  pages         = {e00469},
+  year          = {2026},
   eprint        = {2506.16834},
   archiveprefix = {arXiv}
 }
 
-% TODO: check whether it is published.
 @misc{mcjunkin2026,
   author        = {McJunkin, T. and others},
   title         = {On-demand correlated errors in superconducting qubits from a particle accelerator},
@@ -142,4 +145,143 @@
   volume  = {614},
   pages   = {676},
   year    = {2023}
+}
+
+@misc{combes2014,
+  author        = {Combes, J. and Ferrie, C. and Cesare, C. and Tiersch, M. and Milburn, G. J. and Briegel, H. J. and Caves, C. M.},
+  title         = {In-situ characterization of quantum devices with error correction},
+  year          = {2014},
+  eprint        = {1405.5656},
+  archiveprefix = {arXiv}
+}
+
+@misc{fowler2014,
+  author        = {Fowler, A. G. and Sank, D. and Kelly, J. and Barends, R. and Martinis, J. M.},
+  title         = {Scalable extraction of error models from the output of error detection circuits},
+  year          = {2014},
+  eprint        = {1405.1454},
+  archiveprefix = {arXiv}
+}
+
+@article{kelly2016,
+  author  = {Kelly, J. and others},
+  title   = {Scalable in situ qubit calibration during repetitive error detection},
+  journal = {Phys. Rev. A},
+  volume  = {94},
+  pages   = {032321},
+  year    = {2016}
+}
+
+@article{wagner2023,
+  author  = {Wagner, T. and Kampermann, H. and Bru{\ss}, D. and Kliesch, M.},
+  title   = {Learning logical {Pauli} noise in quantum error correction},
+  journal = {Phys. Rev. Lett.},
+  volume  = {130},
+  pages   = {200601},
+  year    = {2023}
+}
+
+@article{gicev2024,
+  author  = {Gicev, S. and Hollenberg, L. C. L. and Usman, M.},
+  title   = {Quantum computer error structure probed by quantum error correction syndrome measurements},
+  journal = {Phys. Rev. Res.},
+  volume  = {6},
+  pages   = {043249},
+  year    = {2024}
+}
+
+@article{supercdms_pos,
+  author  = {Anderson, A. J.},
+  title   = {Phonon-based position determination in {SuperCDMS} {iZIP} detectors},
+  journal = {J. Low Temp. Phys.},
+  volume  = {176},
+  pages   = {959},
+  year    = {2014}
+}
+
+@article{google2021,
+  author  = {{Google Quantum AI}},
+  title   = {Exponential suppression of bit or phase errors with cyclic error correction},
+  journal = {Nature},
+  volume  = {595},
+  pages   = {383},
+  year    = {2021}
+}
+
+@article{varbanov2020,
+  author  = {Varbanov, B. M. and others},
+  title   = {Leakage detection for a transmon-based surface code},
+  journal = {npj Quantum Inf.},
+  volume  = {6},
+  pages   = {102},
+  year    = {2020}
+}
+
+@article{miao2023,
+  author  = {Miao, K. C. and others},
+  title   = {Overcoming leakage in quantum error correction},
+  journal = {Nat. Phys.},
+  volume  = {19},
+  pages   = {1780},
+  year    = {2023}
+}
+
+@misc{hoyt2026,
+  author        = {Hoyt, A. C. and others},
+  title         = {Decoder model compatibility provides information beyond the logical gap under drifting and correlated quantum noise},
+  year          = {2026},
+  eprint        = {2609.29018},
+  archiveprefix = {arXiv}
+}
+
+@inproceedings{suzuki2022q3de,
+  author    = {Suzuki, Y. and others},
+  title     = {{Q3DE}: A fault-tolerant quantum computer architecture for multi-bit burst errors by cosmic rays},
+  booktitle = {2022 55th IEEE/ACM International Symposium on Microarchitecture (MICRO)},
+  pages     = {1110--1125},
+  year      = {2022}
+}
+
+@article{bausch2024,
+  author  = {Bausch, J. and others},
+  title   = {Learning high-accuracy error decoding for quantum processors},
+  journal = {Nature},
+  volume  = {635},
+  pages   = {834},
+  year    = {2024}
+}
+
+@article{tan2026,
+  author  = {Tan, S. J. S. and Pattison, C. A. and McEwen, M. and Preskill, J.},
+  title   = {Resilience of the surface code to error bursts},
+  journal = {Phys. Rev. A},
+  volume  = {113},
+  pages   = {022450},
+  year    = {2026}
+}
+
+@article{orrell2021,
+  author  = {Orrell, J. L. and Loer, B.},
+  title   = {Sensor-assisted fault mitigation in quantum computation},
+  journal = {Phys. Rev. Appl.},
+  volume  = {16},
+  pages   = {024025},
+  year    = {2021}
+}
+
+@article{fink2024squat,
+  author  = {Fink, C. W. and others},
+  title   = {Superconducting quasiparticle-amplifying transmon: A qubit-based sensor for {meV}-scale phonons and single terahertz photons},
+  journal = {Phys. Rev. Appl.},
+  volume  = {22},
+  pages   = {054009},
+  year    = {2024}
+}
+
+@misc{vandermeer2026,
+  author        = {van der Meer, S. L. M. and Serra-Peralta, M. and Xin, Y. and Finkel, M. and Veen, H. M. and Beekman, M. W. and DiCarlo, L. and Terhal, B. M.},
+  title         = {Coherent versus stochastic error injection on a repetition-code logical qubit in superconducting hardware},
+  year          = {2026},
+  eprint        = {2606.07377},
+  archiveprefix = {arXiv}
 }
