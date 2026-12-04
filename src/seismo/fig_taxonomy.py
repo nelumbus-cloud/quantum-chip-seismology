@@ -30,7 +30,7 @@ R = lambda f: os.path.join(ROOT, "results", f)
 CLS = ["extended", "two-fault", "measure", "data", "unresolved"]
 NAME = {"extended": "impact-like", "two-fault": "two faults", "measure": "measure qubit", "data": "data qubit",
         "unresolved": "unresolved"}
-CCOL = {"extended": fs.BLUE, "two-fault": fs.TEAL, "measure": "#D7B5D2", "data": fs.VIOLET, "unresolved": fs.NEUTRAL}
+CCOL = {"extended": fs.BLUE, "two-fault": fs.PURPLE, "measure": fs.TEAL, "data": fs.ORANGE, "unresolved": fs.NEUTRAL}
 ZCMAP = LinearSegmentedColormap.from_list("z", ["#FFFFFF", "#DCE7F3", fs.BLUE2, fs.BLUE, "#08254A"])
 rot = lambda r, c: ((c - r) / np.sqrt(2), -(c + r) / np.sqrt(2))     # Google (row, col) -> square-on layout
 

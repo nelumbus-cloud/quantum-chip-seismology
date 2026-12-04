@@ -23,8 +23,7 @@ fs.use()
 def title(ax, t):
     """'a  Some title' -> bold panel letter + plain title."""
     letter, _, rest = t.partition("  ")
-    fs.label(ax, letter, x=-0.1 if not ax.axison else -0.14, y=1.03)
-    ax.set_title(rest, loc="left", fontsize=8.5, color=INK, pad=6)
+    fs.panel(ax, letter, rest)
 
 
 def fig2():
@@ -46,8 +45,8 @@ def fig2():
         r"^\s*(patch|gap|margin)\s+\d+\s+\|\s+([\d.]+)\s+([\d.]+)\s+[\d.]+\s+\|\s+([\d.]+)\s+([\d.]+)", txt, re.M)}
     k = ["patch", "gap", "margin"]
     x = np.arange(3)
-    b.bar(x - 0.18, [reg[r][3] for r in k], 0.34, color=fs.NEUTRAL, edgecolor=fs.DARK, lw=0.6, label="one patch's syndromes")
-    b.bar(x + 0.18, [reg[r][1] for r in k], 0.34, color=S1, edgecolor=fs.DARK, lw=0.6, label="all nine patches (array)")
+    b.bar(x - 0.18, [reg[r][3] for r in k], 0.34, color=fs.NEUTRAL, edgecolor="white", lw=1.0, label="one patch's syndromes")
+    b.bar(x + 0.18, [reg[r][1] for r in k], 0.34, color=S1, edgecolor="white", lw=1.0, label="all nine patches (array)")
     b.set_xticks(x); b.set_xticklabels(["on a\npatch", "in a gap", "outside\nthe array"])
     b.set_ylabel("median error (spacings)"); b.set_ylim(0, 16); b.set_yticks([0, 5, 10, 15])
     b.legend(["one patch", "all nine patches"], fontsize=6.8, loc="upper left")
@@ -64,8 +63,8 @@ def fig3():
     lab = {"iso": "homo-\ngeneous", "trap": "trap\n(shadow)", "aniso": "aniso-\ntropic 3:1"}
     x = np.arange(3)
     k = ["iso", "trap", "aniso"]
-    a.bar(x - 0.18, [vals[v][0] for v in k], 0.34, color=S1, edgecolor=fs.DARK, lw=0.6, label="likelihood locator")
-    a.bar(x + 0.18, [vals[v][1] for v in k], 0.34, color=fs.NEUTRAL, edgecolor=fs.DARK, lw=0.6, label="centroid (REI-style)")
+    a.bar(x - 0.18, [vals[v][0] for v in k], 0.34, color=S1, edgecolor="white", lw=1.0, label="likelihood locator")
+    a.bar(x + 0.18, [vals[v][1] for v in k], 0.34, color=fs.NEUTRAL, edgecolor="white", lw=1.0, label="centroid (REI-style)")
     a.set_xticks(x); a.set_xticklabels([lab[v] for v in k], fontsize=6.5); a.set_ylabel("median error (spacings)")
     a.legend(["locator", "centroid"], fontsize=6.5, loc="upper left"); a.set_ylim(0, 9.5)
     title(a, "a  Phonon/QP transport model")
@@ -110,7 +109,7 @@ def fig1():
     gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.1, 0.95], wspace=0.5)
     a = fig.add_subplot(gs[0])
     for ox, oy in chip.offsets:
-        a.add_patch(Rectangle((ox, oy), 2 * chip.d, 2 * chip.d, fc="#F7F7F7", ec=fs.NEUTRAL, lw=0.8))
+        a.add_patch(Rectangle((ox, oy), 2 * chip.d, 2 * chip.d, fc="#f7f7f7", ec=fs.NEUTRAL, lw=0.6))
     sc = a.scatter(loc.sites[:, 0], loc.sites[:, 1], c=cnt - exp_, cmap="Blues", vmin=0, vmax=max(1, np.percentile(cnt - exp_, 99)),
                    s=4, marker="s", lw=0)
     a.scatter([imp.x0], [imp.y0], marker="*", s=90, color=fs.RED, ec="white", lw=0.6, zorder=4, label="true impact")

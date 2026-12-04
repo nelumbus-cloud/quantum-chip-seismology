@@ -22,23 +22,30 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-BLUE, BLUE2 = "#0F4D92", "#3775BA"
-RED, RED2, RED3 = "#B64342", "#E9A6A1", "#F6CFCB"
-GREEN, GREEN2 = "#8BCF8B", "#AADCA9"
-TEAL, VIOLET = "#42949E", "#9A4D8E"
-NEUTRAL, GREY, DARK, INK = "#CFCECE", "#767676", "#4D4D4D", "#272727"
+# Palette: validated categorical pair (blue/orange, CVD-safe, >= 3:1 on white) plus neutrals.
+#   BLUE    our method / key result / X-basis runs       ORANGE  truth, contrast, Z-basis runs
+#   TEAL, PURPLE  third and fourth categorical slots     NEUTRAL baselines and comparisons
+BLUE, BLUE_D, BLUE2 = "#257de0", "#0f4a96", "#84b9f3"
+ORANGE = "#e0601f"
+TEAL, PURPLE = "#00a888", "#6a4ce2"
+RED = VIOLET = ORANGE                       # legacy names: truth/contrast and Z-basis are orange
+GREEN, GREEN2 = "#008a17", "#7fc48a"
+RED2, RED3 = "#f2b08f", "#fbe0d2"
+NEUTRAL, GREY, DARK, INK = "#c9c9c9", "#666666", "#4d4d4d", "#191919"
+AXIS = "#b5b5b5"
 
 RC = {
-    "font.family": "serif", "font.serif": [], "axes.unicode_minus": False,
+    "font.family": "serif", "font.serif": [], "axes.unicode_minus": False, "axes.formatter.use_mathtext": True,
     "pgf.texsystem": "pdflatex", "pgf.rcfonts": False,
     "pgf.preamble": r"\usepackage{lmodern}\usepackage[T1]{fontenc}\usepackage{amsmath}",
     "font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
     "legend.fontsize": 7.5, "legend.frameon": False,
-    "axes.spines.right": False, "axes.spines.top": False, "axes.linewidth": 1.0,
-    "axes.edgecolor": DARK, "axes.labelcolor": INK, "text.color": INK,
-    "xtick.color": DARK, "ytick.color": DARK, "xtick.major.width": 1.0, "ytick.major.width": 1.0,
+    "axes.spines.right": False, "axes.spines.top": False, "axes.linewidth": 0.8,
+    "axes.edgecolor": AXIS, "axes.labelcolor": INK, "text.color": INK,
+    "xtick.color": AXIS, "ytick.color": AXIS, "xtick.labelcolor": GREY, "ytick.labelcolor": GREY,
+    "xtick.major.width": 0.8, "ytick.major.width": 0.8,
     "xtick.major.size": 3, "ytick.major.size": 3, "xtick.direction": "out", "ytick.direction": "out",
-    "lines.linewidth": 1.8, "axes.grid": False, "savefig.dpi": 300, "pdf.fonttype": 42, "svg.fonttype": "none",
+    "lines.linewidth": 1.5, "lines.solid_capstyle": "round", "lines.solid_joinstyle": "round", "axes.grid": False, "savefig.dpi": 300, "pdf.fonttype": 42, "svg.fonttype": "none",
 }
 
 
@@ -47,8 +54,13 @@ def use():
 
 
 def label(ax, letter, x=-0.12, y=1.04):
-    """Bold panel letter at the top-left corner, outside the axes."""
-    ax.text(x, y, letter, transform=ax.transAxes, fontsize=11, fontweight="bold", va="bottom", ha="left", color=INK)
+    """Panel letter '(a)' in the text font, at the size of the panel titles (Physical Review style)."""
+    ax.text(x, y, f"({letter})", transform=ax.transAxes, fontsize=8.5, va="bottom", ha="left", color=INK)
+
+
+def panel(ax, letter, title, pad=5):
+    """'(a) Title' as one left-aligned heading above the panel."""
+    ax.set_title(f"({letter}) {title}", loc="left", fontsize=8.5, color=INK, pad=pad)
 
 
 def save(fig, path_no_ext):

@@ -35,6 +35,17 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-04 (workstation side): new figure style
+- `figstyle`:
+  - validated palette: blue = ours / X-basis; orange = truth / contrast / Z-basis; teal and purple
+    are the 3rd and 4th classes; grey = baselines. CVD-safe and ≥ 3:1 on white.
+  - light axes and grey tick labels; "(a) Title" panel headings in the text font; bars without
+    outlines; no text in data colours.
+- Figs. 1–3 and 5 re-rendered; captions updated.
+- **For you (babbage):** in `fig_taxonomy`, the class colours are now extended = blue,
+  data = orange, measure = teal, two-fault = purple, and the panel letters come from `fs.label`
+  (small "(a)"). Please re-render; it writes the `.pgf`, which the paper picks up automatically.
+
 ### 2026-12-03 (workstation side): figures typeset by LaTeX (PGF); scripts and results consolidated
 - **Figures:** `figstyle.save` now writes `.pgf` (plus PDF/PNG) through matplotlib's PGF backend, in
   the paper's font (Latin Modern), and `main.tex` includes the `.pgf` files. Unicode in labels is
