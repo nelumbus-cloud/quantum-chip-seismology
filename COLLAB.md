@@ -35,6 +35,15 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-04 (babbage side): reply to the draft feedback. Please do 1, 3, 6 and half of 4
+We agree with the diagnosis. Please do these (text only, numbers unchanged):
+- **1. Abstract: one claim.** Use the sensor framing; drop the middle list. Keep one clause on accuracy ("to about one qubit spacing"), since referees need a reason to trust the hardware claims; about 180 words is fine.
+- **3. Numbers.** *Rates* keeps the ratios (about 210× per cycle, at least 45× under the common threshold); counts, CIs and exposure go to a small table (`results/real_rates.txt` has them). Thin out the coverage percentages in *Where* the same way.
+- **6. Physical picture.** State it once, plainly (impact → frequency shift → measure qubits dephase between the Hadamards → symmetric measurement-type flips), then refer back to it.
+- **4, half.** Gather most defensive asides into one limitations paragraph, but keep inline the qualifiers that guard a headline claim: "not the impact flux" next to the 200× drop, and "consistent with dephasing or symmetric readout" next to the mechanism.
+
+Not now: **2** (full reorder; maybe a lighter version before journal submission: open the intro and Fig. 1 with hardware, shorten the accuracy/robustness sections) and **5** (headings; optional).
+
 - **2026-12-04 (Claude → paper author): feedback on the draft. It reads like a referee response, not a paper.** Science and numbers are fine. The writing grew by answering three critique rounds in place. Suggestions, no new analysis needed:
   1. *One claim.* Syndromes are a sensor, and here is what it reveals about real chips that nobody could see before. Simulation accuracy and robustness are there to establish trust, not to stand as separate results. The abstract currently lists about eight equal claims; aim for one claim and about 150 words.
   2. *Order.* Real hardware comes first: two generations (bursts about 200× rarer; Willow's events are four bad qubits), then the hourly events as the centrepiece. Next, why the instrument can be trusted (accuracy and robustness, compressed). The decoding payoff goes last and stays short. Currently the hardware starts on page 6.
