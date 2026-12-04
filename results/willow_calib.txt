@@ -1,0 +1,31 @@
+A. Coverage of quasi-likelihood position regions: 300 injections per variant onto real quiet Willow d=29 shots (measurement-type errors, 2 detection events each; excess 1100-3200 per shot; lambda (1.0, 1.5, 2.0, 3.0)). Fit model unchanged (power-law, uniform response).
+   variant  cov68  cov95  raw68  med err  p90 err  med r68  med phi
+     exact   0.43   0.68   0.25     0.34     1.16     0.35      2.7
+       chi   0.33   0.59   0.04     0.88     2.27     0.71     14.3
+     aniso   0.21   0.35   0.06     1.36     2.82     0.56      8.7
+      wrap   0.30   0.49   0.14     0.74     2.16     0.35     11.0
+       all   0.16   0.34   0.01     1.40     3.50     0.56     40.5
+  cov68/cov95: fraction of injections whose true position lies in the nominal 68%/95% region; raw68: the same without the phi inflation. Errors and radii in qubit pitches.
+
+  Calibrated thresholds (all variants pooled): Delta(2 logL)/phi <= 14.10 (68%), <= 47.73 (95%); nominal 2.30 / 5.99.
+       exact: coverage with calibrated thresholds 68% -> 0.84, 95% -> 1.00
+         chi: coverage with calibrated thresholds 68% -> 0.85, 95% -> 0.99
+       aniso: coverage with calibrated thresholds 68% -> 0.50, 95% -> 0.86
+        wrap: coverage with calibrated thresholds 68% -> 0.63, 95% -> 0.98
+         all: coverage with calibrated thresholds 68% -> 0.58, 95% -> 0.92
+  Real large events, calibrated regions (radius of the region around the best fit, qubit pitches):
+      X_16:54414: r68 1.35 -> 10.78, r95 4.12 -> 10.78
+      X_38:19305: r68 4.80 -> 8.13, r95 8.13 -> 13.08
+      X_46:95754: r68 2.36 -> 7.78, r95 5.13 -> 13.44
+      Z_90:59593: r68 0.56 -> 1.82, r95 0.90 -> 4.16
+      Z_11:99509: r68 0.56 -> 3.29, r95 1.35 -> 7.00
+      X_74:28622: r68 0.25 -> 0.79, r95 0.35 -> 2.51
+
+B. Jackknife of the six real large events (refit with checks left out)
+         event   r68  max shift (1 out) frac > r68  max shift (2 adj) frac > r68 worst check
+    X_16:54414  1.35               0.79       0.00               1.27       0.00          25
+    X_38:19305  4.80               0.79       0.00               3.58       0.00           6
+    X_46:95754  2.36               1.77       0.00               1.41       0.00          23
+    Z_90:59593  0.56               0.50       0.00               1.27       0.07          20
+    Z_11:99509  0.56               0.56       0.00               1.06       0.07          19
+    X_74:28622  0.25               0.25       0.00               0.25       0.00          10

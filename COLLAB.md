@@ -32,6 +32,25 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): readout direction, coverage, jackknife (done)
+- **Readout direction** (`willow_readout`, from raw `measurements.b8`): single-round deviations
+  of raw outcomes, by direction.
+  - Quiet shots: 1→0 is 1.7× more common than 0→1 (readout decay).
+  - Event excess: symmetric in all six (ratio 0.79–1.40, mean 0.94).
+  - So decay during readout is ruled out; dephasing between the Hadamards and symmetric
+    misassignment remain. This is in the paper.
+- **Coverage** (`willow_calib`): 1,500 injections onto real quiet d=29 shots, as two-detection
+  measurement errors, in five physics variants.
+  - Nominal quasi-likelihood 68% regions cover only 16–43%: bias from footprint shape
+    (anisotropy especially), not noise.
+  - Injection errors: median 0.3–1.4 pitches, p90 1.2–3.5.
+  - Calibrated pooled thresholds (14.1 / 47.7 instead of 2.30 / 5.99) give real-event 68% radii
+    of 0.8 / 1.8 / 3.3 for X_74 / Z_90 / Z_11; X_16, X_38 and X_46 are not localizable (8–11).
+  - Paper, methods and Fig. 5a are updated: three filled events with circles, three open.
+- **Jackknife:** no single check or adjacent pair moves any centre outside its region.
+- Still yours: denominators (d=5/7 cycles of 105Q), the common threshold, the loudest-check
+  baseline, the mechanism table.
+
 ### 2026-12-03 (workstation side): external critique folded into STATUS; plan = B + mechanism table; split
 STATUS §6 now has the critique's points 4–9 and the plan. Proposed split:
 - **Workstation (me), needs the local Willow d=29 data:**

@@ -48,7 +48,7 @@ def fig_c(c, big):
         c.scatter([w[0]], [w[1]], s=30, color=C[e["block"][0]], ec="white", lw=0.8, zorder=3)
     bb = dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85)
     c.text(0.05, 0.72, "measure-qubit dephasing", fontsize=6.5, color=INK2, va="center", bbox=bb)
-    c.text(0.13, -0.33, "+10% data-qubit dephasing", fontsize=6.5, color="#9B4F96", va="center", bbox=bb)
+    c.text(0.02, -0.38, "+10% data-qubit dephasing", fontsize=6.5, color="#9B4F96", va="center", bbox=bb)
     c.axvline(0, color=GRID, lw=0.6, zorder=0); c.axhline(0, color=GRID, lw=0.6, zorder=0)
     c.set_xlabel("Δ space-like covariance", fontsize=7)
     c.set_ylabel("Δ time-like covariance", fontsize=7)
@@ -76,6 +76,9 @@ def main():
     order = np.array(json.loads(meta["qubit_order"]) if isinstance(meta["qubit_order"], str) else meta["qubit_order"], float)
     mq, dq = np.array(meta["meas_qubits"], float), np.array(meta["data_qubits"], float)
     unc = {e["event"]: e for e in json.load(open(os.path.join(ROOT, "results/willow_uncert.json")))["events"]}
+    cal = {c["event"]: c for c in json.load(open(os.path.join(ROOT, "results/willow_calib.json")))["calibrated"]}
+    for k_, u_ in unc.items():                  # calibrated 68% radius (coverage on injected events)
+        u_["r68"] = cal[k_]["r68"]
     ev = json.load(open(os.path.join(ROOT, "results/willow_events.json")))
     big = sorted([e for e in ev["events"] if e["z_total"] >= 17], key=lambda e: -e["z_total"])
     fig = plt.figure(figsize=(7.1, 5.6))
@@ -89,8 +92,11 @@ def main():
     for k, e in enumerate(big, 1):
         u = unc[f"{e['block']}:{e['shot']}"]
         col = C[e["block"][0]]
-        ax.add_patch(Circle((u["x0"], u["y0"]), u["r68"], fill=False, ls="--", lw=0.8, ec=col, zorder=3))
-        ax.scatter([u["x0"]], [u["y0"]], s=26, color=col, ec="white", lw=0.8, zorder=4)
+        loc = u["r68"] < 5                       # localized: calibrated 68% region smaller than ~half the chip
+        if loc:
+            ax.add_patch(Circle((u["x0"], u["y0"]), u["r68"], fill=False, ls="--", lw=0.8, ec=col, zorder=3))
+        ax.scatter([u["x0"]], [u["y0"]], s=26, color=col if loc else "white", ec=col if not loc else "white",
+                   lw=0.8 if loc else 1.2, zorder=4)
         ax.annotate(str(k), (u["x0"], u["y0"]), xytext=off[k], textcoords="offset points", fontsize=7, fontweight="bold",
                     color=col, zorder=5)
     ax.scatter([8.0], [7.5], marker="x", s=26, color=INK, lw=1.0, zorder=4)

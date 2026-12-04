@@ -419,7 +419,16 @@ For the six large distance-29 events we profile the binomial footprint likelihoo
 $(x_0,y_0)$, maximizing over $\lambda$ and $s$.  Real events are strongly overdispersed relative to
 the binomial model (Pearson $\phi=\chi^2/\mathrm{dof}=5$--$29$).  We therefore report
 quasi-likelihood regions $\Delta(2\ell)\le2.30\,\phi$ (68\%) and $5.99\,\phi$ (95\%), quoted as the
-largest distance of the region from the best fit.  A geometry control of 1000 uniform synthetic
+largest distance of the region from the best fit.  These nominal regions are then calibrated: we
+inject 1500 events with known positions onto real burst-free shots of the same data (as
+measurement-type errors, two detection events each, with total excess matching the real events
+and footprint $\lambda\in\{1,1.5,2,3\}$), in five variants of the injected physics (exact model;
+log-normal per-qubit response, $\sigma=0.5$; 3:1 anisotropic footprint; wrapped phase
+$\sin^2(\theta_0F/2)$, $\theta_0\in[0.5,1.5]\pi$; all three), fit them exactly as the real events,
+and take the 68th and 95th percentiles of $\Delta(2\ell)/\phi$ at the true position, pooled over
+variants, as thresholds ($14.1$ and $47.7$ instead of $2.30$ and $5.99$). Their coverage per variant
+is 50--85\% (68\%) and 86--100\% (95\%). A jackknife refits each real event with every single
+check and every pair of adjacent checks left out.  A geometry control of 1000 uniform synthetic
 events on the chain coordinates checks that the estimator has no attractor at the fitted positions.
 
 \subsection{Event classification}

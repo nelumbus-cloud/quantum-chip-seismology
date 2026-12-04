@@ -307,9 +307,16 @@ data~\cite{google2024below} for bursts of detector activity gives six large even
 one per $3.3\times10^9$ cycles, at the reported rate of about one per hour (Fig.~\ref{fig:hourly}).
 Four switch on abruptly inside a shot, one between shots and one at the end of the preceding shot;
 all decay smoothly over $\sim1$--$1.5$~ms, across shot boundaries, and none of them on/off like a
-two-level fault. Five of six are localized, with 68\% position regions of $0.25$--$0.6$ pitches
-for the three best measured and $1.4$--$4.8$ for the others (profile likelihood inflated by the
-measured overdispersion); the largest is nearly chip-wide. In all six, checks far apart along the
+two-level fault. Position regions are calibrated by injecting events with known positions and
+deliberately unmodelled physics (per-qubit response spread, 3:1 anisotropy, phase wrapping) onto
+real quiet shots of the same data and refitting them exactly as the real events: uncalibrated
+quasi-likelihood regions are overconfident (nominal 68\% regions cover the truth in only
+16--43\% of injections), because the dominant error is bias from unmodelled footprint shape, not
+noise. On these injections the median position error is $0.3$--$1.4$ pitches and the 90th
+percentile $1.2$--$3.5$. With calibrated regions, three events are localized (68\% radius $0.8$,
+$1.8$ and $3.3$ pitches) and three are too broad for the sparse chain to localize; the largest is
+nearly chip-wide. No single check drives any position: refitting with any one check, or any two
+adjacent checks, left out never moves a centre outside its region. In all six, checks far apart along the
 chain but physically close to the hottest check rise $1.5$--$7\times$ more than chain-distant,
 physically distant checks (Fig.~\ref{fig:hourly}d): the events live in the plane of the chip, not
 along the code, which rules out crosstalk along the chain and single-qubit faults.
@@ -340,7 +347,8 @@ errors, or the hourly events are larger than typical bursts.
 \includegraphics[width=\linewidth]{willow_lead_figure.pdf}
 \caption{\textbf{The hourly events of a distance-29 repetition code, from syndromes alone.}
 Events are numbered by significance (1--6: X\_16, X\_38, X\_46, Z\_90, Z\_11, X\_74; blue: X-basis
-runs, violet: Z-basis runs). (a) Fitted centres with 68\% regions on the chip; grey line: the chain
+runs, violet: Z-basis runs). (a) Fitted centres on the chip; filled with dashed calibrated 68\% regions for the three localized
+events, open for the three the chain cannot localize (68\% radius $>7$ pitches); grey line: the chain
 (open circles: data qubits, filled: measure qubits); cross: a recurring single data-qubit fault.
 (b) Detections per round (25-round mean) over the shot before, the shot of, and the shot after
 each event; dotted: baseline; grey bands: time between shots. (c) Change of detrended time-like (same check, consecutive rounds) vs space-like
@@ -410,7 +418,7 @@ directions for larger datasets.
 
 Limitations: a repetition chain samples the chip sparsely, the composite likelihood needs the
 sandwich or empirical calibration we use throughout, and real events are more overdispersed than
-the binomial model ($\chi^2/\mathrm{dof}$ 5--29), which we absorb in quasi-likelihood regions.
+the binomial model ($\chi^2/\mathrm{dof}$ 5--29), which we absorb in position regions calibrated on injected events.
 Ground truth on real hardware --- accelerator-delivered impacts~\cite{mcjunkin2026} or muon
 coincidences~\cite{li2025,harrington2025} --- is the natural next test.
 

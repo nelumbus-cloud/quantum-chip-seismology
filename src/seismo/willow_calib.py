@@ -115,7 +115,7 @@ def inject(args):
     rr = np.hypot(gx - xf, gy - yf)
     return dict(variant=variant, err=float(np.hypot(xf - x0, yf - y0)), phi=phi,
                 in68=bool(d2[jt] <= 2.30 * phi), in95=bool(d2[jt] <= 5.99 * phi),
-                r68=float(rr[d2 <= 2.30 * phi].max()), raw68=bool(d2[jt] <= 2.30))
+                r68=float(rr[d2 <= 2.30 * phi].max()), raw68=bool(d2[jt] <= 2.30), t=float(d2[jt] / phi))
 
 
 def jackknife():
@@ -156,6 +156,27 @@ def main():
                  f"{np.median([x['r68'] for x in r]):>8.2f} {np.median([x['phi'] for x in r]):>8.1f}")
     L.append("  cov68/cov95: fraction of injections whose true position lies in the nominal 68%/95% region; raw68: "
              "the same without the phi inflation. Errors and radii in qubit pitches.")
+    # calibrated thresholds: quantiles of Delta(2 logL)/phi at the truth over all variants
+    T = np.array([x["t"] for x in res])
+    t68, t95 = float(np.quantile(T, 0.68)), float(np.quantile(T, 0.95))
+    L.append(f"\n  Calibrated thresholds (all variants pooled): Delta(2 logL)/phi <= {t68:.2f} (68%), <= {t95:.2f} (95%); "
+             f"nominal 2.30 / 5.99.")
+    for v in VARIANTS:
+        tv = np.array([x["t"] for x in res if x["variant"] == v])
+        L.append(f"    {v:>8}: coverage with calibrated thresholds 68% -> {np.mean(tv <= t68):.2f}, 95% -> {np.mean(tv <= t95):.2f}")
+    S = _setup()
+    gx, gy, npos, G = S["gx"], S["gy"], S["npos"], S["G"]
+    unc = json.load(open(os.path.join(ROOT, "results/willow_uncert.json")))["events"]
+    L.append("  Real large events, calibrated regions (radius of the region around the best fit, qubit pitches):")
+    cal = []
+    for e in unc:
+        c, b = np.array(e["counts"], float), np.array(e["base"], float) / N_ROUND
+        prof = profile(c, b, G, npos)
+        d2 = 2 * (prof.max() - prof)
+        rr = np.hypot(gx - e["x0"], gy - e["y0"])
+        r68, r95 = float(rr[d2 <= t68 * e["phi"]].max()), float(rr[d2 <= t95 * e["phi"]].max())
+        cal.append(dict(event=e["event"], r68=r68, r95=r95, r68_nominal=e["r68"], r95_nominal=e["r95"]))
+        L.append(f"    {e['event']:>12}: r68 {e['r68']:.2f} -> {r68:.2f}, r95 {e['r95']:.2f} -> {r95:.2f}")
     jk = jackknife()
     L.append("\nB. Jackknife of the six real large events (refit with checks left out)")
     L.append(f"  {'event':>12} {'r68':>5} {'max shift (1 out)':>18} {'frac > r68':>10} {'max shift (2 adj)':>18} "
@@ -167,7 +188,7 @@ def main():
     print(txt)
     if not QUICK:
         open(os.path.join(ROOT, "results/willow_calib.txt"), "w").write(txt)
-        json.dump(dict(coverage=res, jackknife=jk), open(os.path.join(ROOT, "results/willow_calib.json"), "w"))
+        json.dump(dict(coverage=res, jackknife=jk, t68=t68, t95=t95, calibrated=cal), open(os.path.join(ROOT, "results/willow_calib.json"), "w"))
 
 
 if __name__ == "__main__":
