@@ -1,9 +1,10 @@
 3x3 d=7 chip, amp 0.1, power footprint lam 6.0 (coord units), onset known (t0=6); 200 circuit-level shots per position; bounds and errors in qubit spacings (RMS radial)
-              position     s* naive CRB sandwich inflation |   RMSE median  bias RMSE/sandw
-          patch centre  0.289      0.58     0.77      1.76 |   1.02   0.75  0.11       1.32
- patch centre (middle)  0.295      0.52     0.73      1.98 |   0.86   0.71  0.03       1.17
-            patch edge  0.301      0.55     0.74      1.76 |   0.88   0.71  0.17       1.20
-                   gap  0.297      0.56     0.82      2.13 |   1.09   0.90  0.10       1.32
-          gap crossing  0.298      0.57     0.85      2.19 |   1.17   0.90  0.14       1.38
-                margin  0.301      1.83     2.68      2.14 |   2.55   2.25  1.12       0.95
+              position     s* naive CRB sandwich inflation |   RMSE median  bias RMSE/sandw | sandw(Ho) RMSE/(Ho)
+          patch centre  0.289      0.58     0.77      1.76 |   1.02   0.75  0.11       1.32 |     0.84      1.22
+ patch centre (middle)  0.295      0.52     0.73      1.98 |   0.86   0.71  0.03       1.17 |     0.79      1.08
+            patch edge  0.301      0.55     0.74      1.76 |   0.88   0.71  0.17       1.20 |     0.83      1.07
+                   gap  0.297      0.56     0.82      2.13 |   1.09   0.90  0.10       1.32 |     0.96      1.13
+          gap crossing  0.298      0.57     0.85      2.19 |   1.17   0.90  0.14       1.38 |     0.91      1.28
+                margin  0.301      1.83     2.68      2.14 |   2.55   2.25  1.12       0.95 |     5.63      0.45
+sandw(Ho): sandwich with the observed mean Hessian under the true distribution instead of the model Fisher information at theta* (robust to misspecification).
 inflation = sandwich variance / naive variance (position block); > 1 means the independent-detector CRB is optimistic. Median radial error of a 2D Gaussian = 0.83 x RMS.

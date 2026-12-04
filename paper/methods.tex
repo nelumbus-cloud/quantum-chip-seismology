@@ -215,8 +215,7 @@ rather than to the truth.  The appropriate bound is the inverse Godambe informat
   \end{aligned}
   \label{eq:sandwich}
 \end{equation}
-where $\ell_m$ is the composite log-likelihood of shot $m$.  We estimate it by simulation
-(\texttt{exp13\_sandwich}).  For each impact position we draw $M=200$ circuit-level shots.  We take
+where $\ell_m$ is the composite log-likelihood of shot $m$.  We estimate it by simulation.  For each impact position we draw $M=200$ circuit-level shots.  We take
 $s^\star$ from the pooled fit with position and $\lambda$ at their true values, and evaluate the
 per-shot scores at $\bm\vartheta^\star$ by central differences; $\bm J$ is their sample covariance.
 For $\bm H$ we use both the model Fisher information~\eqref{eq:fisher} at $\bm\vartheta^\star$ and the
@@ -227,8 +226,10 @@ $\sqrt{\operatorname{tr}\bm V_{\bm r_0}}$, and $\operatorname{tr}\bm V_{\bm r_0}
 locator itself is run on the same shots with the onset free, so the comparison is conservative for
 the locator.  For a two-dimensional Gaussian error, the median radial error is $0.83$ times the RMS
 radial error; we compare RMS with RMS throughout.
-% TODO(numbers): fill in the observed-Hessian factors from results/exp13_sandwich.txt when the
-% 200-shot rerun lands; Results currently quote the model-Fisher version (1.17--1.38x).
+For the five interior positions the observed-Hessian bound is $0.79$--$0.96$ spacings (model
+Fisher: $0.73$--$0.85$), and the achieved RMS error is $1.07$--$1.28$ (model Fisher: $1.17$--$1.38$)
+times the bound. For impacts outside the array the observed Hessian is ill-conditioned, because the
+estimator is pulled inward (bias $1.1$ spacings); there we quote the model-Fisher bound only.
 
 \subsection{Inference across events}
 \label{sec:population}

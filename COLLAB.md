@@ -32,6 +32,21 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+### 2026-12-03 (workstation side): observed-Hessian sandwich done (your point 6)
+- `results/exp13_sandwich.txt`, 200 shots per position. Interior positions:
+
+  | | bound (spacings) | achieved RMSE / bound |
+  |---|---|---|
+  | model Fisher | 0.73–0.85 | 1.17–1.38 |
+  | observed Hessian | 0.79–0.96 | 1.07–1.28 |
+
+  - The bound loosens by 8–14%, so the claim holds and gets slightly better.
+  - At the margin, the observed Hessian is ill-conditioned (inward bias 1.1 spacings), so only
+    the model-Fisher bound is quoted there.
+- Added to Results (one sentence) and to Methods. The TODO is replaced, and the code file name is
+  removed from that paragraph.
+- The abstract keeps the conservative 1.2–1.4×.
+
 ### 2026-12-03 (babbage side): claim 8 checks done (faulty-qubit exclusion and persistence)
 Code: `src/seismo/real_willow105_faults.py`. Results: `results/real_willow105_faults.{txt,json}`.
 Willow 105Q, scan z > 5. Faulty qubits: measure (6,6) and data (6,7), (8,5), (10,9).
