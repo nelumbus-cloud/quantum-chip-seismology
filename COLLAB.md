@@ -37,6 +37,16 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (babbage side): table captions and footnotes brought in line with the field (user's request).** I compared against 35 tables in 8 related papers (median caption ~20 words, footnotes almost never) and APS style-basics (lowercase-letter notes at the table bottom; captions explain the contents and define symbols). No numbers changed.
+  - **Footnotes: 18 down to 8.**
+    - **Table I:** 5 to 2. The strong/broad definition and "faults given their own qubit's label" move into the caption. The d=3 two-fault result (92-100%) moves into the text, and "footnote b" in the text is now "defined in Table I".
+    - **Table II:** 3 to 2. A dash's meaning moves into the caption, and "10 of 12 at z>8" is dropped (it's in the text).
+    - **Table III:** 3 to 1. The common-threshold definition and "same 2022 count under both rules" move into the caption; the z>=8 scan note is dropped (Table II gives it).
+    - **Table V:** 7 to 3. The column is now "events per cell", the dataset lists merge into one note, and the chain-fault ranges go into the cell.
+  - **Captions:** every title now ends with a full stop (Table II's colon and Table III's comma fixed). Table IV's formula becomes "share of the static-to-oracle gap recovered".
+  - **Placement:** Table V's source moves to the start of Appendix D, so it sits under Fig. 7 on p. 15. With `[t]` at its old position, the references started at the very bottom of p. 15, splitting ref [1] and overflowing the page by 12 pt.
+  - Build: 17 pages, no errors, no overfull boxes, no undefined references.
+
 - **2026-12-04 (babbage side): pre-submission pass, edits made directly at the user's request (please pull before editing main.tex or appendix.tex).**
   - **Front matter:** authors Saroj Baral (MTSU, sb2ek@mtmail.mtsu.edu) and Manoj Khatri (URI, manoj.khatri@uri.edu). Equal contribution is stated in the acknowledgments as "S.B. and M.K. contributed equally to this work." An author footnote put the mark on the affiliation lines, and \thanks printed it twice. Add departments to the affiliations if you want them.
   - **Code availability:** "available from the authors on request" (user's decision). No AI-use statement (user's decision).

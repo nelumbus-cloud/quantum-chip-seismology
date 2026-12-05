@@ -413,6 +413,43 @@ comparable to the detrended covariances of the large events.
 
 
 %======================================================================
+\begin{table*}[t]
+\centering
+\caption{\textbf{Simulation and injection settings.} Strength is the peak error probability $A$ of
+Eq.~\eqref{eq:forward}, unless given as a peak phase $\theta_{\max}$ or a fault probability $p$. Log:
+drawn log-uniformly. Null shots: burst-free shots or quiet windows that set the detection threshold.}
+\label{tab:params}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllllrr}
+\toprule
+study & shown in & system & strength & $\lambda$ (spacings) & events per cell & null shots \\
+\midrule
+\multicolumn{7}{l}{\emph{Simulated}} \\
+locator vs precision & Fig.~\ref{fig:accuracy}a & $3\times3$ chip & 0.1 & 3 & 6 positions $\times$ 200 & \\
+array localization & Fig.~\ref{fig:accuracy}b & $3\times3$ chip & 0.03--0.3, log & 3 & 300 & 200 \\
+recurring source & App.~\ref{sec:population} & $3\times3$ chip & 0.03--0.3, log & 3 & 25--400 & 1000 \\
+Cram\'er--Rao scaling & Fig.~\ref{fig:crb} & $d=5$--21; arrays of $d=7$ & 0.01--0.1 & 3 & 60--100 positions & \\
+transport model & Fig.~\ref{fig:robust}a & $3\times3$ chip & 0.03--0.3, log & $\approx3$ & 240 & 1000 \\
+frequency shift & Fig.~\ref{fig:robust}b & $d=29$ chain & $\theta_{\max}=0.25$--$2.5\pi$ & 1.5, 3 & 60 & \\
+footprint scale & Fig.~\ref{fig:robust}c & $3\times3$ chip & $A_0(3/\lambda)^2$$^a$ & 0.75--24 & 150 & 1000 \\
+single-qubit faults & App.~\ref{sec:baselines} & $3\times3$ chip & $p=0.05$, 0.2 & & 100 & 1000 \\
+event-aware decoding & Table~\ref{tab:decode} & $d=7$, 11, 15 & 0.02--0.4, log & 3 & 4000$^b$ & 1000 \\
+mechanism signatures & App.~\ref{sec:mech} & $d=5$, device form & 0.03 per cycle & & 40\,000 & \\
+\addlinespace
+\multicolumn{7}{l}{\emph{Injected into data}} \\
+classifier, patches & Table~\ref{tab:validation} & 2022 and Willow patches$^c$ & 0.02, 0.05, 0.10 & 1.5, 3 & 60 & 200 \\
+classifier, chain & Table~\ref{tab:validation} & simulated $d=29$ chain & $\theta_{\max}$ 0.3--1.5$\pi$, $p\leq0.2$ & 1.5, 3 & 60 & 60 \\
+position regions & Fig.~\ref{fig:hwsupp}a & real $d=29$ shots & matched to real events & 1--3 & 300 & \\
+window check & App.~\ref{sec:rates} & 2022 and Willow patches$^c$ & 0.05, 0.1, 0.2 & 3, 6 & 30 & \\
+\bottomrule
+\end{tabular}
+\par\smallskip{\raggedright\footnotesize
+$^a$$A_0$ from 0.05--0.4, log, so that the deposited energy is fixed.
+$^b$Per amplitude bin, four bins; 1000 per bin at $d=15$.
+$^c$Classifier: 2022 $d=3$, 5 ($T=25$) and the $d=25$ chain ($T=50$); Willow $d=3$, 5, 7 ($T=130$).
+Window check: 2022 $d=5$ ($T=25$) and $d=25$ ($T=50$); Willow $d=5$ ($T=50$, 130, 250) and $d=7$ ($T=130$, 250).\par}
+\end{table*}
+
 \section{Uses of a located event}
 \label{sec:uses}
 
@@ -473,43 +510,4 @@ Detection thresholds sit at a 1\% false-alarm rate on burst-free (null) shots. T
 $\lambda\in\{1.5,3,6\}$ qubit spacings, extended to 0.25--24 for the footprint-scale study.
 Table~\ref{tab:params} lists every study.
 
-\begin{table*}[t]
-\centering
-\caption{\textbf{Simulation and injection settings.} Strength is the peak error probability $A$ of
-Eq.~\eqref{eq:forward}, unless given as a peak phase $\theta_{\max}$ or a fault probability $p$. Log:
-drawn log-uniformly. Null shots: burst-free shots or quiet windows that set the detection threshold.}
-\label{tab:params}
-\footnotesize\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lllllrr}
-\toprule
-study & shown in & system & strength & $\lambda$ (spacings) & events & null shots \\
-\midrule
-\multicolumn{7}{l}{\emph{Simulated}} \\
-locator vs precision & Fig.~\ref{fig:accuracy}a & $3\times3$ chip & 0.1 & 3 & $6\times200$$^a$ & \\
-array localization & Fig.~\ref{fig:accuracy}b & $3\times3$ chip & 0.03--0.3, log & 3 & 300 & 200 \\
-recurring source & App.~\ref{sec:population} & $3\times3$ chip & 0.03--0.3, log & 3 & 25--400 & 1000 \\
-Cram\'er--Rao scaling & Fig.~\ref{fig:crb} & $d=5$--21; arrays of $d=7$ & 0.01--0.1 & 3 & 60--100$^a$ & \\
-transport model & Fig.~\ref{fig:robust}a & $3\times3$ chip & 0.03--0.3, log & $\approx3$ & 240$^b$ & 1000 \\
-frequency shift & Fig.~\ref{fig:robust}b & $d=29$ chain & $\theta_{\max}=0.25$--$2.5\pi$ & 1.5, 3 & 60$^b$ & \\
-footprint scale & Fig.~\ref{fig:robust}c & $3\times3$ chip & $A_0(3/\lambda)^2$$^c$ & 0.75--24 & 150$^b$ & 1000 \\
-single-qubit faults & App.~\ref{sec:baselines} & $3\times3$ chip & $p=0.05$, 0.2 & & 100$^b$ & 1000 \\
-event-aware decoding & Table~\ref{tab:decode} & $d=7$, 11, 15 & 0.02--0.4, log & 3 & 4000$^d$ & 1000 \\
-mechanism signatures & App.~\ref{sec:mech} & $d=5$, device form & 0.03 per cycle & & 40\,000 & \\
-\addlinespace
-\multicolumn{7}{l}{\emph{Injected into data}} \\
-classifier, patches & Table~\ref{tab:validation} & 2022 and Willow patches$^e$ & 0.02, 0.05, 0.10 & 1.5, 3 & 60$^b$ & 200 \\
-classifier, chain & Table~\ref{tab:validation} & simulated $d=29$ chain & $\theta_{\max}=0.3$--$1.5\pi$$^f$ & 1.5, 3 & 60$^b$ & 60 \\
-position regions & Fig.~\ref{fig:hwsupp}a & real $d=29$ shots & matched to real events & 1--3 & 300$^b$ & \\
-window check & App.~\ref{sec:rates} & 2022 and Willow patches$^g$ & 0.05, 0.1, 0.2 & 3, 6 & 30$^b$ & \\
-\bottomrule
-\end{tabular}
-\par\smallskip{\raggedright\footnotesize
-$^a$Fixed or sampled impact positions; 200 shots each in the first row.\\
-$^b$Per cell of the study's grid (variant, $\lambda$, amplitude or class).\\
-$^c$$A_0$ from 0.05--0.4, log, so that the deposited energy is fixed.\\
-$^d$Per amplitude bin, four bins; 1000 per bin at $d=15$.\\
-$^e$2022: $d=3$, 5 ($T=25$) and the $d=25$ chain ($T=50$). Willow: $d=3$, 5, 7 ($T=130$).\\
-$^f$Single faults: measure qubit $p=0.03$--$0.2$, data qubit $p=0.02$--$0.1$.\\
-$^g$2022: $d=5$ ($T=25$) and $d=25$ ($T=50$). Willow: $d=5$ ($T=50$, 130, 250) and $d=7$ ($T=130$, 250).\par}
-\end{table*}
 
