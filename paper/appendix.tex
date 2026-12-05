@@ -86,45 +86,6 @@ only. Injected events skip the count scan, so it does not cover impacts too weak
 distance-3 patches the two neighborhoods of a two-fault event cover all eight checks, so strong
 impacts there receive the two-fault label.
 
-\section{Locating a recurring source}
-\label{sec:population}
-
-The located positions $\{\hat{\bm r}_{0i}\}$ of detected events are modeled as a mixture of a
-uniform background over the substrate area $|\Omega|$ and one isotropic Gaussian hotspot:
-\begin{equation}
-  p(\bm r) = \frac{1-\pi}{|\Omega|} + \pi\,\mathcal{N}(\bm r;\bm\mu,\sigma^2\bm I_2).
-  \label{eq:mixture}
-\end{equation}
-We fit Eq.~\eqref{eq:mixture} by expectation--maximization (EM), initialized at the densest
-cell of an $8\times8$ histogram with $\sigma=4$ and $\pi=0.3$.  The E-step computes
-responsibilities $\rho_i = \pi\mathcal{N}_i/(\pi\mathcal{N}_i+(1-\pi)/|\Omega|)$.  The M-step
-sets $\bm\mu=\sum_i\rho_i\hat{\bm r}_{0i}/\sum_i\rho_i$,
-$\sigma^2=\sum_i\rho_i|\hat{\bm r}_{0i}-\bm\mu|^2/(2\sum_i\rho_i)$ (floored at $\sigma=0.5$) and
-$\pi=\langle\rho_i\rangle$.  The source estimate is $\hat{\bm\mu}$.  This mixture fit ignores
-the position dependence of the detection efficiency and the per-event localization covariance.
-
-\section{Event-aware decoding}
-\label{sec:decoding}
-
-For each shot we decode the logical observable by minimum-weight perfect matching
-(PyMatching~\cite{pymatching}), using three detector error models (DEMs):
-\begin{itemize}
-  \item \emph{static}: the DEM of the burst-free circuit;
-  \item \emph{event-aware}: the DEM of the circuit with the burst of Eq.~\eqref{eq:forward}
-        re-inserted at the impact located from the same shot's syndrome
-        (two-pass decoding: locate $\to$ reweight $\to$ decode);
-  \item \emph{oracle}: the DEM with the true impact, an upper bound.
-\end{itemize}
-The event-aware decoder falls back to static when $\Lambda\le\Lambda^\star$.  The fitted strength
-$\hat s$ is in detector units, so we convert it to a physical amplitude, $\hat A=\kappa\hat s$.
-The factor $\kappa$ is calibrated on separate shots as $\kappa=\operatorname{median}(A/\hat s)$
-over detected impacts inside the decoded patch.  The decoders are compared on the same shots, so
-we use the exact McNemar test.  Let $n_{10}$ ($n_{01}$) count shots that only the static (only
-the event-aware) decoder gets wrong.  Under $H_0$, $n_{10}\sim\mathrm{Bin}(n_{10}+n_{01},\tfrac12)$.
-The confirmation run fixed its primary test in advance: a one-sided test at $\alpha=0.01$, at
-$d=11$ and $A\ge0.05$.  It also reports a paired-bootstrap interval on the relative reduction in
-logical error rate.
-
 \section{Transport forward model}
 \label{sec:pde}
 
@@ -383,6 +344,45 @@ checks against a uniform distribution over the 28 checks. The time profile after
 with a recombination-type decay and with an on/off boxcar, and the model with the higher likelihood is
 kept. Error type is not tested: raw coincidence ratios are diluted by the weaker events' own
 marginal rates and are not comparable to the detrended covariances of the large events.
+
+\section{Event-aware decoding}
+\label{sec:decoding}
+
+For each shot we decode the logical observable by minimum-weight perfect matching
+(PyMatching~\cite{pymatching}), using three detector error models (DEMs):
+\begin{itemize}
+  \item \emph{static}: the DEM of the burst-free circuit;
+  \item \emph{event-aware}: the DEM of the circuit with the burst of Eq.~\eqref{eq:forward}
+        re-inserted at the impact located from the same shot's syndrome
+        (two-pass decoding: locate $\to$ reweight $\to$ decode);
+  \item \emph{oracle}: the DEM with the true impact, an upper bound.
+\end{itemize}
+The event-aware decoder falls back to static when $\Lambda\le\Lambda^\star$.  The fitted strength
+$\hat s$ is in detector units, so we convert it to a physical amplitude, $\hat A=\kappa\hat s$.
+The factor $\kappa$ is calibrated on separate shots as $\kappa=\operatorname{median}(A/\hat s)$
+over detected impacts inside the decoded patch.  The decoders are compared on the same shots, so
+we use the exact McNemar test.  Let $n_{10}$ ($n_{01}$) count shots that only the static (only
+the event-aware) decoder gets wrong.  Under $H_0$, $n_{10}\sim\mathrm{Bin}(n_{10}+n_{01},\tfrac12)$.
+The confirmation run fixed its primary test in advance: a one-sided test at $\alpha=0.01$, at
+$d=11$ and $A\ge0.05$.  It also reports a paired-bootstrap interval on the relative reduction in
+logical error rate.
+
+\section{Locating a recurring source}
+\label{sec:population}
+
+The located positions $\{\hat{\bm r}_{0i}\}$ of detected events are modeled as a mixture of a
+uniform background over the substrate area $|\Omega|$ and one isotropic Gaussian hotspot:
+\begin{equation}
+  p(\bm r) = \frac{1-\pi}{|\Omega|} + \pi\,\mathcal{N}(\bm r;\bm\mu,\sigma^2\bm I_2).
+  \label{eq:mixture}
+\end{equation}
+We fit Eq.~\eqref{eq:mixture} by expectation--maximization (EM), initialized at the densest
+cell of an $8\times8$ histogram with $\sigma=4$ and $\pi=0.3$.  The E-step computes
+responsibilities $\rho_i = \pi\mathcal{N}_i/(\pi\mathcal{N}_i+(1-\pi)/|\Omega|)$.  The M-step
+sets $\bm\mu=\sum_i\rho_i\hat{\bm r}_{0i}/\sum_i\rho_i$,
+$\sigma^2=\sum_i\rho_i|\hat{\bm r}_{0i}-\bm\mu|^2/(2\sum_i\rho_i)$ (floored at $\sigma=0.5$) and
+$\pi=\langle\rho_i\rangle$.  The source estimate is $\hat{\bm\mu}$.  This mixture fit ignores
+the position dependence of the detection efficiency and the per-event localization covariance.
 
 \section{Simulation and injection parameters}
 \label{sec:params}

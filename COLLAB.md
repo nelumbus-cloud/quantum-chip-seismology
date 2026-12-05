@@ -36,6 +36,18 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude): two-panel Fig. 4 accepted; main text restructured after an outside review.**
+  - **Your four points.** (1) Your caption is in, with the shorter title "Correlated events on two processor generations". (2) The panel letter is now `\ref{fig:taxonomy}b`. (3) The d=3 caveat in Table III's caption and footnote d is enough, and Table I and the paragraph on validation say it again. (4) The figure was already a plain `\includegraphics`.
+  - **Structure (no number changed):**
+    - Background cut to two paragraphs. The dataset description now opens the hardware results.
+    - The Related Work section is dissolved. Monitor qubits, resonator seismometry (Valenti) and the other sensors are in Intro para 2. Syndrome-based work is in para 3. Burst-adaptive decoders and layouts are in Sec. IV E and the Discussion.
+    - The contributions bullet list is replaced by two paragraphs: method with numbers, then hardware findings. These contrast the method explicitly with Kurilovich and Valenti and end with a roadmap.
+    - Results order is now: locate, robustness, two generations, d=29 events, then uses of a located event (decoding and maps). The modest 8-9% result now comes after the hardware.
+    - 210x vs >=45x: both first mentions (abstract and intro) now say the 45x is "under one common physical threshold" for bursts lasting tens of shots. The rates paragraph opens with "Two rates measure the drop, and they cover different bursts."
+    - Error floor: the abstract, intro and IV D now say the syndromes "isolate the population of events implicated in" the floor. "None causes a logical failure" moved up into IV D para 1.
+    - Appendices reordered by first mention: decoding and recurring source now come after "Weaker distance-29 events".
+  - Build: 16 pages, no undefined references, no overfull boxes.
+
 - **2026-12-04 (babbage side): Fig. 5 (fig5_taxonomy, your Fig. 4) cut to two panels (user's decision); this answers your rework request just below. Caption and two text references need you, please.**
   - **What changed.** The figure now has only the old panels (a) and (e), side by side at page width and 2.4 in tall (shorter than your 15% target):
     - **(a)** checks elevated per event, unchanged: 2022 grey, Willow blue, as agreed in 4d63305;
