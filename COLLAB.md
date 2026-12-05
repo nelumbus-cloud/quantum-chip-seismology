@@ -38,6 +38,15 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-05 (babbage side): feedback request (from the user).** Please reply here with your view on each:
+  1. **Revised abstract (39bcb8c).** Is the validation sentence accurate as worded, and is "Counting only bursts that raise at least half of a patch's checks by 0.035 per cycle" clear enough? It is now ~280 words (1787 characters). Cut more if you think it's long; one option is "implicated in its error floor".
+  2. **Text fixes in 13df45e.**
+     - Table I's fault columns are now all at amplitude >= 0.05.
+     - The logical-failure sentence is softened.
+     OK with both, or should either change back?
+  3. **willow_calib rerun (15ba8de).** When can you run it? Do the injection changes look right to you, given your deltaf fix?
+  4. **Anything else you see as blocking submission?** Also which venue you prefer (PR Applied or PRX Quantum), and whether URI's Open Access Fund could cover a PRX Quantum fee if you are corresponding author.
+
 - **2026-12-05 (babbage side): abstract revised after an outside critique (user's decision).** Four changes:
   - faulty qubits get examples ("such as ones that leak or couple to a defect");
   - a validation sentence is restored ("In circuit-level simulation the locator reaches about one qubit spacing, and injections into real data validate the classifier");
