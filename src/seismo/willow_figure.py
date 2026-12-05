@@ -44,7 +44,8 @@ def fig_c(c, big):
         pk = e["shot"]
         b = np.mean([_cov(bits(raw[idx.index(s_)])) for s_ in (pk - 3, pk - 2)], 0)
         w = np.array(_cov(B3[t0:t0 + 300])) - b
-        c.scatter([w[0]], [w[1]], s=18, color=C[e["block"][0]], ec="white", lw=0.5, zorder=3)
+        c.scatter([w[0]], [w[1]], s=18, color=C[e["block"][0]], ec="white", lw=0.5, zorder=3,
+                  marker="o" if e["block"][0] == "X" else "s")
     bb = dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85)
     c.text(0.05, 0.72, "measure-qubit dephasing", fontsize=6, color=INK2, va="center", bbox=bb)
     c.text(0.02, -0.38, "+10% data-qubit dephasing", fontsize=6, color=INK2, va="center", bbox=bb)
@@ -96,7 +97,6 @@ def main():
                    lw=0.8 if loc else 1.2, zorder=4)
         ax.annotate(str(k), (u["x0"], u["y0"]), xytext=off[k], textcoords="offset points", fontsize=6.5,
                     color=INK, zorder=5, bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.85))
-    ax.scatter([8.0], [7.5], marker="x", s=18, color=INK, lw=0.8, zorder=4)
     ax.set_aspect("equal"); ax.set_xlim(-1, 12); ax.set_ylim(-0.8, 11); ax.set_xticks([0, 5, 10]); ax.set_yticks([0, 5, 10])
     ax.set_xlabel("chip x (qubit spacings)"); ax.set_ylabel("chip y (qubit spacings)")
     _title(ax, "a  Fitted positions")
@@ -121,7 +121,7 @@ def main():
         a.tick_params(labelsize=6)
         if i % 3: a.set_yticklabels([])
         if i == 3:
-            a.set_ylabel("detection events per cycle"); a.yaxis.set_label_coords(-0.2, 1.12)
+            a.set_ylabel("detection events per cycle, whole chain"); a.yaxis.set_label_coords(-0.2, 1.12)
         if i == 0: fs.panel(a, "b", dx=-26)
         if i == 4: a.set_xlabel("shot relative to the event (≈1 ms each)")
     fig_c(fig.add_subplot(G[1, 0]), big)

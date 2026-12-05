@@ -1,5 +1,5 @@
 A. validation on the simulated Willow d=29 chain (true class -> assigned class)
-        extended: extended 45, chip-wide 11, measure 3, unresolved 1
+        extended: extended 48, chip-wide 8, measure 3, unresolved 1
          measure: measure 56, unresolved 4
             data: data 33, unresolved 27
 

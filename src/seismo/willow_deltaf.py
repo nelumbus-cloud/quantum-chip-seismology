@@ -5,8 +5,10 @@ Physics (Kurilovich et al., PRX 2026): an impact lowers qubit frequencies by
 Measure qubits sit in superposition for T_H = 74 ns between their two Hadamards, so they pick up a
 phase theta = 2 pi df T_H and the measured outcome flips with probability sin^2(theta / 2)
 (Pauli-twirled coherent error; van der Meer et al. 2026 find coherent and stochastic injections
-indistinguishable on hardware). The flip probability WRAPS: it peaks at theta = pi and falls back
-to 0 at 2 pi, so large events have a hollow core ("volcano"). Data qubits dephase over the idle part
+indistinguishable on hardware). The outcome flip probability peaks at theta = pi, but a detector
+compares consecutive outcomes, so its rate sin^2(theta)/2 peaks at theta = pi/2 and vanishes at
+theta = pi: events beyond pi/2 have a dark core in the syndromes. (Until 2026-12-04 the flip was
+capped at 1/2, which saturated the core instead of darkening it.) Data qubits dephase over the idle part
 of the cycle, suppressed by dynamical decoupling by a factor eps (eps = 0: perfect echo, also the
 Z-basis case where data phase errors are invisible; eps > 0: X basis with imperfect DD).
 
@@ -49,6 +51,13 @@ EPS = (0.0, 0.1)
 N_EV = 6 if QUICK else 60
 
 
+def xor(p, q):
+    """Probability that exactly one of two independent flips occurs. NOT capped at 1/2: a phase
+    near pi flips the outcome almost every cycle, which consecutive-cycle detectors do not see
+    (detector rate 2p(1-p) = sin^2(theta)/2 peaks at theta = pi/2 and vanishes at theta = pi)."""
+    return float(p * (1 - q) + q * (1 - p))
+
+
 def circuit(p_meas, p_data):
     """p_meas[t, j], p_data[t, i]: per-round extra flip probabilities (on top of background)."""
     c = stim.Circuit()
@@ -58,13 +67,13 @@ def circuit(p_meas, p_data):
     c.append("R", d + a)
     for t in range(ROUNDS):
         for i in d:
-            c.append("X_ERROR", [i], min(0.5, P_DATA + p_data[t, i]))
+            c.append("X_ERROR", [i], xor(P_DATA, p_data[t, i]))
         for j in range(NS):
             c.append("CX", [d[j], a[j]])
         for j in range(NS):
             c.append("CX", [d[j + 1], a[j]])
         for j in range(NS):
-            c.append("X_ERROR", [a[j]], min(0.5, P_MEAS + p_meas[t, j]))
+            c.append("X_ERROR", [a[j]], xor(P_MEAS, p_meas[t, j]))
         c.append("MR", a)
         for j in range(NS):
             if t == 0:

@@ -93,7 +93,8 @@ a different, local pattern, and a classifier separates it from an impact.
 \includegraphics{fig1_concept.pdf}
 \caption{\textbf{Syndromes as a sensor array.} (a)~Excess detection probability of each check
 after onset, for one simulated impact in the gap between patches of a $3\times3$ chip of distance-7
-surface codes, in a single 20-cycle shot with onset at cycle 8. Star: true impact. Plus sign: position recovered from the
+surface codes, in a single 20-cycle shot with onset at cycle 8, amplitude $0.12$ and footprint 3
+qubit spacings. Star: true impact. Plus sign: position recovered from the
 syndromes alone. (b)~Detection-event rate per cycle of the checks within 4.5 qubit spacings of the
 impact (blue) and of those more than 10 qubit spacings away (gray). Dotted line: onset.}
 \label{fig:concept}
@@ -188,7 +189,8 @@ spacings, and its RMS error of $2.6$ matches the sandwich precision of $2.7$.
 \includegraphics{fig2_accuracy.pdf}
 \caption{\textbf{Localization accuracy on a tiled chip.} (a)~RMS position error of the locator
 (circles), the independent-detector Cram\'er--Rao bound (bars) and the asymptotic sandwich
-precision with the model Fisher information (diamonds), from 200 circuit-level shots per impact position on a $3\times3$ chip of
+precision with the model Fisher information (filled diamonds) and with the observed Hessian (open
+diamonds, omitted outside the array, where it is ill-conditioned), from 200 circuit-level shots per impact position on a $3\times3$ chip of
 distance-7 patches. (b)~Median error of 300 random impacts, by impact region, located from the
 central patch's syndromes alone or from all nine patches jointly. Detection probability at a 1\%
 false-alarm rate rises from 41\% to 94\% on a patch, from 47\% to 95\% in a gap and from 15\% to 83\%
@@ -230,10 +232,11 @@ estimator~\cite{vallero2025} on the same events is $5\times$ worse (Appendix~\re
 Frequency-shift events, the mechanism expected on gap-engineered chips~\cite{kurilovich2026}, are
 located to $0.2$--$0.8$ qubit spacings. On the real layout of the Willow distance-29 repetition code,
 we simulate frequency shifts that dephase the measure qubits during the $74$~ns between their two
-Hadamard gates (Appendix~\ref{sec:deltaf}). The flip probability $\sin^2(\theta/2)$ wraps past a
-phase $\theta=\pi$, so strong events have a hollow core. The locator holds its accuracy up to
-$\theta=1.5\pi$, more than three times the largest phase expected on this device, and degrades only
-for broad footprints far past wrapping (Fig.~\ref{fig:robust}b).
+Hadamard gates (Appendix~\ref{sec:deltaf}). A detector compares two consecutive outcomes, so its rate $\tfrac12\sin^2\phi$ peaks at a phase
+$\phi=\pi/2$ and vanishes at $\phi=\pi$, where the outcome flips every cycle. Strong events
+therefore have a dark core. The locator holds its accuracy up to $\phi=\pi$, twice the largest phase
+expected on this device, and degrades beyond it for broad footprints, whose dark core covers most of
+the chain (Fig.~\ref{fig:robust}b).
 
 Sharp footprints are located best once detected, and broad, chip-wide ones worst, at fixed
 deposited energy (Fig.~\ref{fig:robust}c). Phonon traps~\cite{iaia2022}, which confine footprints,
@@ -249,12 +252,64 @@ fault as extended (Sec.~\ref{sec:taxonomy}).
 impacts from a phonon and quasiparticle transport model, for the likelihood locator (1.33, 1.35 and
 1.26 qubit spacings) and a centroid baseline (6.4--7.4). (b)~Median error against the peak phase per
 cycle of frequency-shift bursts on the Willow distance-29 layout, with data qubits fully decoupled.
-Gray band: the physical range of the device. Dotted line: $\theta=\pi$, beyond which the flip
-probability wraps. (c)~Median error on detected impacts against the true footprint scale at fixed deposited energy.
-Detection probability is 77\% at $\lambda=0.75$, 96--98\% at $\lambda=1.5$--$3$, 59\% at $\lambda=12$
+Gray band: the physical range of the device. Dotted line: $\phi=\pi/2$, beyond which the detector rate
+falls. (c)~Median error on detected impacts against the true footprint scale at fixed deposited energy.
+Peak error probabilities are capped at $0.5$, which binds at the smallest $\lambda$. Detection probability is 77\% at $\lambda=0.75$, 96--98\% at $\lambda=1.5$--$3$, 59\% at $\lambda=12$
 and 21\% at $\lambda=24$ qubit spacings.}
 \label{fig:robust}
 \end{figure*}
+
+\subsection{Uses of a located event}
+\label{sec:payoff}
+
+A located event can go to the decoder or to the operator, and the second gains more. A two-pass
+decoder tests the first use~\cite{suzuki2022q3de,nayak2026}. It locates the burst from the shot's
+own syndromes, rebuilds the detector error model with the fitted footprint and strength, and decodes
+again with minimum-weight perfect matching~\cite{pymatching} (Appendix~\ref{sec:decoding}). Without
+a detected event it keeps the static model. After an exploratory run, we fixed the primary test in
+advance (distance 11, amplitudes $\geq0.05$) and ran it on fresh seeds. It compares the same shots
+under the static model, the event-aware model and an oracle that knows the true impact.
+
+\begin{table}[!tbp]
+\centering
+\caption{\textbf{Event-aware decoding.} Logical error rate of burst-hit shots under the static,
+located-event and true-impact (oracle) models, for amplitudes $\geq0.05$; 12{,}000 shots at $d=7$, 11
+and 3{,}000 at $d=15$. One-sided paired McNemar test. Gap closed: share of the static-to-oracle gap
+recovered.}
+\label{tab:decode}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{logical error rate, \%} & reduction, \% & & gap \\
+\cmidrule(lr){2-4}
+$d$ & static & located & oracle & (95\% CI) & $p$ & closed \\
+\midrule
+7 & 19.78 & 18.22 & 17.82 & 7.9 (4.2--11.4) & $2\times10^{-5}$ & 0.80 \\
+11 & 7.11 & 6.48 & 6.25 & 8.8 (2.9--14.6) & 0.003 & 0.73 \\
+15 & 2.67 & 2.43 & 2.40 & 8.8 ($-15$ to 28) & 0.26 & 0.88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Event-aware decoding lowers the logical error rate of burst-hit shots by 8--9\% at distances 7 and
+11 and recovers 73--80\% of what perfect knowledge of the impact gives (Table~\ref{tab:decode}). At
+distance 15 the effect has the same size, but burst failures are too rare in 3{,}000 shots to be
+significant. In the regime tested, bursts that cover a patch from onset to the end of the shot at distances up
+to 15,
+the ceiling itself is low. Such a burst leaves little for reweighting to exploit, and in our tests a
+location taken from neighboring patches did not raise the ceiling. Within a patch, the located event
+is a modest bonus for decoding.
+
+For the operator, located events accumulate into maps of the chip. In simulation, a $3\times3$ array
+locates a weak recurring source of events in a gap between patches, such as a contamination
+speck, to $0.2$--$0.8$ qubit
+spacings from 25--400 events, where a single patch misses it by $8$--$9$ qubit spacings
+(Appendix~\ref{sec:population}). Tracking is cheap enough to run beside a decoder. The per-check counts cost one addition per
+check per cycle, $4$~$\mu$s per cycle for the 432 checks of a $3\times3$ chip of distance-7 patches
+in unoptimized single-core Python, and far less in compiled code. The full inversion takes about
+two and a half minutes per event, which suits offline diagnosis of events that arrive about hourly
+(Appendix~\ref{sec:baselines}).
+
 
 \subsection{Correlated events on two processor generations}
 \label{sec:taxonomy}
@@ -285,26 +340,25 @@ injected impacts there are labeled two-fault, so rates use distance-$\geq5$ code
 
 \begin{table}[!tbp]
 \centering
-\caption{\textbf{Classifier validation by injection.} Share of injected events per label, on the
-simulated chain or quiet stretches of real runs. Measure, data: faults given their own qubit's label.
-Real-patch impacts: footprint 3 spacings at amplitude $\geq0.05$, or 1.5 at 0.10. Dash: not tested.}
+\caption{\textbf{Classifier validation by injection.} Share of 60 injected events of each kind (top)
+that receive each label (bottom), on the simulated chain or quiet stretches of real runs. Real-patch
+impacts: footprint 3 spacings at amplitude $\geq0.05$, or 1.5 at 0.10. Chain data faults not labeled
+data are unresolved, and distance-3 patches label nearly all impacts two-fault.}
 \label{tab:validation}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcccc}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
- & impact & \multicolumn{3}{c}{single-qubit fault} \\
-\cmidrule(lr){2-2}\cmidrule(lr){3-5}
-code & extended & extended & measure & data \\
+injected & impact & any fault & measure fault & data fault \\
+labeled & extended & extended & measure & data \\
 \midrule
-$d=29$ chain & 56/60$^a$ & 0/120 & 56/60 & 33/60$^b$ \\
+$d=29$ chain & 93\% & 0\% & 93\% & 55\% \\
 Willow $d=5,7$ & 100\% & 0\% & 92--100\% & 95--100\% \\
 2022 $d=5,25$ & 82--100\% & 0\% & 92--100\% & 83--100\% \\
-2022 $d=3$ & 0--3\% & -- & -- & -- \\
+\addlinespace
+Willow $d=3$ & 0--2\% & 0\% & 100\% & 100\% \\
+2022 $d=3$ & 0--3\% & 0\% & 80--100\% & 70--95\% \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\raggedright\footnotesize
-$^a$45 extended and 11 chip-wide.
-$^b$The other 27 are unresolved.\par}
 \end{table}
 
 The two generations look nothing alike (Table~\ref{tab:taxonomy}, Fig.~\ref{fig:taxonomy}a). On the
@@ -323,27 +377,26 @@ dedicated characterization run.
 \begin{table}[!tbp]
 \centering
 \caption{\textbf{Event classes from syndromes alone.} Candidate events per class. The chain and the
-patches use their own rules (Sec.~\ref{sec:classify}), and a dash marks a class the chain rule lacks.
+patches use their own rules and scan thresholds, $z\geq8$ and $z>5$ (Sec.~\ref{sec:classify}), and a
+dash marks a class the chain rule lacks. Distance 3 cannot separate an impact from two faults.
 Extended counts are lower bounds on the noisier 2022 data.}
 \label{tab:taxonomy}
-\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrr}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
- & 2022 & Willow, 105 qubits & Willow, $d=29$ \\
+ & \multicolumn{2}{c}{2022} & \multicolumn{2}{c}{Willow, 105 qubits} & Willow \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}
+ & $d=3$ & $d\geq5$ & $d=3$ & $d\geq5$ & $d=29$ \\
 \midrule
-cycles & $1.1\times10^8$ & $2.4\times10^9$ & $2\times10^{10}$ \\
-scan threshold & $z>5$ & $z>5$ & $z\geq8$ \\
+cycles & $6.8\times10^7$ & $4.2\times10^7$ & $1.5\times10^9$ & $8.5\times10^8$ & $2\times10^{10}$ \\
 \midrule
-extended & 11$^a$ & 0 & 23 (6 large) \\
-measure & 4 & 132 & 9 \\
-data & 4 & 234 & 11 \\
-two-fault & 33$^b$ & 13 & -- \\
-unresolved & 0 & 0 & 5 \\
+extended & 1 & 10 & 0 & 0 & 23 (6 large) \\
+measure & 3 & 1 & 53 & 79 & 9 \\
+data & 3 & 1 & 99 & 135 & 11 \\
+two-fault & 32 & 1 & 0 & 13 & -- \\
+unresolved & 0 & 0 & 0 & 0 & 5 \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\raggedright\footnotesize
-$^a$6 at $d=5$, 4 at $d=25$ and 1 at $d=3$ (not used in rates).
-$^b$Nearly all at $d=3$, where an impact and two faults look alike (Table~\ref{tab:validation}).\par}
 \end{table}
 
 \begin{figure*}[!tbp]
@@ -351,7 +404,7 @@ $^b$Nearly all at $d=3$, where an impact and two faults look alike (Table~\ref{t
 \includegraphics{fig5_taxonomy.pdf}
 \caption{\textbf{Correlated events on two processor generations.} (a)~Share of a patch's checks
 elevated per event, for strong events (scan $z>8$). Bars: medians. 2022: 34, 8 and 4 events at
-$d=3$, 5 and 25. Willow: 81, 32 and 5 at $d=3$, 5 and 7. On 2022 hardware events elevate most or all
+$d=3$, 5 and 25. Willow, 105-qubit chip: 81, 32 and 5 at $d=3$, 5 and 7. On 2022 hardware events elevate most or all
 of a patch, and on Willow they elevate two to four checks whatever the patch size. (b)~Willow
 single-qubit faults pooled over all 14 patches on the 105-qubit chip (Google coordinates rotated by
 $45^\circ$). Marker area $\propto$ events. Teal: measure qubits. Purple: data qubits. Open circles:
@@ -377,38 +430,25 @@ this bound neither confirms nor contradicts the distance-29 rate (Appendix~\ref{
 
 \begin{table}[!tbp]
 \centering
-\caption{\textbf{Extended events across generations.} Codes of distance $\geq5$, with exact
-two-sided 95\% Poisson intervals. The 2022 count is the same under both rules. The 105-qubit row uses
-the common threshold: half of a patch's checks with per-cycle excess $\geq0.035$
-(Appendix~\ref{sec:rates}).}
+\caption{\textbf{Extended events across generations} on codes of distance $\geq5$, with exact
+two-sided 95\% Poisson intervals. The ratios count either every extended event or only events
+above a common threshold, at least half of a patch's checks raised by $\geq0.035$ per cycle
+(Appendix~\ref{sec:rates}). The ten 2022 events pass both.}
 \label{tab:rates}
-\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrr}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
-dataset & cycles & events & per $10^9$ cycles \\
+dataset & counted & cycles & events & per $10^9$ cycles \\
 \midrule
-2022 & $4.2\times10^7$ & 10 & 240 (120--440) \\
-Willow, $d=29$ & $2\times10^{10}$ & 23 & 1.15 (0.73--1.7) \\
-Willow, 105 qubits & $8.5\times10^8$ & 0$^a$ & $<4.3$ \\
+2022 & both & $4.2\times10^7$ & 10 & 240 (120--440) \\
+Willow, $d=29$ & extended & $2\times10^{10}$ & 23 & 1.15 (0.73--1.7) \\
+Willow, 105 qubits & threshold & $8.5\times10^8$ & 0 & $<4.3$ \\
 \midrule
-\multicolumn{3}{l}{2022 vs Willow, $d=29$} & $210\times$ \\
-\multicolumn{3}{l}{2022 vs Willow, 105 qubits (95\% bound)} & $\geq45\times$ \\
+\multicolumn{4}{@{}l}{2022 vs Willow, $d=29$ (extended)} & $210\times$ (88--455) \\
+\multicolumn{4}{@{}l}{2022 vs Willow, 105 qubits (threshold)} & $\geq45\times$ \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\raggedright\footnotesize
-$^a$204 expected at the 2022 rate. At threshold $0.05$ the bound is $18\times$. Per qubit-cycle the
-first ratio is $240\times$.\par}
 \end{table}
-
-The weaker extended events of the distance-29 code behave like impacts. Six of its 23 extended
-events are large ($\geq17\sigma$) and are the subject of the next section. The other 17 are weaker
-($8$--$15\sigma$, about three per hour) and elevate fewer checks, $11$--$32\%$ against
-$32$--$71\%$. Pooled, they behave like the large ones. In 15 of the 16 that have both
-groups of the chip-plane test of Sec.~\ref{sec:hourly}, checks physically near the hottest check
-rise more than distant ones, and all 17 decay rather than switch on and off. Their hottest checks
-fall on 11 different checks, consistent with a uniform spread ($p=0.16$) and unlike a single
-recurring faulty qubit. Their error type is not tested
-individually (Appendix~\ref{sec:weak}, Fig.~\ref{fig:hwsupp}).
 
 \subsection{Rare correlated events in a distance-29 repetition code}
 \label{sec:hourly}
@@ -421,12 +461,12 @@ Events are numbered by significance (1--6: X\_16, X\_38, X\_46, Z\_90, Z\_11, X\
 (Z) mark the memory basis. (a)~Fitted centers on the chip. Filled markers with dashed calibrated
 68\% regions: the three localized events. Open markers: the three the chain cannot localize (68\%
 radius $>7$ qubit spacings). Gray line: the chain, with open circles for data qubits and filled
-circles for measure qubits. Cross: a recurring single data-qubit fault. (b)~Detection events per
-cycle (25-cycle mean) over the shot before, the shot of and the shot after each event. Dotted line:
+circles for measure qubits. (b)~Detection events per cycle summed over the chain (25-cycle mean) over the shot before, the shot of and the shot after each event. Dotted line:
 baseline. Gray bands: time between shots. (c)~Change in detrended covariance per cycle, summed over
 the chain in the 300 cycles after onset and relative to null shots (Appendix~\ref{sec:deltaf}).
 Time-like: each check with itself one cycle later. Space-like: adjacent checks in the same cycle.
-Large dots: real events. Gray: simulated frequency-shift bursts with measure-qubit dephasing only.
+Large markers: real events, circles for the $X$ basis and squares for the $Z$ basis, in which data-qubit
+phase errors are invisible. Gray: simulated frequency-shift bursts with measure-qubit dephasing only.
 Green: with 10\% data-qubit dephasing added. (d)~Excess on checks far along the chain but physically
 close to the hottest check, and on checks far in both senses.}
 \label{fig:hourly}
@@ -494,60 +534,18 @@ readout errors or both.
 
 Measurement errors alone do not flip the repetition code's logical observable. They cause a
 logical failure only when dense enough for the decoder to misread them as data errors, which none of
-the six does in these data. The syndromes add what logical-failure counts cannot: where the events
-occur, how they evolve and which errors they cause.
+the six does in these data. Logical-failure counts therefore see only the rare extreme of this
+population. The syndromes see every event, with where it occurs, how it evolves and which errors it
+causes.
 
-\subsection{Uses of a located event}
-\label{sec:payoff}
-
-A located event can go to the decoder or to the operator, and the second gains more. A two-pass
-decoder tests the first use~\cite{suzuki2022q3de,nayak2026}. It locates the burst from the shot's
-own syndromes, rebuilds the detector error model with the fitted footprint and strength, and decodes
-again with minimum-weight perfect matching~\cite{pymatching} (Appendix~\ref{sec:decoding}). Without
-a detected event it keeps the static model. After an exploratory run, we fixed the primary test in
-advance (distance 11, amplitudes $\geq0.05$) and ran it on fresh seeds. It compares the same shots
-under the static model, the event-aware model and an oracle that knows the true impact.
-
-\begin{table}[!tbp]
-\centering
-\caption{\textbf{Event-aware decoding.} Logical error rate of burst-hit shots under the static,
-located-event and true-impact (oracle) models, for amplitudes $\geq0.05$; 12{,}000 shots at $d=7$, 11
-and 3{,}000 at $d=15$. One-sided paired McNemar test. Gap closed: share of the static-to-oracle gap
-recovered.}
-\label{tab:decode}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{rcccccc}
-\toprule
- & \multicolumn{3}{c}{logical error rate} & reduction, \% & & gap \\
-\cmidrule(lr){2-4}
-$d$ & static & located & oracle & (95\% CI) & $p$ & closed \\
-\midrule
-7 & 0.198 & 0.182 & 0.178 & 7.9 (4.2--11.4) & $2\times10^{-5}$ & 0.80 \\
-11 & 0.071 & 0.065 & 0.063 & 8.8 (2.9--14.6) & 0.003 & 0.73 \\
-15 & 0.027 & 0.024 & 0.024 & 8.8 ($-15$ to 28) & 0.26 & 0.88 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Event-aware decoding lowers the logical error rate of burst-hit shots by 8--9\% at distances 7 and
-11 and recovers 73--80\% of what perfect knowledge of the impact gives (Table~\ref{tab:decode}). At
-distance 15 the effect has the same size, but burst failures are too rare in 3{,}000 shots to be
-significant. In the regime tested, bursts that cover a patch from onset to the end of the shot at distances up
-to 15,
-the ceiling itself is low. Such a burst leaves little for reweighting to exploit, and in our tests a
-location taken from neighboring patches did not raise the ceiling. Within a patch, the located event
-is a modest bonus for decoding.
-
-For the operator, located events accumulate into maps of the chip. In simulation, a $3\times3$ array
-locates a weak recurring source of events in a gap between patches, such as a contamination
-speck, to $0.2$--$0.8$ qubit
-spacings from 25--400 events, where a single patch misses it by $8$--$9$ qubit spacings
-(Appendix~\ref{sec:population}). Tracking is cheap enough to run beside a decoder. The per-check counts cost one addition per
-check per cycle, $4$~$\mu$s per cycle for the 432 checks of a $3\times3$ chip of distance-7 patches
-in unoptimized single-core Python, and far less in compiled code. The full inversion takes about
-two and a half minutes per event, which suits offline diagnosis of events that arrive about hourly
-(Appendix~\ref{sec:baselines}).
-
+The 17 weaker extended events of the distance-29 code behave like the six large ones. They reach
+$8$--$15\sigma$, arrive about three times per hour and elevate fewer checks, $11$--$32\%$ against
+$32$--$71\%$. In 15 of the 16 that have both groups of the chip-plane test, checks physically near
+the hottest check rise more than distant ones, and all 17 decay rather than switch on and off. Their
+hottest checks fall on 11 different checks, consistent with a uniform spread ($p=0.16$) and unlike a
+single recurring faulty qubit (Fig.~\ref{fig:hwsupp}). Their error type is not tested individually
+(Appendix~\ref{sec:weak}). The syndromes thus record about four impact-like events per hour in this
+code.
 
 %======================================================================
 \section{Discussion}

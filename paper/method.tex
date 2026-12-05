@@ -3,11 +3,15 @@
 \label{sec:method}
 \label{sec:methods}
 
-The inversion has four parts. A forward model says how an event raises the error rates of the
-qubits around it. A likelihood turns those error rates into probabilities for the detection events
-of one shot. An estimator maximizes that likelihood for the event's position, onset, strength and
-footprint, and a detection statistic decides whether there is an event at all. A classifier then
-labels each detected event as an impact or a fault of one qubit.
+The method works in three stages, as seismology does when it triggers on a signal, discriminates the
+kind of event and inverts for the epicenter. A scan first flags candidate events. On a running chip it
+is the likelihood ratio of Sec.~\ref{sec:step}, evaluated shot by shot. On the public archives, with
+up to $10^7$ shots, it is a robust $z$-score of the detection-event count per shot, which is far
+cheaper (Appendix~\ref{sec:real}). A classifier then labels each candidate as an impact or a fault of
+one qubit (Sec.~\ref{sec:classify}). A locator finally inverts each impact for its position, onset,
+strength and footprint. The locator rests on a forward model, which says how an event raises the
+error rates of the qubits around it, and on a likelihood, which turns those error rates into
+probabilities for the detection events of one shot.
 
 \subsection{Forward model}
 \label{sec:forward}

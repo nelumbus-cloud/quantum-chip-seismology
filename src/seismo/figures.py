@@ -34,15 +34,19 @@ def fig2():
              "gap": "gap", "gap crossing": "gap crossing", "margin": "outside array"}
     names = [NAMES[r["name"]] for r in rows]
     y = np.arange(len(rows))[::-1]
-    for key, col, lab, mk in (("naive", fs.GREY, "Cramér–Rao bound", "|"), ("sandwich", fs.NEUTRAL, "sandwich precision", "D"),
+    for key, col, lab, mk in (("naive", fs.GREY, "Cramér–Rao bound", "|"), ("sandwich", fs.NEUTRAL, "sandwich, model Fisher", "D"),
                               ("rmse", fs.BLUE, "locator RMSE", "o")):
         a.scatter([r[key] for r in rows], y, color=col, marker=mk, s=14 if mk != "|" else 40, zorder=3, label=lab,
                   lw=0.9 if mk == "|" else 0)
+    obs = [(yy, r["sandwich_obs"]) for yy, r in zip(y, rows) if r["name"] != "margin"]   # ill-conditioned outside
+    a.scatter([v for _, v in obs], [yy for yy, _ in obs], marker="D", s=14, facecolor="white", edgecolor=fs.GREY,
+              lw=0.7, zorder=3, label="sandwich, observed Hessian")
     for yy, r in zip(y, rows):
         a.plot([r["sandwich"], r["rmse"]], [yy, yy], color=GRID, lw=1.0, zorder=1, solid_capstyle="round")
     a.set_yticks(y); a.set_yticklabels(names); a.set_xlabel("RMS position error (qubit spacings)")
     a.set_xlim(0, 3); a.set_ylim(-0.6, len(rows) - 0.4)
-    a.legend(loc="center right", handletextpad=0.2, borderaxespad=0.2, labelspacing=0.3); a.tick_params(axis="y", which="both", left=False, right=False)
+    h, l = a.get_legend_handles_labels(); o = [0, 1, 3, 2]
+    a.legend([h[i] for i in o], [l[i] for i in o], loc="center right", handletextpad=0.2, borderaxespad=0.2, labelspacing=0.3); a.tick_params(axis="y", which="both", left=False, right=False)
     title(a, "a  Error vs precision")
     txt = open(R("exp5_array.txt")).read()
     reg = {m.group(1): tuple(map(float, m.groups()[1:])) for m in re.finditer(
@@ -74,14 +78,20 @@ def fig3():
     title(a, "a  Transport model")
     # b: R13 frequency-shift phase sweep (eps = 0)
     res = json.load(open(R("willow_deltaf.json")))["res"]
+    med_by = {}
     for lam, col, mk in ((1.5, S1, "o"), (3.0, S2, "s")):
         th = sorted({r["theta"] for r in res})
         med = [np.median([r["err"] for r in res if r["theta"] == t and r["lam"] == lam and r["eps"] == 0]) for t in th]
+        med_by[lam] = med
         b.plot(th, med, marker=mk, ms=3, color=col, lw=1.0, label=f"footprint $\\lambda$ = {lam:g}")
-    b.axvline(1.0, color=fs.GREY, lw=0.6, ls=":")
+    b.axvline(0.5, color=fs.GREY, lw=0.6, ls=":")   # detector rate sin^2(phi)/2 peaks at pi/2
     b.axvspan(0, 1.4 / np.pi, color="#ececec", lw=0)
     b.set_xlabel("peak phase per cycle ($\\pi$)"); b.set_ylabel("median error (spacings)"); b.set_ylim(0, 2.2); b.set_yticks([0, 0.5, 1, 1.5, 2])
-    b.text(2.0, 1.85, "$\\lambda=3$", ha="right", va="center", color=fs.BLUE_D)
+    b.text(1.12, 1.45, "$\\lambda=3$", ha="right", va="center", color=fs.BLUE_D)
+    off = [(t, m) for t, m in zip(th, med_by[3.0]) if m > 2.2]          # off-scale points: arrow + value
+    for t, m in off:
+        b.annotate(f"{m:.1f}", xy=(t, 2.2), xytext=(t, 1.95), ha="center", va="top", fontsize=6, color=INK2,
+                   arrowprops=dict(arrowstyle="->", color=S2, lw=0.8))
     b.text(2.45, 0.40, "$\\lambda=1.5$", ha="right", va="top", color=S1)
     b.text(0.22, 2.05, "device", ha="center", va="center", fontsize=6, color=INK2)
     title(b, "b  Frequency-shift bursts")
