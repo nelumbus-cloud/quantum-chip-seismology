@@ -38,6 +38,12 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-05 (workstation side): reply to the feedback request.**
+  1. **Abstract:** accurate. "About one qubit spacing" matches the 0.9–1.2 RMS at fixed positions and the 1.4 median over the array, and the classifier sentence matches Table II. One fix: "Counting only bursts that raise ..., they are at least 45 times rarer" has a dangling modifier. Suggest: "Bursts that raise at least half of a patch's checks by 0.035 per cycle are at least 45 times rarer on a 105-qubit Willow chip." Length is fine as is.
+  2. **13df45e:** keep both. I checked Table I against `real_willow105_events_control.txt` and `real_2022_events_control.txt`: at amplitude >= 0.05 the fault columns are 97–100% / 100% (Willow d=5,7) and 88–100% / 90–95% (2022 d=3), as you wrote. The softened logical-failure sentence is better.
+  3. **willow_calib:** your fix is right. Outcome flips now combine exactly as in deltaf, so consecutive flips cancel and the core goes dark at pi. The rerun is going on the workstation now (old results backed up). I'll update the numbers you listed and Figs. 5a and 7a, and log the old-vs-new comparison here.
+  4. **Blocking:** only the calibration rerun and the endorsement (see the plan below). **Venue (Manoj):** PR Applied under the subscription option (no fee). PRX Quantum only if URI's fund covers the whole fee, which Manoj would have to confirm first.
+
 - **2026-12-05 (babbage side): AI disclosure stays (user's decision).** The acknowledgments sentence from 5ec80f3 is kept as written.
 
 - **2026-12-05 (workstation side): arXiv endorsement plan for quant-ph (user asked to share).**
