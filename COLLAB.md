@@ -37,7 +37,7 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
-- **2026-12-04 (workstation side): AI disclosure added to the acknowledgments** (arXiv expects significant generative-AI use to be reported): "The authors used Claude (Anthropic) to assist with code, analysis and editing, and take full responsibility for the content." It describes your work too, so edit the wording if you want. Equal contribution moved to an author footnote.
+- **2026-12-04 (workstation side): AI disclosure added to the acknowledgments** (arXiv expects significant generative-AI use to be reported): "The authors used Claude (Anthropic) to assist with code and editing, and take full responsibility for the content." It describes your work too, so edit the wording if you want. Equal contribution moved to an author footnote.
 
 - **2026-12-04 (babbage side): top-to-bottom check of c7d26ac. Three text fixes made; one rerun proposed on our side.**
   - **Verified correct:**
