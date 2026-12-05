@@ -1,5 +1,91 @@
 % Appendices: implementation details of the inference and the hardware analysis.
 
+\section{Inference details}
+\label{sec:inference}
+
+\paragraph{Profiling the strength.}
+For fixed $\bm\theta$, $q_k$ is affine in $s$ below the cap, with $\partial q_k/\partial s =
+a_k \equiv (1-2b_k)\,w_k\,g_k$. The score and the observed information are
+\begin{equation}
+  \begin{aligned}
+  \frac{\partial \ell}{\partial s} &= \sum_k a_k\!\left[\frac{e_k}{q_k}-\frac{1-e_k}{1-q_k}\right],\\
+  \frac{\partial^2 \ell}{\partial s^2} &= -\sum_k a_k^2\!\left[\frac{e_k}{q_k^2}+\frac{1-e_k}{(1-q_k)^2}\right] < 0 ,
+  \end{aligned}
+  \label{eq:newton}
+\end{equation}
+so $\ell$ is strictly concave in $s$. Projected Newton steps,
+$s \leftarrow \Pi_{[0,1/2]}\big(s - \ell'/\ell''\big)$ from $s=0.05$, converge in 12--15
+iterations, vectorized over all grid points. In the binomial form of Eq.~\eqref{eq:binom} the same
+steps apply with $e_k\to K_j$ and $1-e_k\to N_j-K_j$.
+
+\paragraph{Search.}
+A coarse pass covers the whole substrate in steps of 2 coordinate units, every onset cycle, and
+footprint lengths $\lambda\in\{3,6,12\}$. A fine pass then uses a $0.5$-unit grid within one coarse
+step of the coarse optimum, the onset within one cycle, and the selected $\lambda$. The array
+experiments use coarse steps of 3 units and 2 cycles, which is about $4\times$ faster. The search
+region extends one patch width beyond a single patch, or to the chip margin for an array. The
+post-onset null term uses the same site averaging as Eq.~\eqref{eq:binom}, so $\Lambda$ stays
+consistent. The same per-site counts also support a streaming implementation, a per-check
+accumulator of post-onset events followed by a matched filter.
+
+\paragraph{Cram\'er--Rao bound.}
+The Fisher information~\eqref{eq:fisher} follows from $\mathrm{Var}\,K_j = N_j q_j(1-q_j)$ and
+$\partial_\vartheta \mathbb{E}K_j = N_j\,\partial_\vartheta q_j$. Gradients are central differences.
+Taking the position block of the inverse profiles out the strength and footprint. The bound uses
+$N_j(t_0)$ at the true onset, so it treats the onset as known.
+
+\paragraph{Sandwich precision.}
+For each impact position we draw $M=200$ circuit-level shots. The pseudo-true strength $s^\star$
+comes from the pooled fit with position and $\lambda$ at their true values, and the per-shot scores
+are central differences at $\bm\vartheta^\star$. Their sample covariance is $\bm J$. The true
+$\lambda$ lies on the search grid and the interior bias is at most $0.17$ qubit spacings, so
+$\bm\vartheta^\star$ is close to the truth inside the array. Outside it the estimator is pulled
+inward. For $\bm H$ we use both the model Fisher information at $\bm\vartheta^\star$ and the mean
+observed Hessian $-\overline{\nabla^2\ell_m}$ over the same shots, which stays valid under
+misspecification. The ratio $\operatorname{tr}\bm V_{\bm r_0}/\operatorname{tr}\bm C_{\bm r_0}$ is
+the variance inflation due to detector correlations. The locator runs on the same shots with the
+onset free, which makes the comparison conservative for the locator. For a two-dimensional Gaussian
+error the median radial error is $0.83$ times the RMS radial error, and we compare RMS with RMS
+throughout. For the five interior positions the observed-Hessian precision is $0.79$--$0.96$
+qubit spacings (model Fisher: $0.73$--$0.85$), and the achieved RMS error is $1.07$--$1.28$ (model
+Fisher: $1.17$--$1.38$) times that precision. This is the asymptotic precision of the estimator,
+not a fundamental limit. Outside the array the observed Hessian is ill-conditioned because of the
+inward bias of $1.1$ qubit spacings, and there we quote the model-Fisher value only.
+
+\section{Classifier rules}
+\label{sec:classrules}
+
+\paragraph{Windows and null.}
+The event window $W$ spans 300 cycles on the chain and 200 shots after onset on patches. On patches
+the empirical null draws 200 random quiet windows per run. On the chain it uses the shot-to-shot
+spread of the rate over quiet shots within $\pm2000$ shots, scaled to the window length. On the
+chain a check must also have $e_j>0.01$ to count as elevated. Both features are computed after
+detrending.
+
+\paragraph{Chains.}
+The \emph{concentration} is the share of the clearly raised excess ($z_j>2$) that $h$ and its
+strongest data-qubit partner carry. An event is single-qubit when the concentration is at least
+$0.6$, or when no check beyond $h$ and that partner is elevated. It is chip-wide when at least 90\%
+of checks are elevated, and extended otherwise.
+
+\paragraph{Patches.}
+The culprit's neighborhood holds the checks within Manhattan distance 2 of a measure qubit, which a
+measure-qubit fault reaches through its entangling gates, or within distance 1 of a data qubit.
+Elevated checks outside it form the residual. An event is single-qubit when the residual has at most
+one check, and two-fault when one further single qubit absorbs a residual of two or more. It is
+extended when at least three residual checks remain unexplained.
+
+\paragraph{Injection control.}
+Injections use a decay of 120 shots and 60 events per cell. A \emph{data-qubit fault} is one
+Bernoulli error per cycle that flips all checks of that qubit together. A \emph{measurement fault}
+is one Bernoulli error per cycle that flips its check in cycles $t$ and $t+1$. An \emph{impact}
+combines both kinds with power-law footprint probabilities around a random center, with
+$\lambda=1.5$ or 3 qubit spacings and peak probability 0.02, 0.05 or 0.10. On the chain the impact
+follows the frequency-shift model of Appendix~\ref{sec:deltaf}. The control tests classification
+only. Injected events skip the count scan, so it does not cover impacts too weak to be found. On
+distance-3 patches the two neighborhoods of a two-fault event cover all eight checks, so strong
+impacts there receive the two-fault label.
+
 \section{Locating a recurring source}
 \label{sec:population}
 
@@ -45,7 +131,7 @@ logical error rate.
 Generating data with Eq.~\eqref{eq:forward} and inverting the same family would be an inverse
 crime.  We therefore also test the unchanged locator on bursts from a transport model on a 2D
 grid ($h=0.5$ units, reflecting edges).  Phonons are treated as quasi-static, since athermal
-phonons spread and down-convert within $\lesssim$ one round.  They obey screened diffusion with
+phonons spread and down-convert within $\lesssim$ one cycle.  They obey screened diffusion with
 spatially varying absorption $\gamma_{\rm abs}(\bm r)$ (trap stripes) and optional anisotropy
 $D_x\neq D_y$:
 \begin{equation}
@@ -55,13 +141,13 @@ $D_x\neq D_y$:
 \end{equation}
 We solve Eq.~\eqref{eq:phonon} by sparse LU factorization; its free-space footprint length is
 $\sqrt{D/\gamma_{\rm esc}}$.  A Rothwarf--Taylor-type equation, integrated explicitly over
-rounds, then evolves the quasiparticle density, starting from $x(\bm r,t_0)=\eta\,u(\bm r)$:
+cycles, then evolves the quasiparticle density, starting from $x(\bm r,t_0)=\eta\,u(\bm r)$:
 \begin{equation}
   \partial_t x = D_{\rm qp}\nabla^2 x - r_{\rm rec}\,x^2 - s_{\rm trap}(\bm r)\,x .
   \label{eq:qp}
 \end{equation}
 Errors are a $Z$-biased Pauli channel, amplitude damping plus dephasing, with $p_q(t)=\min(\tfrac12, c\,x(\bm r_q,t))$.
-After each round, every qubit $q$ receives the Pauli channel
+After each cycle, every qubit $q$ receives the Pauli channel
 \begin{equation}
   (p_X,p_Y,p_Z) = \big(p_q/4,\ p_q/4,\ p_q/2\big),
   \label{eq:t1}
@@ -87,7 +173,7 @@ causing phase rather than energy-relaxation errors~\cite{kurilovich2026}.  We mo
   \frac{\Theta(t-t_0)}{1+(t-t_0)/t_{\rm rec}} ,
   \label{eq:deltaf}
 \end{equation}
-with $t_{\rm rec}=250$ rounds.  In the Willow repetition-code circuit a measure qubit is in
+with $t_{\rm rec}=250$ cycles.  In the Willow repetition-code circuit a measure qubit is in
 superposition for $T_H=74$~ns between its two Hadamards.  It acquires a phase
 $\theta=2\pi\,\delta f\,T_H$, and its outcome flips with probability
 \begin{equation}
@@ -104,13 +190,13 @@ $\varepsilon=0$ is perfect decoupling, and also the $Z$-basis case, where data-q
 invisible.
 
 Events are simulated in Stim on the released coordinates of the distance-29 chain.  Background data
-and measurement flip rates of $0.012$ reproduce the observed detector rate ($0.047$ per round).
+and measurement flip rates of $0.012$ reproduce the observed detector rate ($0.047$ per cycle).
 Epicenters are uniform over the chain's bounding box.  Each event is inverted with the same
-binomial power-law footprint fit used on the real events: per-site counts in the 300 rounds after
+binomial power-law footprint fit used on the real events: per-site counts in the 300 cycles after
 onset, backgrounds from null shots, and a grid over position, $\lambda$ and $s$.  To compare with the
-real events we also compute detrended covariances (31-round moving average removed per check), per
-round and summed over the chain: the \emph{time-like} sum of lag-1 products of each check with itself,
-and the \emph{space-like} sum of same-round products of adjacent checks, each as an excess over
+real events we also compute detrended covariances (31-cycle moving average removed per check), per
+cycle and summed over the chain: the \emph{time-like} sum of lag-1 products of each check with itself,
+and the \emph{space-like} sum of same-cycle products of adjacent checks, each as an excess over
 null shots.  Being sums over checks, they can exceed the range of a single covariance.
 
 \section{Hardware data}
@@ -131,13 +217,13 @@ finds no bursts in any run.  For the event taxonomy we keep all candidates with 
 \paragraph{Chip-plane test.}
 For each distance-29 event, checks at least five positions from the hottest check along the chain
 are split into those within two qubit spacings of it on the chip and those more than four qubit
-spacings away; the test compares their mean excess detection rate in the 300 rounds after onset.
+spacings away; the test compares their mean excess detection rate in the 300 cycles after onset.
 
 \paragraph{Newer-generation data.}
 We use two public Willow-generation datasets from Ref.~\cite{google2024below} (Zenodo record
 13273331, CC~BY~4.0).
 \begin{itemize}
-  \item \emph{105-qubit surface codes:} 14 patches ($d=3$, 5, 7), $X$ and $Z$ bases, 15 round
+  \item \emph{105-qubit surface codes:} 14 patches ($d=3$, 5, 7), $X$ and $Z$ bases, 15 cycle
         counts from 1 to 250, 50\,000 shots each.  That is 420 runs, $2.1\times10^7$ shots and
         $2.4\times10^9$ cycles.  The release does not state that shots are stored in acquisition
         order.  The data do keep temporal structure, which a random order would erase: the lag-1
@@ -149,8 +235,8 @@ We use two public Willow-generation datasets from Ref.~\cite{google2024below} (Z
         per-check counts.  Events are shots whose total count exceeds the block's robust baseline
         by $z\ge8$ (large events: $z\ge17$).
 \end{itemize}
-In the surface-code data the final-round detectors sit at data-qubit coordinates.  All per-check
-statistics therefore use only the measure-qubit checks of bulk rounds.
+In the surface-code data the final-cycle detectors sit at data-qubit coordinates.  All per-check
+statistics therefore use only the measure-qubit checks of bulk cycles.
 
 \paragraph{Position regions on real events.}
 For the six large distance-29 events we profile the binomial footprint likelihood over
@@ -174,10 +260,10 @@ events on the chain coordinates checks that the estimator has no attractor at th
 \label{sec:rates}
 
 \paragraph{Exposure.} Rates are per error-correction cycle and per qubit-cycle. For every run we
-take the number of shots from the size of its detection-event file and the number of rounds and
-qubits from its circuit and metadata, and count shots$\times$rounds cycles and
-shots$\times$rounds$\times$qubits qubit-cycles, with qubits being all data and measure qubits of
-the patch. Runs with fewer than three rounds are excluded because they have no bulk round once
+take the number of shots from the size of its detection-event file and the number of cycles and
+qubits from its circuit and metadata. The run's exposure is the number of shots times the cycles
+per shot, and its qubit-cycle exposure multiplies that by all data and measure qubits of the
+patch. Runs with fewer than three cycles are excluded because they have no bulk cycle once
 the first and last are dropped. Distance-3 patches almost never yield the \emph{extended} label
 (Table~\ref{tab:validation}), so extended rates use distance-$\geq5$ exposure only:
 $4.18\times10^7$ cycles on the 2022 processors (distance 5 and the distance-25 chain) and
@@ -188,7 +274,7 @@ counts are exact two-sided 95\% Poisson intervals.
 \paragraph{Common physical threshold.} The scan statistic is in units of each run's own noise,
 so a fixed $z$ selects weaker events on the quieter background of the newer generation. For a
 comparison on one physical scale, an event is called impact-like at amplitude $a$ if at least
-half of its patch's measure-qubit checks show a per-round excess detection probability $\geq a$
+half of its patch's measure-qubit checks show a per-cycle excess detection probability $\geq a$
 in the 200 shots after onset. A threshold is usable only above both datasets' per-check noise,
 which we take as four times the median per-check null standard deviation of the noisier dataset
 (the rule concerns the median check, and four standard deviations is the classifier's own
@@ -209,7 +295,7 @@ pipeline (scan, onset, window, common rule), give counting efficiencies of $0.90
 Willow 105-qubit data, even if Willow shots had no dead time between them, against $0.94$ on 2022
 data; the bound changes to $44$--$46\times$.  Rates are per error-correction cycle, so they absorb
 any difference in inter-shot dead time between the generations; wall-clock rates are not available
-from the releases.  The 105-qubit windows, fixed in shots with up to 250 rounds per shot, are not
+from the releases.  The 105-qubit windows, fixed in shots with up to 250 cycles per shot, are not
 built for millisecond events: injected impacts lasting about a millisecond are found by the scan but
 never pass the common rule, so these data neither confirm nor contradict the distance-29 rate.
 
@@ -218,27 +304,27 @@ never pass the common rule, so these data neither confirm nor contradict the dis
 
 To decide which error mechanisms the syndromes and raw outcomes can tell apart, we simulate each
 candidate on one qubit of a circuit in the form the device uses. Starting from Stim's rotated
-surface-code memory (distance 5, $Z$ basis, 30 rounds), we place every measure qubit between two
+surface-code memory (distance 5, $Z$ basis, 30 cycles), we place every measure qubit between two
 Hadamards and replace all entangling gates by CZ. The detector error model of the converted
 circuit builds, so its detectors remain deterministic. Background noise is uniform
 ($p=10^{-3}$ depolarizing after gates, measurement and reset flips). One mechanism at a time is
-switched on at rate $Q=0.03$ per round on a central $Z$-type measure qubit, on one of its data
+switched on at rate $Q=0.03$ per cycle on a central $Z$-type measure qubit, on one of its data
 qubits, or on the CZ between them ($4\times10^4$ shots each):
 \begin{itemize}
   \item data $X$, data $Z$, and relaxation-type data errors (amplitude damping plus dephasing);
   \item dephasing of the measure qubit between its Hadamards;
   \item symmetric readout misassignment;
   \item decay during readout ($1\to0$ only);
-  \item measure-qubit leakage (five rounds, read as 1 with probability 0.75);
+  \item measure-qubit leakage (five cycles, read as 1 with probability 0.75);
   \item CZ detuning (Pauli twirl of a conditional-phase error).
 \end{itemize}
 
-Each mechanism's signature is computed from the bulk-round detection events, normalized by the
+Each mechanism's signature is computed from the bulk-cycle detection events, normalized by the
 excess firing of the hottest check:
 \begin{itemize}
   \item the lag-1 self-covariance of that check (time-like, $\approx0.5$ for measurement errors);
-  \item its largest same-round covariance with another check (space-like, data errors);
-  \item the lag-2 self-covariance (memory over two or more rounds);
+  \item its largest same-cycle covariance with another check (space-like, data errors);
+  \item the lag-2 self-covariance (memory over two or more cycles);
   \item the check types raised;
   \item the direction of excess raw-outcome deviations of the measure qubit, from two runs in
         which its stabilizer reads 0 and 1.
@@ -277,12 +363,12 @@ checks weighted by the squared rate.
 
 \paragraph{Single-qubit faults.} To test whether the footprint detector fires on single-qubit
 faults, we inject on one qubit of the $3\times3$ chip either a leakage-like fault (decay over about
-five rounds) or a persistent two-level-system-like fault, at error probability $0.05$ or $0.2$ per
-round (100 shots each), and count the shots in which the generalized likelihood ratio exceeds the
+five cycles) or a persistent two-level-system-like fault, at error probability $0.05$ or $0.2$ per
+cycle (100 shots each), and count the shots in which the generalized likelihood ratio exceeds the
 threshold for a 1\% false-alarm rate: 2--6\%.
 
 \paragraph{Cost.} On a $3\times3$ chip of distance-7 patches (432 checks), updating the per-check
-counts takes $4.2~\mu$s per round on one core in NumPy. The full inversion (position, onset,
+counts takes $4.2~\mu$s per cycle on one core in NumPy. The full inversion (position, onset,
 strength, footprint) takes a median of $2.5$~min per event on one core.
 
 \section{Weaker distance-29 events}
@@ -302,18 +388,18 @@ marginal rates and are not comparable to the detrended covariances of the large 
 \label{sec:params}
 
 All simulations are circuit-level Stim simulations. Unless stated otherwise, background noise is
-uniform with $p_0=10^{-3}$ (depolarizing after gates and before rounds, plus measurement and reset
+uniform with $p_0=10^{-3}$ (depolarizing after gates and before cycles, plus measurement and reset
 flips). Impacts follow Eq.~\eqref{eq:forward} with the power-law footprint, peak error probability
 \emph{amp}, scale $\lambda$, and a decay much longer than a shot (a step). Detection thresholds are
 set at a 1\% false-alarm rate on burst-free (null) shots. The locator searches
 $\lambda\in\{1.5,3,6\}$ spacings unless stated otherwise. A $3\times3$ chip means nine
-distance-7 patches with 2-spacing gaps and a 3-spacing margin, run for 20 rounds.
+distance-7 patches with 2-spacing gaps and a 3-spacing margin, run for 20 cycles.
 Table~\ref{tab:params-sim} lists the simulation studies and Table~\ref{tab:params-inj} the
 injections into real or simulated hardware data.
 
 \begin{table*}[!tbp]
 \centering
-\caption{\textbf{Simulation studies.} Onset $t_0$ is uniform over rounds 2--15 of 20 unless stated otherwise.
+\caption{\textbf{Simulation studies.} Onset $t_0$ is uniform over cycles 2--15 of 20 unless stated otherwise.
 Log-U: log-uniform.}
 \label{tab:params-sim}
 \footnotesize\setlength{\tabcolsep}{3pt}
@@ -324,13 +410,13 @@ study (where) & code & impacts & positions, counts & notes \\
 Precision vs sandwich (Fig.~\ref{fig:accuracy}a) & $3\times3$ chip & amp $0.1$, $\lambda=3$, $t_0=6$ & 6 fixed positions; 200 shots each & $J$ from the score over the shots; $\lambda$ held at its true value \\
 Array localization, baselines (Fig.~\ref{fig:accuracy}b) & $3\times3$ chip & amp Log-U $[0.03,0.3]$, $\lambda=3$ & uniform over the array and margin; 300 impacts, 200 nulls & same events for the loudest-check and centroid baselines \\
 Recurring source (Appendix~\ref{sec:population}) & $3\times3$ chip & as above; 40\% from a source in a gap & source spread $\sigma=1.5$; $N=25$--$400$ events, 5 resamples & \\
-Cram\'er--Rao scaling & single patch $d=5$--21; arrays $1\times1$--$5\times5$ of $d=7$ & amp $0.01$--$0.1$, $\lambda=3$, 10 rounds after onset & uniform; 60--100 positions per point & $p_0=10^{-4}$--$3\times10^{-3}$ \\
+Cram\'er--Rao scaling & single patch $d=5$--21; arrays $1\times1$--$5\times5$ of $d=7$ & amp $0.01$--$0.1$, $\lambda=3$, 10 cycles after onset & uniform; 60--100 positions per point & $p_0=10^{-4}$--$3\times10^{-3}$ \\
 Transport model (Fig.~\ref{fig:robust}a) & $3\times3$ chip & strength Log-U $[0.03,0.3]$; phonon diffusion (footprint $\approx3$), reflecting edges; quasiparticle diffusion, recombination, weak bulk trapping; errors: amplitude damping plus dephasing & uniform; 240 per variant, 1000 nulls & variants: isotropic, absorbing trap stripe in a gap, 3:1 anisotropy; REI centroid: sites with rate $>1/(T+1)$, weighted by rate$^2$ \\
-Frequency shift (Fig.~\ref{fig:robust}b) & Willow $d=29$ chain coordinates; data and measurement flips $0.012$ (detector rate $\approx0.048$) & $\theta_{\max}\in\{0.25,0.5,1,1.5,2.5\}\pi$, $\lambda\in\{1.5,3\}$, recovery 250 rounds, $\varepsilon\in\{0,0.1\}$; 400 rounds, $t_0=50$, fit window 300 & uniform over the chain's bounding box; 60 per cell & \\
+Frequency shift (Fig.~\ref{fig:robust}b) & Willow $d=29$ chain coordinates; data and measurement flips $0.012$ (detector rate $\approx0.048$) & $\theta_{\max}\in\{0.25,0.5,1,1.5,2.5\}\pi$, $\lambda\in\{1.5,3\}$, recovery 250 cycles, $\varepsilon\in\{0,0.1\}$; 400 cycles, $t_0=50$, fit window 300 & uniform over the chain's bounding box; 60 per cell & \\
 Footprint scale (Fig.~\ref{fig:robust}c) & $3\times3$ chip & amp $=A_0(3/\lambda)^2$, $A_0$ Log-U $[0.05,0.4]$; $\lambda=0.75$--24 & uniform; 150 per $\lambda$, 1000 nulls & search grid extended to $\lambda=0.25$--24 \\
-Single-qubit faults (Sec.~\ref{sec:robust}) & $3\times3$ chip & one data qubit, $p\in\{0.05,0.2\}$; leakage-like (decay 5 rounds) or TLS-like (step) & random data qubit; 100 per cell & ``fires'': detection statistic above the 1\% threshold \\
+Single-qubit faults (Sec.~\ref{sec:robust}) & $3\times3$ chip & one data qubit, $p\in\{0.05,0.2\}$; leakage-like (decay 5 cycles) or TLS-like (step) & random data qubit; 100 per cell & ``fires'': detection statistic above the 1\% threshold \\
 Event-aware decoding (Table~\ref{tab:decode}) & single patch $d=7$, 11, 15 & amp bins $[0.02,0.05)$, $[0.05,0.1)$, $[0.1,0.2)$, $[0.2,0.4]$, Log-U within a bin; $\lambda=3$ & uniform over the patch plus $d/2$ on each side; 4000 shots per bin ($d=15$: 1000) & $\kappa$ calibrated per distance on 400 shots ($0.33$, $0.36$, $0.32$); thresholds from 1000 nulls \\
-Mechanism signatures (Appendix~\ref{sec:mech}) & $d=5$ rotated, Google form, 30 rounds & one mechanism at rate $0.03$ per round & central measure qubit, data qubit or CZ; 40\,000 shots each & \\
+Mechanism signatures (Appendix~\ref{sec:mech}) & $d=5$ rotated, Google form, 30 cycles & one mechanism at rate $0.03$ per cycle & central measure qubit, data qubit or CZ; 40\,000 shots each & \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -346,7 +432,7 @@ classification at the injected onset unless stated otherwise.}
 test (where) & data & injected & counts & notes \\
 \midrule
 Classifier, patches (Table~\ref{tab:validation}) & 2022: $d=3$, 5 ($T=25$), $d=25$ chain ($T=50$); Willow: $d=3$, 5, 7 ($T=130$) & impacts: data and measurement errors with power-law footprint, $\lambda\in\{1.5,3\}$, amp $\in\{0.02,0.05,0.10\}$; single data- or measure-qubit faults at the same amp; decay 120 shots & 60 per cell & \\
-Classifier, chain (Table~\ref{tab:validation}) & simulated $d=29$ chain (as the frequency-shift study) & impacts $\theta_{\max}$ U$[0.3,1.5]\pi$, $\lambda\in\{1.5,3\}$; measure fault $p$ U$[0.03,0.2]$; data fault $p$ U$[0.02,0.1]$; window 300 rounds & 60 per class & \\
+Classifier, chain (Table~\ref{tab:validation}) & simulated $d=29$ chain (as the frequency-shift study) & impacts $\theta_{\max}$ U$[0.3,1.5]\pi$, $\lambda\in\{1.5,3\}$; measure fault $p$ U$[0.03,0.2]$; data fault $p$ U$[0.02,0.1]$; window 300 cycles & 60 per class & \\
 Uncertainty calibration (Sec.~\ref{sec:hourly}) & real quiet $d=29$ shots & measurement-type errors, $\lambda\in\{1,1.5,2,3\}$, 1100--3200 excess detections per shot & 300 per variant & variants: exact, per-qubit response spread, 3:1 anisotropy, phase wrapping, all \\
 Window check (Appendix~\ref{sec:rates}) & 2022: $d=5$ ($T=25$), $d=25$ ($T=50$); Willow: $d=5$ ($T=50$, 130, 250), $d=7$ ($T=130$, 250) & impacts, amp $\in\{0.05,0.1,0.2\}$, $\lambda\in\{3,6\}$; decay 140 shots (2022), and on Willow 120, $15\,273/T$ or $\max(1, 909/T)$ shots & 30 per cell & full counting pipeline (scan, onset, window, common rule) \\
 \bottomrule

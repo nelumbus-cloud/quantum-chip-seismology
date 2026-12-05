@@ -16,7 +16,7 @@ R = lambda f: os.path.join(ROOT, "results", f)
 # Shared paper style (figstyle.py): colour by role. BLUE = our estimator / key result, BLUE2 = its
 # second series, RED = ground truth / contrast, NEUTRAL/GREY = baselines and bounds, no grid.
 S1, S2, S3 = fs.BLUE, fs.BLUE2, fs.TEAL
-GREY_ = "#9a9a9a"
+GREY_ = "#8a8a8a"
 INK, INK2, GRID = fs.INK, fs.GREY, fs.NEUTRAL
 fs.use()
 
@@ -29,36 +29,37 @@ def title(ax, t):
 
 def fig2():
     rows = json.load(open(R("exp13_sandwich.json")))["rows"]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.1, 2.2), gridspec_kw=dict(width_ratios=[1.35, 1], wspace=0.55))
+    fig, (a, b) = plt.subplots(2, 1, figsize=(fs.COL, 3.6), gridspec_kw=dict(height_ratios=[1.25, 1], hspace=0.42))
     NAMES = {"patch centre": "corner patch", "patch centre (middle)": "central patch", "patch edge": "patch edge",
              "gap": "gap", "gap crossing": "gap crossing", "margin": "outside array"}
     names = [NAMES[r["name"]] for r in rows]
     y = np.arange(len(rows))[::-1]
-    for key, col, lab, mk in (("naive", fs.NEUTRAL, "Cram\\'er--Rao bound", "|"), ("sandwich", fs.GREY, "sandwich precision", "D"),
+    for key, col, lab, mk in (("naive", fs.GREY, "Cramér–Rao bound", "|"), ("sandwich", fs.NEUTRAL, "sandwich precision", "D"),
                               ("rmse", fs.BLUE, "locator RMSE", "o")):
-        a.scatter([r[key] for r in rows], y, color=col, marker=mk, s=28 if mk != "|" else 80, zorder=3, label=lab,
-                  lw=1.4 if mk == "|" else 0)
+        a.scatter([r[key] for r in rows], y, color=col, marker=mk, s=14 if mk != "|" else 40, zorder=3, label=lab,
+                  lw=0.9 if mk == "|" else 0)
     for yy, r in zip(y, rows):
-        a.plot([r["sandwich"], r["rmse"]], [yy, yy], color=GRID, lw=2.5, zorder=1, solid_capstyle="round")
+        a.plot([r["sandwich"], r["rmse"]], [yy, yy], color=GRID, lw=1.0, zorder=1, solid_capstyle="round")
     a.set_yticks(y); a.set_yticklabels(names); a.set_xlabel("RMS position error (qubit spacings)")
-    a.set_xlim(0, 3); a.legend(loc="upper right", fontsize=7, handletextpad=0.3); a.tick_params(axis="y", length=0)
+    a.set_xlim(0, 3); a.set_ylim(-0.6, len(rows) - 0.4)
+    a.legend(loc="center right", handletextpad=0.2, borderaxespad=0.2, labelspacing=0.3); a.tick_params(axis="y", which="both", left=False, right=False)
     title(a, "a  Error vs precision")
     txt = open(R("exp5_array.txt")).read()
     reg = {m.group(1): tuple(map(float, m.groups()[1:])) for m in re.finditer(
         r"^\s*(patch|gap|margin)\s+\d+\s+\|\s+([\d.]+)\s+([\d.]+)\s+[\d.]+\s+\|\s+([\d.]+)\s+([\d.]+)", txt, re.M)}
     k = ["patch", "gap", "margin"]
     x = np.arange(3)
-    b.bar(x - 0.18, [reg[r][3] for r in k], 0.34, color=fs.NEUTRAL, edgecolor="white", lw=1.0, label="one patch's syndromes")
-    b.bar(x + 0.18, [reg[r][1] for r in k], 0.34, color=S1, edgecolor="white", lw=1.0, label="all nine patches (array)")
-    b.set_xticks(x); b.set_xticklabels(["on a\npatch", "in a gap", "outside\nthe array"])
+    b.bar(x - 0.15, [reg[r][3] for r in k], 0.26, color=fs.NEUTRAL, lw=0, label="one patch's syndromes")
+    b.bar(x + 0.15, [reg[r][1] for r in k], 0.26, color=S1, lw=0, label="all nine patches (array)")
+    b.set_xticks(x); b.set_xticklabels(["on a patch", "in a gap", "outside the array"]); b.tick_params(axis="x", which="both", top=False, bottom=False)
     b.set_ylabel("median error (spacings)"); b.set_ylim(0, 16); b.set_yticks([0, 5, 10, 15])
-    b.legend(["one patch", "all nine patches"], fontsize=6.8, loc="upper left")
+    b.legend(["one patch", "all nine patches"], loc="upper left")
     title(b, "b  One patch vs the whole array")
     fs.save(fig, R("fig2_accuracy"))
 
 
 def fig3():
-    fig, (a, b, c) = plt.subplots(1, 3, figsize=(7.1, 1.95), gridspec_kw=dict(wspace=0.5))
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(fs.PAGE, 1.75), gridspec_kw=dict(wspace=0.38))
     # a: R9 transport model
     txt = open(R("exp11_pde.txt")).read()
     vals = {m.group(1): (float(m.group(2)), float(m.group(3))) for m in
@@ -66,30 +67,30 @@ def fig3():
     lab = {"iso": "uniform", "trap": "traps", "aniso": "anisotropic"}
     x = np.arange(3)
     k = ["iso", "trap", "aniso"]
-    a.bar(x - 0.18, [vals[v][0] for v in k], 0.34, color=S1, edgecolor="white", lw=1.0, label="likelihood locator")
-    a.bar(x + 0.18, [vals[v][1] for v in k], 0.34, color=fs.NEUTRAL, edgecolor="white", lw=1.0, label="centroid (REI-style)")
-    a.set_xticks(x); a.set_xticklabels([lab[v] for v in k]); a.set_ylabel("median error (spacings)")
-    a.legend(["locator", "centroid"], fontsize=6.5, loc="upper left"); a.set_ylim(0, 9.5)
+    a.bar(x - 0.15, [vals[v][0] for v in k], 0.26, color=S1, lw=0, label="likelihood locator")
+    a.bar(x + 0.15, [vals[v][1] for v in k], 0.26, color=fs.NEUTRAL, lw=0, label="centroid (REI-style)")
+    a.set_xticks(x); a.set_xticklabels([lab[v] for v in k]); a.set_ylabel("median error (spacings)"); a.tick_params(axis="x", which="both", top=False, bottom=False)
+    a.legend(["locator", "centroid"], loc="upper left"); a.set_ylim(0, 9.5)
     title(a, "a  Transport model")
     # b: R13 frequency-shift phase sweep (eps = 0)
     res = json.load(open(R("willow_deltaf.json")))["res"]
     for lam, col, mk in ((1.5, S1, "o"), (3.0, S2, "s")):
         th = sorted({r["theta"] for r in res})
         med = [np.median([r["err"] for r in res if r["theta"] == t and r["lam"] == lam and r["eps"] == 0]) for t in th]
-        b.plot(th, med, marker=mk, ms=4, color=col, lw=1.6, label=f"footprint $\\lambda$ = {lam:g}")
-    b.axvline(1.0, color=fs.NEUTRAL, lw=0.8, ls=":")
-    b.axvspan(0, 1.4 / np.pi, color="#EEEEEE", lw=0)
+        b.plot(th, med, marker=mk, ms=3, color=col, lw=1.0, label=f"footprint $\\lambda$ = {lam:g}")
+    b.axvline(1.0, color=fs.GREY, lw=0.6, ls=":")
+    b.axvspan(0, 1.4 / np.pi, color="#ececec", lw=0)
     b.set_xlabel("peak phase per cycle ($\\pi$)"); b.set_ylabel("median error (spacings)"); b.set_ylim(0, 2.2); b.set_yticks([0, 0.5, 1, 1.5, 2])
-    b.text(2.0, 1.85, "$\\lambda=3$", ha="right", va="center", fontsize=7.5, color=S2)
-    b.text(2.45, 0.40, "$\\lambda=1.5$", ha="right", va="top", fontsize=7.5, color=S1)
-    b.text(0.22, 2.05, "device", ha="center", va="center", fontsize=6.8, color=INK2)
+    b.text(2.0, 1.85, "$\\lambda=3$", ha="right", va="center", color=fs.BLUE_D)
+    b.text(2.45, 0.40, "$\\lambda=1.5$", ha="right", va="top", color=S1)
+    b.text(0.22, 2.05, "device", ha="center", va="center", fontsize=6, color=INK2)
     title(b, "b  Frequency-shift bursts")
     # c: R10 footprint scale
     txt = open(R("exp12_scale_faults.txt")).read()
     rows = [tuple(map(float, m.groups())) for m in re.finditer(r"^\s+[\d.]+\s+([\d.]+)\s+\d+\s+([\d.]+)\s+([\d.]+)", txt, re.M)]
     lam_sp, pdet, err = zip(*rows)
-    c.plot(lam_sp, err, marker="o", ms=4, color=S1, lw=1.6, label="median error (spacings)")
-    c.set_xscale("log"); c.set_xticks(lam_sp); c.set_xticklabels(["0.75" if v < 0.8 else f"{v:g}" for v in lam_sp])
+    c.plot(lam_sp, err, marker="o", ms=3, color=S1, lw=1.0, label="median error (spacings)")
+    c.set_xscale("log"); c.set_xticks(lam_sp); c.set_xticklabels(["0.75" if v < 0.9 else f"{v:g}" for v in lam_sp])
     c.set_xlabel("footprint $\\lambda$ (spacings)"); c.set_yticks([0, 5, 10]); c.set_ylabel("median error (spacings)"); c.set_ylim(0, 10)
     c.minorticks_off()
     title(c, "c  Footprint scale")
@@ -112,21 +113,20 @@ def fig1():
     cnt = np.bincount(loc.site_of[post], weights=ev[post], minlength=len(loc.sites))
     exp_ = np.bincount(loc.site_of[post], weights=c["B"][post], minlength=len(loc.sites))
     rate = (cnt - exp_) / np.maximum(npost, 1)
-    fig = plt.figure(figsize=(7.1, 2.45))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.35], wspace=0.22)
+    fig = plt.figure(figsize=(fs.PAGE, 2.15))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 2.6], wspace=0.1)
     a = fig.add_subplot(gs[0])
     for ox, oy in chip.offsets:
-        a.add_patch(Rectangle((ox - 0.5, oy - 0.5), 2 * chip.d + 1, 2 * chip.d + 1, fc="none", ec=fs.NEUTRAL, lw=0.6))
+        a.add_patch(Rectangle((ox - 0.5, oy - 0.5), 2 * chip.d + 1, 2 * chip.d + 1, fc="none", ec=fs.NEUTRAL, lw=0.5))
     sc = a.scatter(loc.sites[:, 0], loc.sites[:, 1], c=np.clip(rate, 0, None), cmap="Blues", vmin=0, vmax=0.25,
-                   s=9, marker="s", lw=0)
-    a.scatter([imp.x0], [imp.y0], marker="*", s=110, color=fs.ORANGE, ec="white", lw=0.6, zorder=4)
-    a.scatter([f.x0], [f.y0], marker="+", s=80, color=INK, lw=1.4, zorder=5)
+                   s=6, marker="s", lw=0)
+    a.scatter([imp.x0], [imp.y0], marker="*", s=70, color=fs.ORANGE, ec="white", lw=0.5, zorder=4)
+    a.scatter([f.x0], [f.y0], marker="+", s=55, color=INK, lw=1.0, zorder=5)
     a.set_aspect("equal"); a.set_xlim(chip.lo + 4, chip.hi - 4); a.set_ylim(chip.lo + 4, chip.hi - 4)
-    a.set_xticks([]); a.set_yticks([])
-    for sp in a.spines.values(): sp.set_visible(False)
+    a.set_xticks([]); a.set_yticks([]); fs.open_axes(a)
     cax = a.inset_axes([0.2, -0.07, 0.6, 0.035])
     cb = fig.colorbar(sc, cax=cax, orientation="horizontal", ticks=[0, 0.1, 0.2])
-    cb.set_label("excess detection probability", fontsize=7); cb.ax.tick_params(labelsize=6.5); cb.outline.set_visible(False)
+    cb.set_label("excess detection probability", fontsize=6.5, labelpad=1.5); cb.ax.tick_params(labelsize=6, length=1.5, top=False, direction="out"); cb.outline.set_linewidth(0.4)
     title(a, "a  One impact on a tiled chip")
     b = fig.add_subplot(gs[1])
     d_ = np.hypot(loc.sites[:, 0] - imp.x0, loc.sites[:, 1] - imp.y0) / 2
@@ -134,12 +134,12 @@ def fig1():
     for (lo_, hi_), col, lab in (((0, 4.5), S1, "near"), ((10, 99), fs.NEUTRAL, "far")):
         sel = (d_[loc.site_of] >= lo_) & (d_[loc.site_of] < hi_)
         r = [ev[sel & (loc.t == t)].mean() for t in range(T)]
-        b.plot(range(T), r, color=col, lw=1.6, marker="o", ms=2.5, label=lab)
-    b.axvline(imp.t0 - 0.5, color=INK2, lw=0.8, ls=":")
-    b.text(imp.t0 - 0.2, 0.97, "onset", transform=b.get_xaxis_transform(), fontsize=7, color=INK2, va="top")
-    b.set_xlabel("QEC round"); b.set_ylabel("detection-event rate"); b.set_xlim(-0.5, T - 0.5); b.set_xticks([0, 5, 10, 15, 20]); b.set_ylim(0, 0.42)
-    b.text(0.02, 0.92, "near the impact", transform=b.transAxes, fontsize=7.5, color=S1, va="top")
-    b.text(0.02, 0.82, "far from it", transform=b.transAxes, fontsize=7.5, color=GREY_, va="top")
+        b.plot(range(T), r, color=col, lw=1.0, marker="o", ms=2.2, label=lab)
+    b.axvline(imp.t0 - 0.5, color=INK2, lw=0.6, ls=":")
+    b.text(imp.t0 - 0.2, 0.97, "onset", transform=b.get_xaxis_transform(), color=INK2, va="top")
+    b.set_xlabel("QEC cycle"); b.set_ylabel("detection-event rate per cycle"); b.set_xlim(-0.5, T - 0.5); b.set_xticks([0, 5, 10, 15, 20]); b.set_ylim(0, 0.42)
+    b.text(0.03, 0.93, "near the impact", transform=b.transAxes, color=S1, va="top")
+    b.text(0.03, 0.83, "far from it", transform=b.transAxes, color=GREY_, va="top")
     title(b, "b  Nearby checks switch on at onset")
     fs.save(fig, R("fig1_concept"))
     print("fig1: true", (imp.x0, imp.y0), "fit", (f.x0, f.y0), "t0", f.t0)

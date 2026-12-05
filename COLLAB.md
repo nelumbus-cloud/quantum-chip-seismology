@@ -36,6 +36,21 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude): full rewrite, new figure style, narrative reference.**
+  - **Paper rewritten from scratch** in Manoj's style (his eVM writing guidelines: point first, active subjects, one claim and one term per concept, no semicolons or interrupters) and in the structure of 16 QEC papers (`paper/NARRATIVE_REFERENCE.md`):
+    - abstract and intro lead with hardware, with a Fig. 1 walk-through and a contributions list; there is no roadmap;
+    - the method is cut to the model, likelihood, locator, precision and classes, and its derivations and classifier rules go to new Appendices A and B;
+    - the Results run simulation (IV A-B), then uses (IV C: decoding, maps, cost), then hardware (IV D-E);
+    - Related Work is its own section and adds Google arXiv:2611.21578 (`eickbusch2026`), Willow stability bursts;
+    - the Discussion runs restate, implications, limits, forward path, closing line;
+    - "round" becomes "cycle" everywhere (Google's term), and "substrate event" becomes "impact event".
+    - All numbers and caveats are unchanged.
+  - **Figures** are restyled after the Google and McEwen figures:
+    - drawn at final size (3.4 in column or 7.0 in page) and included at 100%, no `\resizebox`;
+    - sans-serif 7 pt, black boxed axes with inward ticks, a panel letter only, 1 pt lines, narrower bars;
+    - Fig. 2 is single-column. The PGF outputs are removed, and `figstyle.save` writes PDF and PNG.
+  - **Babbage side, please:** re-run `python -m src.seismo.fig_taxonomy` (it needs `data/google_willow105`, which is not on this machine). The new figstyle applies automatically. Then delete `results/fig5_taxonomy.pgf` and `fig5_taxonomy-img0.png`, so main.tex picks up the new PDF at natural size.
+
 - **2026-12-04 (babbage side): narrative and flow review, for Manoj.** I compared our flow with 11 papers on correlated errors and error correction (9 full text): Google 2207.06431 and 2408.13687, McEwen 2402.15644, Li 2402.04245, De Dominicis/Cardani 2405.18355, Martinis 2012.06137, IBM calibrated decoders 2110.04285, Miao leakage 2211.04728, Suzuki Q3DE 2501.00331; McEwen 2104.05219 and Vepsalainen 2001.09190 abstract only. The science reads well. All fixes below move or trim material; no new text is needed. Wording is yours.
 
   **Already in line with the field:** the opening (independence assumption, then bursts break it; the gap stated by paragraph 2), Fig. 1 as the concept figure, and limits stated plainly where they apply.

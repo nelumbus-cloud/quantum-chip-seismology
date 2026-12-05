@@ -6,7 +6,7 @@
 %Control: page (0) single
 %Control: year (1) truncated
 %Control: production of eprint (0) enabled
-\begin{thebibliography}{40}%
+\begin{thebibliography}{41}%
 \makeatletter
 \providecommand \@ifxundefined [1]{%
  \@ifx{#1\undefined}
@@ -50,6 +50,21 @@
 \providecommand \BibitemShut  [1]{\csname bibitem#1\endcsname}%
 \let\auto@bib@innerbib\@empty
 %</preamble>
+\bibitem [{\citenamefont {{Google Quantum AI}}(2023)}]{google2023suppressing}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Google Quantum AI}}},\
+  }\bibfield  {title} {\bibinfo {title} {Suppressing quantum errors by scaling
+  a surface code logical qubit},\ }\href@noop {} {\bibfield  {journal}
+  {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {614}},\ \bibinfo
+  {pages} {676} (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {{Google Quantum AI and
+  collaborators}}(2025)}]{google2024below}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Google Quantum AI and
+  collaborators}}},\ }\bibfield  {title} {\bibinfo {title} {Quantum error
+  correction below the surface code threshold},\ }\href@noop {} {\bibfield
+  {journal} {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {638}},\
+  \bibinfo {pages} {920} (\bibinfo {year} {2025})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {McEwen}\ \emph {et~al.}(2022)\citenamefont {McEwen}
   \emph {et~al.}}]{mcewen2022}%
   \BibitemOpen
@@ -86,13 +101,13 @@
   {\bibinfo  {journal} {Nat. Phys.}\ }\textbf {\bibinfo {volume} {19}},\
   \bibinfo {pages} {1780} (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {{Google Quantum AI and
-  collaborators}}(2025)}]{google2024below}%
+  collaborators}}(2026)}]{eickbusch2026}%
   \BibitemOpen
   \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Google Quantum AI and
-  collaborators}}},\ }\bibfield  {title} {\bibinfo {title} {Quantum error
-  correction below the surface code threshold},\ }\href@noop {} {\bibfield
-  {journal} {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {638}},\
-  \bibinfo {pages} {920} (\bibinfo {year} {2025})}\BibitemShut {NoStop}%
+  collaborators}}},\ }\bibfield  {title} {\bibinfo {title} {Resolving and
+  suppressing temporally correlated noise in quantum error correction},\
+  }\href@noop {} {\bibfield  {journal} {\bibinfo  {journal} {arXiv:2611.21578}\
+  } (\bibinfo {year} {2026})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Kurilovich}\ \emph {et~al.}(2026)\citenamefont
   {Kurilovich} \emph {et~al.}}]{kurilovich2026}%
   \BibitemOpen
@@ -146,6 +161,15 @@
   detector error models on {Google's} {Willow}}} (\bibinfo {year} {2025}),\
   \Eprint {https://arxiv.org/abs/2512.10814} {arXiv:2512.10814} \BibitemShut
   {NoStop}%
+\bibitem [{\citenamefont {Suzuki}\ \emph {et~al.}(2022)\citenamefont {Suzuki}
+  \emph {et~al.}}]{suzuki2022q3de}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {Y.}~\bibnamefont
+  {Suzuki}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title} {{Q3DE}: A
+  fault-tolerant quantum computer architecture for multi-bit burst errors by
+  cosmic rays},\ }in\ \href@noop {} {\emph {\bibinfo {booktitle} {2022 55th
+  IEEE/ACM International Symposium on Microarchitecture (MICRO)}}}\ (\bibinfo
+  {year} {2022})\ pp.\ \bibinfo {pages} {1110--1125}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Nayak}\ \emph {et~al.}(2026)\citenamefont {Nayak}
   \emph {et~al.}}]{nayak2026}%
   \BibitemOpen
@@ -155,13 +179,6 @@
   \href@noop {} {\emph {\bibinfo {booktitle} {2026 IEEE International Symposium
   on Information Theory (ISIT)}}}\ (\bibinfo {year} {2026})\ \Eprint
   {https://arxiv.org/abs/2603.18231} {arXiv:2603.18231} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {{Google Quantum AI}}(2023)}]{google2023suppressing}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Google Quantum AI}}},\
-  }\bibfield  {title} {\bibinfo {title} {Suppressing quantum errors by scaling
-  a surface code logical qubit},\ }\href@noop {} {\bibfield  {journal}
-  {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {614}},\ \bibinfo
-  {pages} {676} (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Higgott}\ and\ \citenamefont
   {Gidney}(2025)}]{pymatching}%
   \BibitemOpen
@@ -208,6 +225,36 @@
   }\href@noop {} {\bibfield  {journal} {\bibinfo  {journal} {Nat. Commun.}\
   }\textbf {\bibinfo {volume} {13}},\ \bibinfo {pages} {6425} (\bibinfo {year}
   {2022})}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Gidney}(2021)}]{stim}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {C.}~\bibnamefont
+  {Gidney}},\ }\bibfield  {title} {\bibinfo {title} {Stim: a fast stabilizer
+  circuit simulator},\ }\href@noop {} {\bibfield  {journal} {\bibinfo
+  {journal} {Quantum}\ }\textbf {\bibinfo {volume} {5}},\ \bibinfo {pages}
+  {497} (\bibinfo {year} {2021})}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Kelsey}\ \emph {et~al.}(2023)\citenamefont {Kelsey}
+  \emph {et~al.}}]{g4cmp}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {M.~H.}\ \bibnamefont
+  {Kelsey}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title} {{G4CMP}:
+  Condensed matter physics simulation using the {Geant4} toolkit},\ }\href@noop
+  {} {\bibfield  {journal} {\bibinfo  {journal} {Nucl. Instrum. Methods Phys.
+  Res. A}\ }\textbf {\bibinfo {volume} {1055}},\ \bibinfo {pages} {168473}
+  (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Vallero}\ \emph
+  {et~al.}(2026{\natexlab{a}})\citenamefont {Vallero}, \citenamefont
+  {Casagranda}, \citenamefont {Vella},\ and\ \citenamefont
+  {Rech}}]{vallero2025}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {M.}~\bibnamefont
+  {Vallero}}, \bibinfo {author} {\bibfnamefont {G.}~\bibnamefont {Casagranda}},
+  \bibinfo {author} {\bibfnamefont {F.}~\bibnamefont {Vella}},\ and\ \bibinfo
+  {author} {\bibfnamefont {P.}~\bibnamefont {Rech}},\ }\bibfield  {title}
+  {\bibinfo {title} {Radiation-induced fault detection in superconducting
+  quantum devices},\ }\href@noop {} {\bibfield  {journal} {\bibinfo  {journal}
+  {Adv. Quantum Technol.}\ }\textbf {\bibinfo {volume} {9}},\ \bibinfo {pages}
+  {e00469} (\bibinfo {year} {2026}{\natexlab{a}})},\ \Eprint
+  {https://arxiv.org/abs/2506.16834} {arXiv:2506.16834} \BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Combes}\ \emph {et~al.}(2014)\citenamefont {Combes},
   \citenamefont {Ferrie}, \citenamefont {Cesare}, \citenamefont {Tiersch},
   \citenamefont {Milburn}, \citenamefont {Briegel},\ and\ \citenamefont
@@ -294,15 +341,6 @@
   compatibility provides information beyond the logical gap under drifting and
   correlated quantum noise}} (\bibinfo {year} {2026}),\ \Eprint
   {https://arxiv.org/abs/2609.29018} {arXiv:2609.29018} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Suzuki}\ \emph {et~al.}(2022)\citenamefont {Suzuki}
-  \emph {et~al.}}]{suzuki2022q3de}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {Y.}~\bibnamefont
-  {Suzuki}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title} {{Q3DE}: A
-  fault-tolerant quantum computer architecture for multi-bit burst errors by
-  cosmic rays},\ }in\ \href@noop {} {\emph {\bibinfo {booktitle} {2022 55th
-  IEEE/ACM International Symposium on Microarchitecture (MICRO)}}}\ (\bibinfo
-  {year} {2022})\ pp.\ \bibinfo {pages} {1110--1125}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Bausch}\ \emph {et~al.}(2024)\citenamefont {Bausch}
   \emph {et~al.}}]{bausch2024}%
   \BibitemOpen
@@ -313,7 +351,7 @@
   {volume} {635}},\ \bibinfo {pages} {834} (\bibinfo {year}
   {2024})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Vallero}\ \emph
-  {et~al.}(2026{\natexlab{a}})\citenamefont {Vallero}, \citenamefont
+  {et~al.}(2026{\natexlab{b}})\citenamefont {Vallero}, \citenamefont
   {Casagranda}, \citenamefont {Vella},\ and\ \citenamefont
   {Rech}}]{tetrisq2026}%
   \BibitemOpen
@@ -322,7 +360,7 @@
   \bibinfo {author} {\bibfnamefont {F.}~\bibnamefont {Vella}},\ and\ \bibinfo
   {author} {\bibfnamefont {P.}~\bibnamefont {Rech}},\ }\href@noop {} {\bibinfo
   {title} {{TETRIS-Q}: Tiling-based effective transient-fault reduction on
-  interleaved superconducting qubits}} (\bibinfo {year} {2026}{\natexlab{a}}),\
+  interleaved superconducting qubits}} (\bibinfo {year} {2026}{\natexlab{b}}),\
   \Eprint {https://arxiv.org/abs/2609.05226} {arXiv:2609.05226} \BibitemShut
   {NoStop}%
 \bibitem [{\citenamefont {Baity}\ \emph {et~al.}(2026)\citenamefont {Baity}
@@ -411,36 +449,6 @@
   {High-temporal-resolution measurements of the impacts of ionizing radiation
   on superconducting qubits}} (\bibinfo {year} {2026}),\ \Eprint
   {https://arxiv.org/abs/2602.23544} {arXiv:2602.23544} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Gidney}(2021)}]{stim}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {C.}~\bibnamefont
-  {Gidney}},\ }\bibfield  {title} {\bibinfo {title} {Stim: a fast stabilizer
-  circuit simulator},\ }\href@noop {} {\bibfield  {journal} {\bibinfo
-  {journal} {Quantum}\ }\textbf {\bibinfo {volume} {5}},\ \bibinfo {pages}
-  {497} (\bibinfo {year} {2021})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Kelsey}\ \emph {et~al.}(2023)\citenamefont {Kelsey}
-  \emph {et~al.}}]{g4cmp}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {M.~H.}\ \bibnamefont
-  {Kelsey}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title} {{G4CMP}:
-  Condensed matter physics simulation using the {Geant4} toolkit},\ }\href@noop
-  {} {\bibfield  {journal} {\bibinfo  {journal} {Nucl. Instrum. Methods Phys.
-  Res. A}\ }\textbf {\bibinfo {volume} {1055}},\ \bibinfo {pages} {168473}
-  (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Vallero}\ \emph
-  {et~al.}(2026{\natexlab{b}})\citenamefont {Vallero}, \citenamefont
-  {Casagranda}, \citenamefont {Vella},\ and\ \citenamefont
-  {Rech}}]{vallero2025}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {M.}~\bibnamefont
-  {Vallero}}, \bibinfo {author} {\bibfnamefont {G.}~\bibnamefont {Casagranda}},
-  \bibinfo {author} {\bibfnamefont {F.}~\bibnamefont {Vella}},\ and\ \bibinfo
-  {author} {\bibfnamefont {P.}~\bibnamefont {Rech}},\ }\bibfield  {title}
-  {\bibinfo {title} {Radiation-induced fault detection in superconducting
-  quantum devices},\ }\href@noop {} {\bibfield  {journal} {\bibinfo  {journal}
-  {Adv. Quantum Technol.}\ }\textbf {\bibinfo {volume} {9}},\ \bibinfo {pages}
-  {e00469} (\bibinfo {year} {2026}{\natexlab{b}})},\ \Eprint
-  {https://arxiv.org/abs/2506.16834} {arXiv:2506.16834} \BibitemShut {NoStop}%
 \bibitem [{\citenamefont {McJunkin}\ \emph {et~al.}(2026)\citenamefont
   {McJunkin} \emph {et~al.}}]{mcjunkin2026}%
   \BibitemOpen

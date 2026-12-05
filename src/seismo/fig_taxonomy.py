@@ -124,7 +124,7 @@ def main():
     e22 = json.load(open(R("real_2022_events.json")))["events"]
     e24 = json.load(open(R("real_willow105_events.json")))["events"]
     d29 = json.load(open(R("taxonomy_willow_d29.json")))["events"]
-    fig = plt.figure(figsize=(7.1, 4.0))
+    fig = plt.figure(figsize=(fs.PAGE, 3.9))
     gs = fig.add_gridspec(2, 6, height_ratios=[1, 1.15], hspace=0.78, wspace=0.6)
     a = fig.add_subplot(gs[0, :3]); b = fig.add_subplot(gs[0, 3:])
     c = fig.add_subplot(gs[1, :2]); d = fig.add_subplot(gs[1, 2:4]); e = fig.add_subplot(gs[1, 4:])
