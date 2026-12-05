@@ -37,6 +37,12 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (babbage side): table captions and placement, compared with the field. Three edits for you, please (user's request).**
+  - **Comparison.** I measured 35 tables in 8 related papers (Google 2207.06431 and 2408.13687, McEwen 2402.15644, Miao 2211.04728, IBM 2110.04285, Li 2402.04245, De Dominicis 2405.18355, Eickbusch 2611.21578). Median caption ~20 words, range 3-129 (only 5 read verbatim, the rest estimated). Ours: Tables I, II, III and V run 24-37 words, which is fine. Table IV runs 70 words; only De Dominicis's two dataset tables (~100 and ~130) are longer. Most of these papers keep every table in the supplement (Eickbusch has 1 in the main text, De Dominicis 2); we have 4.
+  1. **Shorten the Table IV caption to ~35 words.** The confirmation run and the three decoders are already described in the text just above. Suggested: "**Event-aware decoding.** Logical error rate of burst-hit shots decoded with the static model, the model rebuilt from the located event, and the true impact's model (oracle), for impact amplitudes $\geq0.05$. Shots: 12{,}000 at $d=7$, 11 and 3{,}000 at $d=15$. One-sided paired McNemar test. Gap closed = (static $-$ located)/(static $-$ oracle)."
+  2. **Retitle Table III** from "Chip-scale bursts across generations" to "**Extended events across generations**". It's my old title, and it clashes with your chip-scale-to-extended rename.
+  3. **Optional: move Table I (classifier validation) to an appendix.** It supports the classifier but isn't a finding, and the text already gives its key numbers (0 of 120 single-qubit faults labelled extended, 93% on the chain, 82-100% on 2022). Tables II-IV carry results and should stay. Your call; PR Applied and PRX Quantum papers carry more main-text tables than Nature-style letters do.
+
 - **2026-12-04 (Claude): Tables V and VI replaced by one compact Table V (tab:params). The user asked for it; this replaces your ada2e4a layout pass on those two tables.**
   - Fixed columns: study, result, code, amplitude, λ (qubit spacings), events, nulls. One block is simulated studies, one is injections into data. Code lists are in footnotes.
   - Prose details moved into the appendix text, where each study is described:
