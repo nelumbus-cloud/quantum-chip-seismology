@@ -3,10 +3,10 @@
 \label{sec:method}
 \label{sec:methods}
 
-The method works in three stages, as seismology does when it triggers on a signal, discriminates the
-kind of event and inverts for the epicenter. A scan first flags candidate events. On a running chip it
+The method works in three stages, as seismology does when it triggers on a signal~\cite{allen1978}, discriminates
+the kind of event and inverts for the epicenter. A scan first flags candidate events. On a running chip it
 is the likelihood ratio of Sec.~\ref{sec:step}, evaluated shot by shot. On the public archives, with
-up to $10^7$ shots, it is a robust $z$-score of the detection-event count per shot, which is far
+up to $2\times10^7$ shots, it is a robust $z$-score of the detection-event count per shot, which is far
 cheaper (Appendix~\ref{sec:real}). A classifier then labels each candidate as an impact or a fault of
 one qubit (Sec.~\ref{sec:classify}). A locator finally inverts each impact for its position, onset,
 strength and footprint. The locator rests on a forward model, which says how an event raises the
@@ -50,8 +50,8 @@ Stim~\cite{stim}.
 
 The likelihood works with detectors. Detector $k$ sits at the position $\bm r_k$ of its measure
 qubit (its \emph{site}) and in cycle $t_k$. Positions use chip coordinates in which neighboring
-data qubits are two units apart, so one qubit spacing is two coordinate units, and all distances and
-footprints are reported in qubit spacings, and a chip with several patches puts all their detectors in one
+data qubits are two units apart, so one qubit spacing is two coordinate units. All distances and
+footprints are reported in qubit spacings. A chip with several patches puts all its detectors in one
 coordinate frame. Without an event, detector $k$ fires with probability $b_k$, which we measure on
 burst-free shots: $5\times10^4$ simulated shots, or the quiet shots of a hardware run. The event
 flips the detector with probability $\pi_k$, and the detector fires when exactly one of the two
@@ -119,7 +119,7 @@ The detection statistic is the generalized log-likelihood ratio
   \Lambda(\bm e) = \max_{\bm\theta,\,s\ge0}\ \ell(\bm\theta,s) - \ell_0 .
   \label{eq:glrt}
 \end{equation}
-Wilks' theorem does not apply, because $\bm\theta$ is undefined when $s=0$, $s=0$ lies on the
+Wilks' theorem does not apply~\cite{self1987,davies1987}, because $\bm\theta$ is undefined when $s=0$, $s=0$ lies on the
 boundary of its domain, and correlated detectors make Eq.~\eqref{eq:loglik} a composite likelihood.
 The threshold $\Lambda^\star$ is therefore the 99th percentile of $\Lambda$ over 200 to 1000
 burst-free shots, depending on the study (Table~\ref{tab:params}), a 1\% false-alarm rate. Localization errors are reported for
@@ -147,7 +147,7 @@ assumption, since one data-qubit error flips up to four detectors and one measur
 the detectors of its check in two consecutive cycles. Equation~\eqref{eq:binom} is therefore a
 \emph{composite} likelihood~\cite{lindsay1988,varin2011}, and the forward model is misspecified, so the fit converges to a
 pseudo-true parameter $\bm\vartheta^\star$. The locator's asymptotic covariance is then the inverse
-Godambe information,
+Godambe information~\cite{white1982,varin2011},
 \begin{equation}
   \bm V = \bm H^{-1}\bm J\,\bm H^{-1},\qquad
   \bm J = \operatorname{Cov}\!\big[\nabla_{\!\bm\vartheta}\,\ell_m(\bm\vartheta^\star)\big],

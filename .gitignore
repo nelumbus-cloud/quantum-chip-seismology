@@ -24,3 +24,4 @@ data/willow_scan/
 paper/mainNotes.bib
 paper/*.blg
 paper/*.out
+arxiv_build/

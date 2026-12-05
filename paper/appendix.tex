@@ -160,7 +160,7 @@ trap stripes) and an optional anisotropy $D_x\neq D_y$,
   \label{eq:phonon}
 \end{equation}
 We solve Eq.~\eqref{eq:phonon} by sparse LU factorization. Its free-space footprint length is
-$\sqrt{D/\gamma_{\rm esc}}$. A Rothwarf--Taylor-type equation then evolves the quasiparticle
+$\sqrt{D/\gamma_{\rm esc}}$. A Rothwarf--Taylor-type equation~\cite{rothwarf1967} then evolves the quasiparticle
 density $x$ from $x(\bm r,t_0)=\eta\,u(\bm r)$, integrated explicitly over cycles,
 \begin{equation}
   \partial_t x = D_{\rm qp}\nabla^2 x - r_{\rm rec}\,x^2 - s_{\rm trap}(\bm r)\,x .
@@ -314,8 +314,8 @@ statistics use only the measure-qubit checks of bulk cycles.
 A burst is a run of shots with a high detection-event count. Let $c_m=\sum_k e_{mk}$ be the count
 of shot $m$ and $\bar c_m$ its rolling mean over 100 shots. On the patches and the 2022 chain a
 candidate is a shot where the robust score $z_m=(\bar c_m-\operatorname{median}\bar
-c)/(1.4826\,\mathrm{MAD}(\bar c))$ exceeds $8$, and candidates closer than 2000 shots are merged.
-The event classes keep all candidates with $z>5$. On the distance-29 chain, with 1000 cycles per
+c)/(1.4826\,\mathrm{MAD}(\bar c))$ exceeds $5$, and candidates closer than 2000 shots are merged.
+Strong events have $z>8$. On the distance-29 chain, with 1000 cycles per
 shot, an event is a shot whose own count exceeds the block's robust baseline by $z\ge8$, and large
 events have $z\ge17$. As a control, the same scan finds no event in any run with its shot order
 randomly permuted.
@@ -345,7 +345,7 @@ groups in the 300 cycles after onset.
 The position regions of the real events are calibrated on injected events, because the binomial
 model does not describe real bursts well. For each of the six large distance-29 events we profile
 the binomial footprint likelihood over $(x_0,y_0)$, maximizing over $\lambda$ and $s$. Real events
-are overdispersed, with Pearson $\hat c=\chi^2/\mathrm{dof}$ of 5--29. Quasi-likelihood theory then
+are overdispersed, with Pearson $\hat c=\chi^2/\mathrm{dof}$ of 5--29. Quasi-likelihood theory~\cite{wedderburn1974} then
 gives nominal regions $\Delta(2\ell)\le2.30\,\hat c$ (68\%) and $5.99\,\hat c$ (95\%). We quote each
 region as its largest distance from the best fit.
 
@@ -466,11 +466,11 @@ frequency shift & Fig.~\ref{fig:robust}b & $d=29$ chain & $\phi_{\max}=0.25$--$2
 footprint scale & Fig.~\ref{fig:robust}c & $3\times3$ chip & fixed energy, $\propto\lambda^{-2}$ & 0.75--24 & 150 & 1000 \\
 single-qubit faults & App.~\ref{sec:baselines} & $3\times3$ chip & $p=0.05$, 0.2 & -- & 100 & 1000 \\
 event-aware decoding & Table~\ref{tab:decode} & $d=7$, 11, 15 & 0.02--0.4, log & 3 & 4000 per bin & 1000 \\
+classifier, chain & Table~\ref{tab:validation} & $d=29$ chain & $\phi_{\max}$ 0.3--1.5$\pi$, $p\leq0.2$ & 1.5, 3 & 60 & 60 \\
 mechanism signatures & Table~\ref{tab:mech} & $d=5$, device form & 0.03 per cycle & -- & 40\,000 & -- \\
 \addlinespace
 \multicolumn{7}{@{}l}{\emph{Injected into data}} \\
 classifier, patches & Table~\ref{tab:validation} & 2022, Willow patches & 0.02, 0.05, 0.10 & 1.5, 3 & 60 & 200 \\
-classifier, chain & Table~\ref{tab:validation} & simulated $d=29$ chain & $\phi_{\max}$ 0.3--1.5$\pi$, $p\leq0.2$ & 1.5, 3 & 60 & 60 \\
 position regions & Fig.~\ref{fig:hwsupp}a & real $d=29$ shots & matched to real events & 1--3 & 300 & -- \\
 window check & App.~\ref{sec:rates} & 2022, Willow patches & 0.05, 0.1, 0.2 & 3, 6 & 30 & -- \\
 \bottomrule
@@ -496,7 +496,7 @@ $\kappa=\operatorname{median}(A/\hat s)$ over detected impacts inside the decode
 $0.36$ and $0.32$ at distances 7, 11 and 15. Impacts are drawn uniformly over the patch and $d/2$
 beyond each side.
 
-The decoders are compared on the same shots, so we use the exact McNemar test. Let $n_{10}$
+The decoders are compared on the same shots, so we use the exact McNemar test~\cite{mcnemar1947}. Let $n_{10}$
 ($n_{01}$) count the shots that only the static (only the event-aware) decoder gets wrong. Under the
 null hypothesis $n_{10}\sim\mathrm{Bin}(n_{10}+n_{01},\tfrac12)$. The confirmation run fixed its
 primary test in advance, a one-sided test at $\alpha=0.01$ at $d=11$ and $A\ge0.05$. It also reports
@@ -515,7 +515,7 @@ $|\Omega|$ and one isotropic Gaussian hotspot,
   p(\bm r) = \frac{1-w}{|\Omega|} + w\,\mathcal{N}(\bm r;\bm\mu,\sigma^2\bm I_2).
   \label{eq:mixture}
 \end{equation}
-We fit Eq.~\eqref{eq:mixture} by expectation--maximization (EM), initialized at the densest cell of
+We fit Eq.~\eqref{eq:mixture} by expectation--maximization (EM)~\cite{dempster1977}, initialized at the densest cell of
 an $8\times8$ histogram with $\sigma=4$ and $w=0.3$. The E-step computes the responsibilities
 $\rho_i = w\,\mathcal{N}_i/(w\,\mathcal{N}_i+(1-w)/|\Omega|)$. The M-step sets
 $\bm\mu=\sum_i\rho_i\hat{\bm r}_{0i}/\sum_i\rho_i$,

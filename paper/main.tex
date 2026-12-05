@@ -1,3 +1,4 @@
+\pdfoutput=1
 % Physical Review Applied format (REVTeX 4.2).
 % Build: pdflatex main.tex; bibtex main; pdflatex main.tex (twice). Figures are read from ../results.
 \documentclass[aps,prapplied,reprint,superscriptaddress,nofootinbib,floatfix]{revtex4-2}
@@ -47,12 +48,12 @@ frequencies. Error correction can thus double as a continuous diagnostic of the 
 
 Quantum error correction (QEC) protects a logical qubit by spreading it over many physical qubits
 and repeatedly measuring parity checks on them. When physical errors are rare and independent, the
-logical error rate falls exponentially with the code distance~\cite{google2023suppressing,
-google2024below}. Correlated errors break this premise. A \emph{high-energy impact event}, the
+logical error rate falls exponentially with the code distance~\cite{dennis2002,fowler2012,google2021,
+google2023suppressing,google2024below}. Correlated errors break this premise. A \emph{high-energy impact event}, the
 absorption of a cosmic-ray muon or a gamma ray in the chip, raises the error rates of many qubits at
-once~\cite{mcewen2022,wilen2021}. A faulty qubit, for example one that leaks out of its
-computational states, makes errors that recur over many cycles~\cite{varbanov2020,miao2023}. Even on
-Google's newest Willow processors, rare correlated events, about one per hour, set the logical
+once~\cite{vepsalainen2020,cardani2021,martinis2021,wilen2021,mcewen2022}. A faulty qubit, for example one that leaks out of its
+computational states, makes errors that recur over many cycles~\cite{varbanov2020,mcewen2021leak,miao2023}. Even on
+Google's Willow processors, rare correlated events, about one per hour, set the logical
 error floor of a distance-29 repetition code~\cite{google2024below}, and a radiation burst sets the
 lowest error floor of a surface-code stability experiment~\cite{eickbusch2026}.
 
@@ -62,7 +63,7 @@ errors~\cite{kurilovich2026}. Witness qubits with slow recovery record
 relaxation~\cite{celi2026}, on-chip resonator arrays perform seismometry by triangulating phonon
 arrival times~\cite{valenti2026}, and external scintillators tag muons in
 coincidence~\cite{harrington2025,li2025}. Paired with an accelerometer, dedicated relaxation
-measurements also tell radiation from cryostat vibration~\cite{binney2026}. Each of these sensors
+measurements also tell radiation from cryostat vibration~\cite{binney2026}. Dedicated sensors have also been proposed to flag events for error mitigation~\cite{orrell2021,fink2024squat}. Each of these sensors
 costs qubits, wiring or laboratory equipment, and each observes the chip beside the code rather
 than through it.
 
@@ -136,7 +137,7 @@ implications and limits.
 
 A surface-code memory stores a logical qubit in a grid of data qubits, and the repetition code is
 its one-dimensional version, a chain that protects against only bit flips or only phase
-flips~\cite{google2023suppressing,google2024below}. Measure qubits between the data qubits measure
+flips~\cite{dennis2002,fowler2012,google2021}. Measure qubits between the data qubits measure
 the code's stabilizers once per \emph{cycle}. In each cycle, a measure qubit is entangled with its
 data-qubit neighbors by CZ gates placed between two Hadamard gates, then measured and reset. We call
 a stabilizer together with its measure qubit a \emph{check}. The decoder works with
@@ -157,7 +158,7 @@ because phonons thermalize slowly~\cite{nho2026}, and phonon traps shorten the
 bursts~\cite{iaia2022}. On gap-engineered chips the main remaining effect of an impact is a shift of
 qubit frequencies, lasting about a millisecond, that causes correlated phase
 errors~\cite{kurilovich2026}. Faulty qubits are the second origin. A qubit coupled to a
-two-level-system defect, a qubit that leaks~\cite{varbanov2020,miao2023} or a measure qubit with
+two-level-system defect~\cite{klimov2018}, a qubit that leaks~\cite{varbanov2020,miao2023} or a measure qubit with
 poor readout makes errors that recur around that one qubit. A measure qubit with faulty readout
 makes its own check fire in consecutive cycles, a time-like signature, and a faulty data qubit makes the checks
 that share it fire in the same cycle, a space-like signature. An impact instead raises many checks
@@ -230,7 +231,7 @@ $1.33$, $1.35$ and $1.26$ qubit spacings for the three variants, and a weighted-
 estimator~\cite{vallero2025} on the same events is $5\times$ worse (Appendix~\ref{sec:baselines}).
 
 Frequency-shift events, the mechanism expected on gap-engineered chips~\cite{kurilovich2026}, are
-located to $0.2$--$0.8$ qubit spacings. On the real layout of the Willow distance-29 repetition code,
+located to $0.3$--$0.7$ qubit spacings. On the real layout of the Willow distance-29 repetition code,
 we simulate frequency shifts that dephase the measure qubits during the $74$~ns between their two
 Hadamard gates (Appendix~\ref{sec:deltaf}). A detector compares two consecutive outcomes, so its rate $\tfrac12\sin^2\phi$ peaks at a phase
 $\phi=\pi/2$ and vanishes at $\phi=\pi$, where the outcome flips every cycle. Strong events
@@ -294,9 +295,9 @@ $d$ & static & located & oracle & (95\% CI) & $p$ & closed \\
 Event-aware decoding lowers the logical error rate of burst-hit shots by 8--9\% at distances 7 and
 11 and recovers 73--80\% of what perfect knowledge of the impact gives (Table~\ref{tab:decode}). At
 distance 15 the effect has the same size, but burst failures are too rare in 3{,}000 shots to be
-significant. In the regime tested, bursts that cover a patch from onset to the end of the shot at distances up
-to 15,
-the ceiling itself is low. Such a burst leaves little for reweighting to exploit, and in our tests a
+significant. The ceiling itself is low. Even the oracle lowers the rate by only 10--12\%, because
+the bursts tested cover a patch from onset to the end of the shot at distances up to 15. Such a burst
+leaves little for reweighting to exploit, and in our tests a
 location taken from neighboring patches did not raise the ceiling. Within a patch, the located event
 is a modest bonus for decoding.
 
@@ -440,7 +441,7 @@ above a common threshold, at least half of a patch's checks raised by $\geq0.035
 \toprule
 dataset & counted & cycles & events & per $10^9$ cycles \\
 \midrule
-2022 & both & $4.2\times10^7$ & 10 & 240 (120--440) \\
+2022 & both & $4.2\times10^7$ & 10 & 240 (115--440) \\
 Willow, $d=29$ & extended & $2\times10^{10}$ & 23 & 1.15 (0.73--1.7) \\
 Willow, 105 qubits & threshold & $8.5\times10^8$ & 0 & $<4.3$ \\
 \midrule
@@ -517,7 +518,7 @@ gap-engineered qubits~\cite{kurilovich2026}. An impact shifts the frequencies of
 for about a millisecond. A measure qubit spends $74$~ns in superposition between its two Hadamard
 gates, so it acquires a phase and its outcome flips in either direction and in both memory bases.
 This is why two of the six events appear in the $Z$-basis runs, where data-qubit phase errors
-would be invisible. Dynamical decoupling protects the data qubits. They idle about 13 times
+would be invisible. Dynamical decoupling~\cite{viola1998} protects the data qubits. They idle about 13 times
 longer per cycle than this window, so even a small part of their phase escaping decoupling leaves a
 clear space-like signature. A simulation of this mechanism on the real layout reproduces the fingerprint. All six
 real events fall within the cloud of simulated measure-qubit dephasing and outside the cloud
@@ -525,7 +526,7 @@ obtained when even 10\% of the data qubits' idle phase escapes decoupling (Fig.~
 For the four $X$-basis events, in which data-qubit phase errors would be visible, this constrains
 the device's decoupling within the model, without a monitor qubit.
 
-A frequency shift also moves the dispersive readout, and symmetric readout misassignment has the
+A frequency shift also moves the dispersive readout~\cite{blais2021}, and symmetric readout misassignment has the
 same syndrome and raw-outcome signature as dephasing. The two are not exclusive, and only the phase
 wrapping of a strong shift would separate them. They may well act together. Dephasing alone would
 need a phase of about $0.5$--$1\pi$ in the $74$~ns window, at or above the largest shifts reported
@@ -559,7 +560,7 @@ covers a patch points to the substrate, its phonon traps and its gap
 engineering~\cite{mcewen2024gap,iaia2022}. A recurring fault points to one qubit to recalibrate,
 reset or avoid. A cluster of located events points to a source on the chip. Calibrated event regions
 are also the input that burst-adaptive decoders and radiation-tolerant layouts
-assume~\cite{suzuki2022q3de,nayak2026,tetrisq2026,baity2026,tan2026}.
+assume~\cite{suzuki2022q3de,xu2022,nayak2026,tetrisq2026,baity2026,tan2026}.
 
 The approach has clear limits. A repetition code samples the chip sparsely, so only three of the six
 large events can be localized. Real events are overdispersed relative to the binomial model, with
