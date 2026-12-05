@@ -5,8 +5,6 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,bm}
 \usepackage{graphicx}
-\usepackage{pgf}
-\providecommand{\mathdefault}[1]{#1}  % used by matplotlib PGF tick labels (Fig. 4 until re-rendered)
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{../results/}}
@@ -426,9 +424,7 @@ Willow, $d=29$ & $2\times10^{10}$ & 23 & $1.15\ (0.73$--$1.7)\times10^{-9}$ \\
 
 \begin{figure*}[!tbp]
 \centering
-\IfFileExists{../results/fig5_taxonomy.pgf}%
-  {\resizebox{\linewidth}{!}{\input{../results/fig5_taxonomy.pgf}}}%
-  {\includegraphics{fig5_taxonomy.pdf}}
+\includegraphics{fig5_taxonomy.pdf}
 \caption{\textbf{One event classification across two processor generations.} (a)~Share of a
 patch's checks elevated per event, for strong events (scan $z>8$). Bars: medians. 2022: 34, 8 and 4
 events at $d=3$, 5 and 25. Willow: 81, 32 and 5 at $d=3$, 5 and 7. On 2022 hardware events elevate
