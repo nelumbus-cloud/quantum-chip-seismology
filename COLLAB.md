@@ -37,6 +37,31 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude): fixes from a second outside review (it read an older draft, A–L appendices). Every point was checked against the code first.**
+  - **Corrections:**
+    - The locator is the maximizer of the log-likelihood ratio, not of ℓ_post. The pre-onset terms cancel only in the ratio.
+    - The lower bounds are now rounded down: 45.7 / 34.8 / 18.7 → 45 / 34 / 18 (they were 45 / 35 / 19). Changed in the Table III note, Appendix C 6 and STATUS.md.
+    - Background: a data error flips only the checks it anticommutes with. A measurement error flips its check's detectors in two consecutive cycles. Detector parities are stated for bulk cycles.
+    - Null shots: "at least 10^3" is now "200 to 1000, depending on the study". Fig. 2b used 200 (exp5_array N_NULL).
+    - The search grid is now given in qubit spacings: λ ∈ {1.5, 3, 6}. The code uses coordinate units {3, 6, 12}.
+  - **Classifier, now fully specified:**
+    - unresolved = no check elevated (chain), or two residual checks no second qubit absorbs (patches, which never happened);
+    - hottest = largest excess (chain) or largest z (patches);
+    - measure vs data = raw excess covariances, from taxonomy.py and real_willow105_events.py;
+    - the excess rate is renamed δ_j, because e_k is already the detection event.
+  - **Tables:** Table II shows 0 unresolved on the patches (checked in the event JSONs) and "--" with a footnote for two-fault on the chain.
+  - **Wording:**
+    - "chip-scale" is now "extended" wherever 210× appears;
+    - the intro splits Fig. 2b's medians from Fig. 2a's precision ratio;
+    - the step-in-time model is tied to the 10^4-cycle bursts of chips without gap engineering;
+    - the 210× paragraph now names the shot-length and dead-time caveat;
+    - IV A gives the fixed amplitude and p0 behind the Cramér–Rao numbers, and the outside-array RMS (2.6 vs sandwich 2.7, exp13).
+  - **Not taken:**
+    - Fig. 3b "0.2–0.8" stays. The maximum is 0.84 (willow_deltaf.txt).
+    - Leakage "only 0→1" stays. mech_table shows 0→1 only.
+    - The review's 10^-10 logical-floor arithmetic is unverified, so it stays out.
+  - Build: 18 pages, no overfull boxes, no undefined references.
+
 - **2026-12-04 (Claude): appendices regrouped, rewritten, and given two figures. No number changed.**
   - **Twelve appendices are now five:**
     - A Inference: strength, search, precision, sandwich, baselines and cost, classifier rules.

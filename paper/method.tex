@@ -34,8 +34,10 @@ $r^{-2}$ tail of ballistic phonon flux that spreads in two dimensions. Neither i
 Both are smooth single-scale surrogates, and Sec.~\ref{sec:robust} tests the estimator on events
 from transport and frequency-shift models that follow neither. The susceptibility $\chi\ge0$ is a
 local gain. Phonon traps have $\chi<1$, defective regions have $\chi>1$, and $\chi\equiv1$ by
-default. Measured bursts relax over about $10^4$ cycles, far longer than a shot, so within one shot
-a burst is a step in time. Simulations insert single-qubit depolarizing channels of strength
+default. On chips without gap engineering, measured bursts relax over about $10^4$ cycles, far longer than a
+surface-code shot, so the locator treats a burst within one shot as a step in time. The millisecond
+events of Sec.~\ref{sec:hourly} decay within the fit window, and Secs.~\ref{sec:robust}
+and~\ref{sec:hourly} test the step model on such events. Simulations insert single-qubit depolarizing channels of strength
 $p_q(t)-p_0$ after every measure-and-reset layer of a circuit-level noisy memory circuit in
 Stim~\cite{stim}.
 
@@ -44,7 +46,8 @@ Stim~\cite{stim}.
 
 The likelihood works with detectors. Detector $k$ sits at the position $\bm r_k$ of its measure
 qubit (its \emph{site}) and in cycle $t_k$. Positions use chip coordinates in which neighboring
-data qubits are two units apart, and a chip with several patches puts all their detectors in one
+data qubits are two units apart, so one qubit spacing is two coordinate units, and all distances and
+footprints are reported in qubit spacings, and a chip with several patches puts all their detectors in one
 coordinate frame. Without an event, detector $k$ fires with probability $b_k$, which we measure on
 burst-free shots: $5\times10^4$ simulated shots, or the quiet shots of a hardware run. The event
 flips the detector with probability $\pi_k$, and the detector fires when exactly one of the two
@@ -61,7 +64,8 @@ The event's flip probability follows the forward model, $\pi_k = \min(\tfrac12, 
   \end{split}
   \label{eq:gk}
 \end{equation}
-Here $s$ is the event's strength in detector units and $w_k=\chi(\bm r_k)$. Treating the detectors
+Here $s$ is the event's strength in detector units and $w_k=\chi(\bm r_k)$. The decay time $\tau$
+is fixed, and the locator below takes $\tau\to\infty$. Treating the detectors
 of one shot as independent given $\bm\theta$, the log-likelihood of the detection-event vector
 $\bm e$ is
 \begin{equation}
@@ -97,10 +101,11 @@ Eq.~\eqref{eq:loglik} after onset becomes a sum of binomial terms,
   \end{aligned}
   \label{eq:binom}
 \end{equation}
-and the detectors before onset cancel. The counts are suffix sums over cycles, computed once per
+and in the log-likelihood ratio $\ell-\ell_0$ the detectors before onset cancel, leaving
+$\Delta\ell(\bm\theta,s)=\ell_{\rm post}(\bm\theta,s)-\ell_{\rm post}(\bm\theta,0)$. The counts are suffix sums over cycles, computed once per
 shot, so one evaluation of the likelihood costs one term per site rather than one per detector. A
 chip with several patches simply sums the terms of all its sites, because the patches' detection
-events are independent given the impact. We call the maximizer of Eq.~\eqref{eq:binom} the
+events are independent given the impact. We call the maximizer of $\Delta\ell$ the
 \emph{locator}. It profiles out the strength $s$, in which the likelihood is strictly concave, and
 searches position, onset and footprint on a coarse-to-fine grid that extends beyond the patches,
 so impacts in gaps and outside the array can be fitted (Appendix~\ref{sec:inference}).
@@ -110,9 +115,10 @@ The detection statistic is the generalized log-likelihood ratio
   \Lambda(\bm e) = \max_{\bm\theta,\,s\ge0}\ \ell(\bm\theta,s) - \ell_0 .
   \label{eq:glrt}
 \end{equation}
-Wilks' theorem does not apply, because $\bm\theta$ is undefined when $s=0$ and $s=0$ lies on the
-boundary of its domain. The threshold $\Lambda^\star$ is therefore the 99th percentile of $\Lambda$
-over at least $10^3$ burst-free shots, a 1\% false-alarm rate. Localization errors are reported for
+Wilks' theorem does not apply, because $\bm\theta$ is undefined when $s=0$, $s=0$ lies on the
+boundary of its domain, and correlated detectors make Eq.~\eqref{eq:loglik} a composite likelihood.
+The threshold $\Lambda^\star$ is therefore the 99th percentile of $\Lambda$ over 200 to 1000
+burst-free shots, depending on the study (Table~\ref{tab:params-sim}), a 1\% false-alarm rate. Localization errors are reported for
 detected events only.
 
 \subsection{Precision of the locator}
@@ -134,7 +140,7 @@ position error of any unbiased estimator,
 \end{equation}
 evaluated at the true onset. This bound assumes independent detectors. Real syndromes break that
 assumption, since one data-qubit error flips up to four detectors and one measurement error flips
-the same detector in two consecutive cycles. Equation~\eqref{eq:binom} is therefore a
+the detectors of its check in two consecutive cycles. Equation~\eqref{eq:binom} is therefore a
 \emph{composite} likelihood~\cite{lindsay1988,varin2011}, and the forward model is misspecified, so the fit converges to a
 pseudo-true parameter $\bm\vartheta^\star$. The locator's asymptotic covariance is then the inverse
 Godambe information,
@@ -144,7 +150,7 @@ Godambe information,
   \label{eq:sandwich}
 \end{equation}
 where $\ell_m$ is the composite log-likelihood of shot $m$ and $\bm H$ is the Fisher information
-or the mean observed Hessian. The position block of $\bm V$ is the \emph{sandwich precision}, the
+or the negative mean observed Hessian. The position block of $\bm V$ is the \emph{sandwich precision}, the
 precision this estimator can reach on correlated syndromes. We estimate it from 200 circuit-level
 shots per impact position (Appendix~\ref{sec:inference}).
 
@@ -154,20 +160,23 @@ shots per impact position (Appendix~\ref{sec:inference}).
 The classifier assigns every candidate event one of five classes from syndromes alone.
 \emph{Extended} events raise a footprint of several checks. \emph{Measure} and \emph{data} events
 are faults of one measure or data qubit. \emph{Two-fault} events are two single-qubit faults active
-at once, and \emph{unresolved} events raise no check clearly.
+at once, and \emph{unresolved} events are those the rules cannot assign. On the chain, extended also
+covers events that raise nearly every check (chip-wide).
 
 The classifier compares each check with its own quiet behavior. Over an event window, the excess
-$e_j$ of check $j$ is its detection rate minus its quiet-time rate, and its significance is
-$z_j=e_j/\sigma_j$. The scale $\sigma_j$ comes from an empirical null, the spread of the same
+$\delta_j$ of check $j$ is its detection rate minus its quiet-time rate, and its significance is
+$z_j=\delta_j/\sigma_j$. The scale $\sigma_j$ comes from an empirical null, the spread of the same
 statistic over quiet windows of the same data. A binomial $\sigma_j$ is several times too small on
 hardware, because cycles are correlated and rates drift. A check is \emph{elevated} when $z_j>4$.
 
-At the hottest check $h$, two features name the culprit. The time-like feature
+At the hottest check $h$, the check with the largest excess (on patches, the largest $z_j$), two
+features name the culprit. The time-like feature
 $\Delta_{\rm time}$ is the excess lag-1 self-covariance of $h$, which a measurement error raises by
 flipping $h$ in two consecutive cycles. The space-like feature $\Delta_{\rm space}$ is the excess
 same-cycle covariance of $h$ with the other checks of an adjacent data qubit, which a data-qubit
-error raises by flipping them together. The culprit is the measure qubit of $h$ when the time-like
-feature wins, and otherwise the data qubit with the largest space-like feature. An event is
+error raises by flipping them together. Both are raw excess covariances. The culprit is the measure qubit of $h$
+when the time-like feature is the larger, and otherwise the data qubit with the largest space-like
+feature. An event is
 single-qubit when the culprit explains nearly all elevated checks, two-fault when one further qubit
 explains the rest, and extended when several elevated checks remain unexplained. The thresholds
 adapt to the geometry of chains and patches (Appendix~\ref{sec:classrules}).

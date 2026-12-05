@@ -25,15 +25,16 @@ syndromes a running code already measures form a sensor array for its own chip, 
 of seismometers locates an earthquake. A likelihood inversion of the syndromes estimates each
 event's position, onset, strength and footprint, and a classifier separates impacts from faults of
 single qubits. Applied to public data from two generations of Google processors, the syndromes show
-that chip-scale error bursts are about 210 times rarer per cycle in a Willow distance-29 repetition
+that extended error bursts are about 210 times rarer per cycle in a Willow distance-29 repetition
 code than in the 2022 codes, and at least 45 times rarer on a 105-qubit Willow chip under one common
 physical threshold. Four outlier qubits cause 78\% of the single-qubit faults on that chip. In the
 distance-29 code, the syndromes isolate the population of correlated events, about one per hour,
 that has been implicated in its error floor. These events decay within about a millisecond, spread
-in the plane of the chip rather than along the code, and appear in the raw outcomes as symmetric
-measurement errors of the measure qubits, the signature of an impact that shifts qubit frequencies.
-In simulation the locator reaches about one qubit spacing, close to its asymptotic precision, also
-on events from phonon transport and from phase-wrapping frequency shifts. Error correction can thus
+in the plane of the chip rather than along the code, and appear in the syndromes and raw outcomes as
+symmetric measurement errors of the measure qubits, the signature of an impact that shifts qubit frequencies.
+In simulation the locator reaches a position error of about one qubit spacing, close to its
+asymptotic precision, and keeps it on events from phonon transport and phase-wrapping frequency
+shifts. Error correction can thus
 double as a continuous diagnostic of the chip it runs on.
 \end{abstract}
 \maketitle
@@ -70,8 +71,8 @@ these syndromes to correct errors. In aggregate, syndromes also serve to fit det
 models~\cite{arms2025,combes2014,fowler2014,kelly2016,wagner2023,gicev2024}, estimate logical error
 rates~\cite{takou2026}, detect drift~\cite{hoyt2026}, flag leakage and burst
 intervals~\cite{varbanov2020,miao2023,eickbusch2026} and adapt decoding to a
-burst~\cite{suzuki2022q3de,bausch2024,nayak2026}. A single event has not been reconstructed from
-them: where it struck, when, how strongly, and what kind of event it was.
+burst~\cite{suzuki2022q3de,bausch2024,nayak2026}. None of them reconstructs a single event: where
+it struck, when it began, how strongly it acted, and whether it was an impact or a faulty qubit.
 
 Seismology solves this problem for earthquakes. A network of seismometers locates an earthquake
 from the signals it leaves at each station, without an instrument at the epicenter, a principle
@@ -82,8 +83,8 @@ chip. Before onset, the checks near the impact and those far from it fire only a
 rate (Fig.~\ref{fig:concept}b). From the onset cycle on, the checks near the impact fire far more
 often, and the pattern of this excess across the chip (Fig.~\ref{fig:concept}a) encodes the
 impact's position, onset, strength and footprint. A likelihood inversion of the syndromes recovers
-these parameters, shown by the plus sign next to the true impact. All patches on one substrate see
-the same impact, so a chip tiled with code patches acts as one detector array. A faulty qubit leaves
+these parameters, shown by the plus sign next to the true impact. All patches share one substrate
+and see the same impact, so a chip tiled with code patches acts as one detector array. A faulty qubit leaves
 a different, local pattern, and a classifier separates it from an impact.
 
 \begin{figure*}[!tbp]
@@ -91,7 +92,7 @@ a different, local pattern, and a classifier separates it from an impact.
 \includegraphics{fig1_concept.pdf}
 \caption{\textbf{Syndromes as a sensor array.} (a)~Excess detection probability of each check
 after onset, for one simulated impact in the gap between patches of a $3\times3$ chip of distance-7
-surface codes, in a single shot. Star: true impact. Plus sign: position recovered from the
+surface codes, in a single 20-cycle shot with onset at cycle 8. Star: true impact. Plus sign: position recovered from the
 syndromes alone. (b)~Detection-event rate per cycle of the checks within 4.5 qubit spacings of the
 impact (blue) and of those more than 10 qubit spacings away (gray). Dotted line: onset.}
 \label{fig:concept}
@@ -102,14 +103,15 @@ syndromes of a running code alone. A composite-likelihood locator inverts a sing
 asymptotic sandwich precision accounts for the correlations of circuit-level syndromes, and an
 empirical-null classifier, validated by injection, separates impacts from faults of single qubits.
 On a simulated $3\times3$ chip of distance-7 patches, joint inversion of all patches raises
-detection from 34\% to 91\% and cuts the median error from $5.9$ to $1.4$ qubit spacings, within
-$1.07$--$1.28\times$ of the asymptotic precision. The locator keeps this accuracy on events from
-phonon transport and from phase-wrapping frequency shifts, physics it does not model, and injected
-single-qubit faults never receive the impact label.
+detection from 34\% to 91\% and cuts the median error from $5.9$ to $1.4$ qubit spacings. At fixed
+positions inside the array, its error comes within $1.07$--$1.28\times$ of its asymptotic precision.
+The locator keeps its accuracy on events from phonon transport and from phase-wrapping frequency
+shifts, physics it does not model. On codes of distance $\geq5$ the classifier never labels an
+injected single-qubit fault as extended.
 
 Applied to the public syndrome data of two Google processor
 generations~\cite{google2023suppressing,google2024below}, the method yields three findings. First,
-chip-scale bursts are about $210\times$ rarer per cycle in the Willow distance-29 repetition code
+extended bursts are about $210\times$ rarer per cycle in the Willow distance-29 repetition code
 than in the 2022 codes. Under one common physical threshold, which selects bursts that last tens of
 shots, they are at least $45\times$ rarer on a 105-qubit Willow chip. Second, four outlier qubits
 cause 78\% of the single-qubit faults on that chip. Third, in the distance-29 code the syndromes
@@ -118,8 +120,10 @@ spread in the plane of the chip, decay within about a millisecond and appear as 
 measurement errors, the signature of an impact that shifts qubit frequencies. Where the monitor
 qubits of Ref.~\cite{kurilovich2026} and the resonators of Ref.~\cite{valenti2026} were added for
 the measurement, here the running code itself supplies the position, decay and error type.
-Section~\ref{sec:method} develops the inversion, Sec.~\ref{sec:results} validates it in simulation
-and applies it to hardware, and Sec.~\ref{sec:discussion} discusses what a located event is worth.
+Section~\ref{sec:background} reviews syndromes and the physics of correlated events,
+Sec.~\ref{sec:method} develops the inversion and the classifier, Sec.~\ref{sec:results} validates
+them in simulation and applies them to hardware, and Sec.~\ref{sec:discussion} discusses
+implications and limits.
 
 
 %======================================================================
@@ -134,11 +138,11 @@ flips~\cite{google2023suppressing,google2024below}. Measure qubits between the d
 the code's stabilizers once per \emph{cycle}. In each cycle, a measure qubit is entangled with its
 data-qubit neighbors by CZ gates placed between two Hadamard gates, then measured and reset. We call
 a stabilizer together with its measure qubit a \emph{check}. The decoder works with
-\emph{detectors}, the parities of two consecutive outcomes of the same check, which are
-deterministic without errors. A \emph{detection event} is a flipped detector. A data-qubit error
-flips the detectors of all checks that contain the qubit in the same cycle, a \emph{space-like}
-pattern. A measurement error flips the same detector in two consecutive cycles, a \emph{time-like}
-pattern. Under independent noise, a minimum-weight perfect matching decoder~\cite{pymatching} pairs
+\emph{detectors}. In bulk cycles a detector is the parity of two consecutive outcomes of the same
+check, which is deterministic without errors. A \emph{detection event} is a flipped detector. A
+data-qubit error flips, in the same cycle, the detectors of the checks that contain the qubit and
+anticommute with the error, a \emph{space-like} pattern. A measurement error flips the detectors of
+its check in two consecutive cycles, a \emph{time-like} pattern. Under independent noise, a minimum-weight perfect matching decoder~\cite{pymatching} pairs
 detection events using a detector error model. Distances in this paper are in qubit spacings, the
 distance between neighboring data qubits.
 
@@ -152,8 +156,8 @@ bursts~\cite{iaia2022}. On gap-engineered chips the main remaining effect of an 
 qubit frequencies, lasting about a millisecond, that causes correlated phase
 errors~\cite{kurilovich2026}. Faulty qubits are the second origin. A qubit coupled to a
 two-level-system defect, a qubit that leaks~\cite{varbanov2020,miao2023} or a measure qubit with
-poor readout makes errors that recur around that one qubit. A faulty measure qubit makes its own
-check fire in consecutive cycles, a time-like signature, and a faulty data qubit makes the checks
+poor readout makes errors that recur around that one qubit. A measure qubit with faulty readout
+makes its own check fire in consecutive cycles, a time-like signature, and a faulty data qubit makes the checks
 that share it fire in the same cycle, a space-like signature. An impact instead raises many checks
 with a spatial profile.
 
@@ -170,19 +174,20 @@ The locator comes within $1.07$--$1.28\times$ of its own asymptotic precision. W
 circuit-level simulations of a $3\times3$ chip of distance-7 surface-code patches
 (Fig.~\ref{fig:accuracy}a). Detector correlations, the cost of real circuit-level syndromes,
 inflate the position variance by $1.8$--$2.2\times$ over the independent-detector Cram\'er--Rao
-bound. The locator, which also searches over the onset, reaches an RMS error of $0.9$--$1.2$ qubit
-spacings for impacts on patches, on their edges, in the gaps between them and at gap crossings,
-with bias below $0.17$ qubit spacings. Against the sandwich precision built on the model Fisher
+bound. At five fixed positions inside the array, on patches, on their edges, in the gaps between
+them and at gap crossings, the locator, which also searches over the onset, reaches an RMS error
+of $0.9$--$1.2$ qubit spacings with bias below $0.17$ qubit spacings. Against the sandwich precision built on the model Fisher
 information it is within $1.17$--$1.38\times$. The observed Hessian, which stays valid under
 misspecification, predicts a precision about 10\% looser, and the locator comes within
-$1.07$--$1.28\times$ of it.
+$1.07$--$1.28\times$ of it. Outside the array the estimator is pulled inward by $1.1$ qubit
+spacings, and its RMS error of $2.6$ matches the sandwich precision of $2.7$.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics{fig2_accuracy.pdf}
 \caption{\textbf{Localization accuracy on a tiled chip.} (a)~RMS position error of the locator
 (circles), the independent-detector Cram\'er--Rao bound (bars) and the asymptotic sandwich
-precision (diamonds), from 200 circuit-level shots per impact position on a $3\times3$ chip of
+precision with the model Fisher information (diamonds), from 200 circuit-level shots per impact position on a $3\times3$ chip of
 distance-7 patches. (b)~Median error of 300 random impacts, by impact region, located from the
 central patch's syndromes alone or from all nine patches jointly. Detection probability at a 1\%
 false-alarm rate rises from 41\% to 94\% on a patch, from 47\% to 95\% in a gap and from 15\% to 83\%
@@ -195,13 +200,14 @@ inversion of all nine patches' syndromes, in place of one patch's, raises detect
 false-alarm rate from 34\% to 91\% and cuts the median error from $5.9$ to $1.4$ qubit spacings. The
 gain is largest where a single patch is blind. The array locates impacts in the gaps between
 patches to $1.4$ qubit spacings, against $4.5$ for one patch, and impacts outside the array to
-$2.4$, against $15$. The check with the most detection events, taken as the position, misses by a
+$2.4$, against $15$. The check with the largest excess over its background, taken as the position, misses by a
 median of $3.9$ qubit spacings, and the locator is closer on 84\% of events. The Cram\'er--Rao
-bound, taken as the median over all impact positions at a fixed amplitude, keeps falling with array
+bound, taken as the median over impact positions at amplitude $0.05$ and $p_0=10^{-3}$, keeps
+falling with array
 size, from $5.9$ qubit spacings for one patch to $1.4$ for $3\times3$ and $1.1$ for $4\times4$,
 where it levels off (Appendix~\ref{sec:crbscale}). For one patch and $3\times3$ it happens to match the empirical medians above,
 which are over detected events. Lower physical error rates help weak events most. The bound for a
-weak burst halves when the physical error rate falls from $3\times10^{-3}$ to $10^{-4}$.
+weak burst (amplitude $0.01$ on a distance-11 patch) halves when the physical error rate falls from $3\times10^{-3}$ to $10^{-4}$.
 
 \subsection{Robustness to unmodeled physics}
 \label{sec:robust}
@@ -232,7 +238,8 @@ Sharp footprints are located best once detected, and broad, chip-wide ones worst
 deposited energy (Fig.~\ref{fig:robust}c). Phonon traps~\cite{iaia2022}, which confine footprints,
 therefore also make impacts easier to locate. Faults of a single qubit, such as leakage or a
 two-level-system defect, trigger the impact detector in only 2--6\% of cases
-(Appendix~\ref{sec:baselines}).
+(Appendix~\ref{sec:baselines}). This is before classification, and the classifier labels no injected
+fault as extended (Sec.~\ref{sec:taxonomy}).
 
 \begin{figure*}[!tbp]
 \centering
@@ -242,7 +249,7 @@ impacts from a phonon and quasiparticle transport model, for the likelihood loca
 1.26 qubit spacings) and a centroid baseline (6.4--7.4). (b)~Median error against the peak phase per
 cycle of frequency-shift bursts on the Willow distance-29 layout, with data qubits fully decoupled.
 Gray band: the physical range of the device. Dotted line: $\theta=\pi$, beyond which the flip
-probability wraps. (c)~Median error against the true footprint scale at fixed deposited energy.
+probability wraps. (c)~Median error on detected impacts against the true footprint scale at fixed deposited energy.
 Detection probability is 77\% at $\lambda=0.75$, 96--98\% at $\lambda=1.5$--$3$, 59\% at $\lambda=12$
 and 21\% at $\lambda=24$ qubit spacings.}
 \label{fig:robust}
@@ -258,8 +265,9 @@ gap engineering. It holds distance-3 and distance-5 surface codes and a distance
 code, $1.1\times10^8$ cycles in all. The Willow dataset~\cite{google2024below} comes from two
 gap-engineered chips. A 105-qubit chip ran surface codes of distance 3, 5 and 7 ($2.4\times10^9$
 cycles over 14 patches), and a 72-qubit chip ran a distance-29 repetition code ($2\times10^{10}$
-cycles, 1000 cycles per shot) whose raw measurement outcomes are also public. Shots are stored
-consecutively, so an event that outlasts a shot appears as a run of shots with excess detection
+cycles, 1000 cycles per shot) whose raw measurement outcomes are also public. Shots are stored in
+acquisition order, which the 105-qubit release does not state but its temporal correlations support,
+so an event that outlasts a shot appears as a run of shots with excess detection
 events (Appendix~\ref{sec:real}). A scan of every run finds candidate events, and the classifier of
 Sec.~\ref{sec:classify} labels each as \emph{extended}, \emph{measure}, \emph{data},
 \emph{two-fault} or \emph{unresolved} against the empirical null of the same data.
@@ -304,13 +312,13 @@ $^e$92--100\% are labeled two-fault.\par}
 
 The two generations look nothing alike (Table~\ref{tab:taxonomy}, Fig.~\ref{fig:taxonomy}a). On the
 2022 processors, which lack gap engineering~\cite{mcewen2022}, strong events elevate 60--100\% of a
-patch's checks, and 10 of 12 on the validated codes are extended. On Willow, events elevate two to
+patch's checks, and 10 of the 12 strong events ($z>8$) on codes of distance $\geq5$ are extended. On Willow, events elevate two to
 four checks whatever the patch size, and the 105-qubit surface-code data contain no extended event
 among 379 candidates.
 
 Four outlier qubits cause most correlated events on the 105-qubit Willow chip. Nearly all of its
-candidates are single-qubit faults, and four qubits account for 78\% of the 366 single-qubit faults
-(Fig.~\ref{fig:taxonomy}b). They are measure qubit (6,6), its neighboring data qubit (6,7), and
+candidates are single-qubit faults, and four qubits account for 78\% of the 366 single-qubit faults over its 420
+runs (Fig.~\ref{fig:taxonomy}b). They are measure qubit (6,6), its neighboring data qubit (6,7), and
 data qubits (8,5) and (10,9). Each recurs in every patch that contains it, seven, six, four and
 five patches respectively. The syndromes thus name the qubits to recalibrate or avoid, without a
 dedicated characterization run.
@@ -332,14 +340,15 @@ scan threshold & $z>5$ & $z>5$ & $z\geq8$ \\
 extended & 11$^a$ & 0 & 23 (6 large) \\
 measure & 4 & 132 & 9 \\
 data & 4 & 234 & 11 \\
-two-fault & 33$^b$ & 13 & -- \\
-unresolved & -- & -- & 5 \\
+two-fault & 33$^b$ & 13 & --$^c$ \\
+unresolved & 0 & 0 & 5 \\
 \bottomrule
 \end{tabular}
 \par\smallskip{\raggedright\footnotesize
 $^a$6 on distance 5, 4 on distance 25 and 1 on distance 3 (not used in rates). 10 of the 12 at $z>8$.
 $^b$Nearly all on distance-3 patches, which cannot separate an impact from two faults
-(Table~\ref{tab:validation}). There 31 of 34 strong events elevate every check.\par}
+(Table~\ref{tab:validation}). There 31 of 34 strong events elevate every check.
+$^c$The chain rule has no two-fault class.\par}
 \end{table}
 
 \begin{figure*}[!tbp]
@@ -357,12 +366,14 @@ marker-size key. Labeled: measure qubit (6,6) with 104 events and data qubits (6
 \end{figure*}
 
 Two rates measure the drop between generations, and they cover different bursts
-(Table~\ref{tab:rates}). The first counts every extended event. Chip-scale bursts are about
+(Table~\ref{tab:rates}). The first counts every extended event. Extended bursts are about
 $210\times$ rarer per cycle in the Willow distance-29 repetition code than in the 2022 codes of
 distance $\geq5$, and $240\times$ rarer per qubit-cycle. This drop is in the rate of bursts
 detectable in the syndromes, not in the impact flux. It is not a sensitivity artifact, because on
 its lower background the classifier detects weak impacts better on Willow than on 2022 data. The
-second rate compares the 2022 codes with the 105-qubit Willow chip on one physical scale. It counts
+two datasets also differ in shot length and scan, with runs of 25--50-cycle shots against single
+1000-cycle shots. Rates are per cycle because the releases give no wall-clock times, so any
+difference in dead time between shots enters the ratio. The second rate compares the 2022 codes with the 105-qubit Willow chip on one physical scale. It counts
 events that raise half of a patch's checks by at least $0.035$ per cycle, which selects bursts that
 last tens of shots, as on the 2022 processors. The 2022 codes hold 10 such events and the 105-qubit
 chip none where 204 are expected, so the drop is at least $45\times$ (two-sided 95\%, exact
@@ -372,7 +383,7 @@ this bound neither confirms nor contradicts the distance-29 rate (Appendix~\ref{
 \begin{table}[!tbp]
 \centering
 \caption{\textbf{Chip-scale bursts across generations.} Extended events on codes of distance
-$\geq5$, with exact 95\% Poisson intervals. The cycle counts cover these codes only.}
+$\geq5$, with exact two-sided 95\% Poisson intervals. The cycle counts cover these codes only.}
 \label{tab:rates}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrr}
@@ -380,7 +391,7 @@ $\geq5$, with exact 95\% Poisson intervals. The cycle counts cover these codes o
 dataset & cycles & events & per $10^9$ cycles \\
 \midrule
 2022$^a$ & $4.2\times10^7$ & 10 & 240 (120--440) \\
-Willow, $d=29$ & $2\times10^{10}$ & 23 & 1.15 (0.73--1.7) \\
+Willow, $d=29$$^c$ & $2\times10^{10}$ & 23 & 1.15 (0.73--1.7) \\
 Willow, 105 qubits$^b$ & $8.5\times10^8$ & 0 & $<4.3$ \\
 \midrule
 \multicolumn{3}{l}{2022 vs Willow, $d=29$} & $210\times$ \\
@@ -391,16 +402,18 @@ Willow, 105 qubits$^b$ & $8.5\times10^8$ & 0 & $<4.3$ \\
 $^a$10 extended events, and 10 above the common threshold.
 $^b$Common threshold: at least half of a patch's checks with per-cycle excess $\geq0.035$
 (Appendix~\ref{sec:rates}). 204 expected at the 2022 rate. At threshold $0.05$ the bound is
-$19\times$. Per qubit-cycle the first ratio is $240\times$.\par}
+$18\times$. Per qubit-cycle the first ratio is $240\times$.
+$^c$Extended events from the per-shot scan ($z\geq8$).\par}
 \end{table}
 
 The weaker extended events of the distance-29 code behave like impacts. Six of its 23 extended
 events are large ($\geq17\sigma$) and are the subject of the next section. The other 17 are weaker
 ($8$--$15\sigma$, about three per hour) and elevate fewer checks, $11$--$32\%$ against
-$32$--$71\%$. Pooled, they behave like the large ones. The chip-plane signature of
-Sec.~\ref{sec:hourly} appears in 15 of the 16 that have distant checks to compare, and all 17 decay
-rather than switch on and off. Their hottest checks are spread over 11 different checks (uniformity
-$p=0.16$), as impacts would be and a recurring faulty qubit would not. Their error type is not tested
+$32$--$71\%$. Pooled, they behave like the large ones. In 15 of the 16 that have both
+groups of the chip-plane test of Sec.~\ref{sec:hourly}, checks physically near the hottest check
+rise more than distant ones, and all 17 decay rather than switch on and off. Their hottest checks
+fall on 11 different checks, consistent with a uniform spread ($p=0.16$) and unlike a single
+recurring faulty qubit. Their error type is not tested
 individually (Appendix~\ref{sec:weak}, Fig.~\ref{fig:hwsupp}).
 
 \subsection{Rare correlated events in a distance-29 repetition code}
@@ -429,8 +442,8 @@ The syndromes isolate the population of events implicated in the error floor of 
 distance-29 repetition code. The code's logical error floor has been attributed to rare correlated
 events, about one per hour~\cite{google2024below,kurilovich2026}. A scan of all $2\times10^7$ shots of
 the released data finds six large events ($\geq17\sigma$), one per $3.3\times10^9$ cycles, which
-matches that rate (Fig.~\ref{fig:hourly}). None of the six causes a logical failure in these shots,
-and their role in the floor rests on that attribution. What the syndromes add is the physics of each
+matches that rate (Fig.~\ref{fig:hourly}). None of the six causes a logical failure in these shots, as
+the end of this section explains, and their role in the floor rests on that attribution. What the syndromes add is the physics of each
 event. Four switch on abruptly inside a shot and two near the end of the preceding shot. All six then
 decay smoothly over $0.2$--$1.1$~ms, across shot boundaries, as a relaxing substrate would, and none
 switches on and off like a two-level-system defect.
@@ -445,7 +458,7 @@ calibrate its position uncertainty by injection. We inject 1500 events with know
 deliberately unmodeled physics into quiet shots of the same data, with a spread of per-qubit
 response, 3:1 anisotropy and phase wrapping, and fit them exactly as the real events. On these
 injections the median position error is $0.3$--$1.4$ qubit spacings. The three localized real
-events have calibrated 68\% uncertainty regions of radius $0.8$, $1.8$ and $3.3$ qubit spacings
+events have calibrated 68\% uncertainty regions whose largest distance from the best fit is $0.8$, $1.8$ and $3.3$ qubit spacings
 (Fig.~\ref{fig:hourly}a, Appendix~\ref{sec:regions}). The other three are too broad for the chain, and the largest covers nearly
 the whole chip. A jackknife shows that no single check drives a position. Leaving out any one check,
 or any two adjacent checks, never moves a center outside its region.
@@ -460,8 +473,8 @@ qubit's outcome from the cycles before and after is either 1$\to$0 or 0$\to$1. I
 During the events the excess is symmetric in all six. The ratio of excess 1$\to$0 to 0$\to$1
 deviations is $0.79$--$1.40$ (mean $0.94$), with every per-event 95\% interval within
 $0.49$--$2.15$, in the hottest checks and the weakly hit ones alike. Decay would leave no 0$\to$1
-excess at all. Simulations of the other candidate mechanisms on one qubit of the same circuit rule
-them out (Appendix~\ref{sec:mech}). Data-qubit errors give space-like correlations, measure-qubit
+excess at all. Simulations of the other candidate mechanisms on one qubit of a surface-code circuit with
+the same gate structure rule them out (Appendix~\ref{sec:mech}). Data-qubit errors give space-like correlations, measure-qubit
 leakage gives only 0$\to$1 flips with a lag-2 correlation, and CZ-gate detuning adds a space-like
 part.
 
@@ -469,8 +482,10 @@ We attribute the events to impacts that shift qubit frequencies, the effect expe
 gap-engineered qubits~\cite{kurilovich2026}. An impact shifts the frequencies of the qubits around it
 for about a millisecond. A measure qubit spends $74$~ns in superposition between its two Hadamard
 gates, so it acquires a phase and its outcome flips in either direction and in both memory bases.
-This is why two of the six events appear in the $Z$-basis runs. Dynamical decoupling protects the
-data qubits. A simulation of this mechanism on the real layout reproduces the fingerprint. All six
+This is why two of the six events appear in the $Z$-basis runs, where data-qubit phase errors
+would be invisible. Dynamical decoupling protects the data qubits. They idle about 13 times
+longer per cycle than this window, so even a small part of their phase escaping decoupling leaves a
+clear space-like signature. A simulation of this mechanism on the real layout reproduces the fingerprint. All six
 real events fall within the cloud of simulated measure-qubit dephasing and outside the cloud
 obtained when even 10\% of the data qubits' idle phase escapes decoupling (Fig.~\ref{fig:hourly}c).
 For the four $X$-basis events, in which data-qubit phase errors would be visible, this constrains
@@ -524,18 +539,21 @@ $d$ & static & located & oracle & (95\% CI) & $p$ & closed \\
 Event-aware decoding lowers the logical error rate of burst-hit shots by 8--9\% at distances 7 and
 11 and recovers 73--80\% of what perfect knowledge of the impact gives (Table~\ref{tab:decode}). At
 distance 15 the effect has the same size, but burst failures are too rare in 3{,}000 shots to be
-significant. In the regime tested, bursts that cover a patch for a whole shot at distances up to 15,
+significant. In the regime tested, bursts that cover a patch from onset to the end of the shot at distances up
+to 15,
 the ceiling itself is low. Such a burst leaves little for reweighting to exploit, and in our tests a
 location taken from neighboring patches did not raise the ceiling. Within a patch, the located event
 is a modest bonus for decoding.
 
 For the operator, located events accumulate into maps of the chip. In simulation, a $3\times3$ array
-locates a weak recurring source of events, such as a contamination speck, to $0.2$--$0.8$ qubit
+locates a weak recurring source of events in a gap between patches, such as a contamination
+speck, to $0.2$--$0.8$ qubit
 spacings from 25--400 events, where a single patch misses it by $8$--$9$ qubit spacings
-(Appendix~\ref{sec:population}). The method is cheap enough to run beside a decoder. The per-check
-counts cost one addition per check per cycle, $4$~$\mu$s per cycle for the 432 checks of a $3\times3$
-chip of distance-7 patches in unoptimized single-core Python. The full inversion takes about two
-and a half minutes per event, against events that arrive about hourly (Appendix~\ref{sec:baselines}).
+(Appendix~\ref{sec:population}). Tracking is cheap enough to run beside a decoder. The per-check counts cost one addition per
+check per cycle, $4$~$\mu$s per cycle for the 432 checks of a $3\times3$ chip of distance-7 patches
+in unoptimized single-core Python, and far less in compiled code. The full inversion takes about
+two and a half minutes per event, which suits offline diagnosis of events that arrive about hourly
+(Appendix~\ref{sec:baselines}).
 
 
 %======================================================================

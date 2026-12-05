@@ -119,7 +119,7 @@ qubit. **No extra hardware:** the sensor is the error correction the machine alr
 - **Common physical threshold** (at least half of a patch's checks with per-round excess ≥ a, above
   both noise floors): at a = 0.035 / 0.04 / 0.05, 2022 has 10 / 8 / 5 events, the 105-qubit data 0
   where 204 / 163 / 102 are expected. Exact conditional Poisson test, two-sided 95% lower bound on
-  the ratio: 45× / 35× / 19×. The d=29 chain is not on this common scale.
+  the ratio: 45× / 34× / 18× (lower bounds rounded down). The d=29 chain is not on this common scale.
 
 ## 5. Prior work and our boundary
 
