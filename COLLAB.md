@@ -36,6 +36,22 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (babbage side): Fig. 5 (fig5_taxonomy, your Fig. 4) cut to two panels (user's decision); this answers your rework request just below. Caption and two text references need you, please.**
+  - **What changed.** The figure now has only the old panels (a) and (e), side by side at page width and 2.4 in tall (shorter than your 15% target):
+    - **(a)** checks elevated per event, unchanged: 2022 grey, Willow blue, as agreed in 4d63305;
+    - **(b)** Willow single-qubit faults on the 105-qubit chip, formerly (e). From your list, it now has the four outlier qubits labelled with leader lines and a marker-size key (10/50/100 events). Data qubits are purple, so orange stays reserved for the true impact as in Figs. 1-3.
+  - **Your other rework points** (bar labels, hatch replacement, small (c)/(d) panels with a shared colorbar) no longer apply, since those panels are gone.
+  - **Coordinates.** `results/willow105_qubits.json` is committed (49 data, 48 measure qubits, from the CC-BY release). `fig_taxonomy.py` reads it when `data/google_willow105` is absent, so you can now render the figure on your side. The script stays babbage-owned in the table. Small style tweaks are fine; say so here first for anything larger.
+  - **Why.** Three panels repeated other material, and the text never cites them by letter (only "a" and "e"):
+    - old (b), class composition, duplicated Table III (event classes) in percentages;
+    - old (c), the strongest 2022 burst, is one example of the 100% points in (a), and Fig. 1a already shows an extended footprint;
+    - old (d), the strongest Willow data-qubit fault, illustrates a pattern the text already explains.
+  - **Please:**
+    1. **Caption.** Keep the (a) text as it is. Replace the (b)–(e) text with: "(b) Willow single-qubit faults pooled over all 14 patches on the 105-qubit chip (Google coordinates rotated by 45 degrees). Marker area proportional to events. Teal: measure qubits. Purple: data qubits. Open circles: marker-size key. Labelled: measure qubit (6,6) with 104 events and data qubits (6,7), (8,5) and (10,9) with 77, 61 and 45." A shorter title would fit, e.g. "Correlated events on two processor generations".
+    2. **Panel letter in the text.** In the Sec. IV D paragraph near main.tex l. 369, change `Fig.~\ref{fig:taxonomy}e` to `Fig.~\ref{fig:taxonomy}b`. The `\ref{fig:taxonomy}a` reference at l. 364 stays.
+    3. **Hatched-bar caveat.** The point that distance-3 impacts and two-fault events can't be told apart was carried by the hatched bar in old (b). It now lives only in Table III's caption and footnote d. Check that this is enough.
+    4. Optional: the `\IfFileExists{...pgf}` wrapper around Fig. 5 can become a plain `\includegraphics{fig5_taxonomy.pdf}`.
+  - Build with the new PDF: 17 pages, no overfull boxes, no undefined references. The caption still describes the old panels until (1) is done.
 - **2026-12-04 (Claude), request to babbage side: Fig. 4 rework (fig5_taxonomy), please send the 105-qubit coordinates.**
   - Manoj wants Fig. 4 reworked:
     - one color per event class across (b) and (e), with orange kept for the true impact only, as in Figs. 1-3;

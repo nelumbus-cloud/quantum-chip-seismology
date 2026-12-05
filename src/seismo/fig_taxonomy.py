@@ -1,14 +1,12 @@
-"""Figure: one event taxonomy across two processor generations (Tables 1-2 as a picture).
+"""Figure: correlated events on two processor generations.
 
   a  Share of a patch's checks elevated per event (strong events, scan z > 8), by generation and patch size.
-  b  Class composition per dataset (z > 5; Willow d=29 from taxonomy.py).
-  c  A 2022 burst on a d=5 patch (per-check excess z on the patch layout).
-  d  A Willow data-qubit fault on a d=5 patch.
-  e  Willow single-qubit faults pooled onto the 105-qubit chip.
-Kept deliberately sparse: counts, sample sizes and class definitions live in the caption.
+  b  Willow single-qubit faults pooled onto the 105-qubit chip; the four recurring qubits labelled.
+Class counts are in the event-class table, not here (an earlier class-composition panel and two
+example patch maps duplicated that table, panel a and Fig. 1a).
 
 Inputs: results/real_2022_events.json, results/real_willow105_events.json,
-        results/taxonomy_willow_d29.json, data/google_willow105/*/metadata.json (chip layout).
+        data/google_willow105/*/metadata.json (chip layout).
 Run:  .venv-seismo/bin/python -m src.seismo.fig_taxonomy
 Out:  results/fig5_taxonomy.{pdf,png}
 """
@@ -21,7 +19,6 @@ from collections import Counter
 
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
 
 from . import figstyle as fs
 from .real_google2022 import ROOT
@@ -30,8 +27,7 @@ R = lambda f: os.path.join(ROOT, "results", f)
 CLS = ["extended", "two-fault", "measure", "data", "unresolved"]
 NAME = {"extended": "impact-like", "two-fault": "two faults", "measure": "measure qubit", "data": "data qubit",
         "unresolved": "unresolved"}
-CCOL = {"extended": fs.BLUE, "two-fault": fs.PURPLE, "measure": fs.TEAL, "data": fs.ORANGE, "unresolved": fs.NEUTRAL}
-ZCMAP = LinearSegmentedColormap.from_list("z", ["#FFFFFF", "#DCE7F3", fs.BLUE2, fs.BLUE, "#08254A"])
+CCOL = {"extended": fs.BLUE, "two-fault": fs.PURPLE, "measure": fs.TEAL, "data": fs.PURPLE, "unresolved": fs.NEUTRAL}
 rot = lambda r, c: ((c - r) / np.sqrt(2), -(c + r) / np.sqrt(2))     # Google (row, col) -> square-on layout
 
 
@@ -56,57 +52,17 @@ def panel_a(ax, e22, e24):
     ax.spines["bottom"].set_visible(False)
 
 
-def panel_b(ax, e22, e24, d29):
-    rows = [("2022", Counter(e["cls"] for e in e22 if e["zscan"] >= 5)),
-            ("Willow 105Q", Counter(e["cls"] for e in e24 if e["zscan"] >= 5)),
-            ("Willow d=29", Counter("extended" if r["cls"] == "chip-wide" else r["cls"] for r in d29))]
-    d3_two = sum(1 for e in e22 if e["zscan"] >= 5 and e["distance"] == 3 and e["cls"] == "two-fault")
-    for i, (name, c) in enumerate(rows):
-        n = sum(c.values())
-        left = 0.0
-        for k in CLS:
-            w = c.get(k, 0) / n
-            if w == 0:
-                continue
-            if i == 0 and k == "two-fault":      # 2022 d=3: impact and two faults not separable
-                wd3 = d3_two / n
-                ax.barh(i, wd3, left=left, color="white", edgecolor=CCOL[k], hatch="////", lw=0, height=0.6)
-                ax.barh(i, w - wd3, left=left + wd3, color=CCOL[k], lw=0, height=0.6)
-            else:
-                ax.barh(i, w, left=left, color=CCOL[k], lw=0, height=0.6)
-            left += w
-    ax.set_yticks(range(len(rows)), [r[0] for r in rows])
-    ax.invert_yaxis()
-    ax.set_xlim(0, 1)
-    ax.set_xticks([0, 0.5, 1], ["0", "50", "100%"])
-    ax.set_xlabel("share of events")
-    ax.tick_params(axis="y", length=0, pad=11)
-    ax.spines["left"].set_visible(False)
-    hs = [plt.Rectangle((0, 0), 1, 1, color=CCOL[k]) for k in CLS[:4]]
-    ax.legend(hs, [NAME[k] for k in CLS[:4]], ncol=4, loc="upper center", bbox_to_anchor=(0.45, -0.36),
-              fontsize=7, handlelength=0.8, handletextpad=0.3, columnspacing=0.9, borderaxespad=0.2)
-
-
-def patch_map(ax, e, title, mark=None):
-    S = np.array(e["sites"])
-    z = np.clip(np.array(e["z"]), 0, 14)
-    X, Y = rot(S[:, 0], S[:, 1])
-    sc = ax.scatter(X, Y, c=z, cmap=ZCMAP, vmin=0, vmax=14, s=70, marker="D", edgecolor="#B0B0B0", lw=0.4, zorder=2)
-    if mark is not None:
-        mx, my = rot(*mark)
-        ax.scatter([mx], [my], marker="o", s=45, facecolor="none", edgecolor=fs.RED, lw=1.4, zorder=3)
-    ax.set_aspect("equal")
-    ax.margins(0.1)
-    ax.axis("off")
-    return sc
-
-
 def chip_map(ax, e24):
     dq, mq = set(), set()
     for m in glob.glob(os.path.join(ROOT, "data/google_willow105/*/*/*/*/metadata.json")):
         j = json.load(open(m))
         dq |= {tuple(q) for q in j["data_qubit_coords"]}
         mq |= {tuple(q) for q in j["meas_qubit_coords"]}
+    if dq:                                       # refresh the committed layout so machines without the data can plot
+        json.dump({"data": sorted(dq), "meas": sorted(mq)}, open(R("willow105_qubits.json"), "w"))
+    else:
+        j = json.load(open(R("willow105_qubits.json")))
+        dq, mq = set(map(tuple, j["data"])), set(map(tuple, j["meas"]))
     D, M = np.array([rot(*p) for p in dq]), np.array([rot(*p) for p in mq])
     ax.scatter(D[:, 0], D[:, 1], s=4, color="#DDDDDD", lw=0, zorder=1)
     ax.scatter(M[:, 0], M[:, 1], s=4, color="#DDDDDD", lw=0, zorder=1)
@@ -114,6 +70,21 @@ def chip_map(ax, e24):
     for (k, q), n in sorted(cnt.items(), key=lambda kv: kv[1]):
         x, y = rot(*q)
         ax.scatter([x], [y], s=3 + 1.6 * n, color=CCOL[k], alpha=0.9, edgecolor="white", lw=0.5, zorder=3)
+    top = sorted(cnt.items(), key=lambda kv: -kv[1])[:4]
+    off = {(6, 6): (16, 20), (6, 7): (14, -16), (8, 5): (-38, -14), (10, 9): (14, -4)}   # clear of the dots
+    for (k, q), n in top:
+        q = tuple(int(v) for v in q)
+        x, y = rot(*q)
+        ax.annotate(f"({q[0]},{q[1]})", (x, y), xytext=off.get(q, (8, 6)), textcoords="offset points",
+                    fontsize=6.5, color=fs.INK, zorder=4,
+                    arrowprops=dict(arrowstyle="-", color=fs.INK, lw=0.5, shrinkA=1, shrinkB=4))
+    hs = [plt.Line2D([], [], ls="", marker="o", ms=5, color=CCOL[k]) for k in ("measure", "data")]
+    leg = ax.legend(hs, [NAME["measure"], NAME["data"]], ncol=2, loc="upper center", bbox_to_anchor=(0.5, 0.0),
+                    fontsize=7, handletextpad=0.2, borderaxespad=0.1, frameon=False)
+    ax.add_artist(leg)
+    ks = [plt.scatter([], [], s=3 + 1.6 * n, facecolor="none", edgecolor=fs.GREY, lw=0.6) for n in (10, 50, 100)]
+    ax.legend(ks, ["10", "50", "100 events"], loc="lower right", bbox_to_anchor=(1.16, -0.02), fontsize=6.5,
+              labelspacing=0.9, handletextpad=0.6, borderaxespad=0.1, frameon=False)
     ax.set_aspect("equal")
     ax.margins(0.05)
     ax.axis("off")
@@ -123,26 +94,12 @@ def main():
     fs.use()
     e22 = json.load(open(R("real_2022_events.json")))["events"]
     e24 = json.load(open(R("real_willow105_events.json")))["events"]
-    d29 = json.load(open(R("taxonomy_willow_d29.json")))["events"]
-    fig = plt.figure(figsize=(fs.PAGE, 3.9))
-    gs = fig.add_gridspec(2, 6, height_ratios=[1, 1.15], hspace=0.78, wspace=0.6)
-    top = gs[0, :].subgridspec(1, 2, wspace=0.42)      # room for (b) row labels beside the boxed (a)
-    a = fig.add_subplot(top[0]); b = fig.add_subplot(top[1])
-    c = fig.add_subplot(gs[1, :2]); d = fig.add_subplot(gs[1, 2:4]); e = fig.add_subplot(gs[1, 4:])
+    fig = plt.figure(figsize=(fs.PAGE, 2.4))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.45, 1], wspace=0.12)
+    a, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
     panel_a(a, e22, e24)
-    panel_b(b, e22, e24, d29)
-    ex22 = max((x for x in e22 if x["distance"] == 5 and x["cls"] == "extended"), key=lambda x: x["zscan"])
-    ex24 = max((x for x in e24 if x["distance"] == 5 and x["cls"] == "data"), key=lambda x: x["zscan"])
-    sc = patch_map(c, ex22, "2022 burst")
-    patch_map(d, ex24, "Willow data-qubit fault", mark=ex24["qubit"])
-    cax = d.inset_axes([0.62, -0.02, 0.36, 0.035])
-    cb = fig.colorbar(sc, cax=cax, orientation="horizontal", ticks=[0, 7, 14])
-    cb.ax.tick_params(labelsize=6, length=2, pad=1)
-    cb.outline.set_visible(False)
-    cb.set_label("excess (z)", fontsize=6, labelpad=1)
-    chip_map(e, e24)
-    for ax, k, t in ((a, "a", "Checks elevated per event"), (b, "b", "Event classes"), (c, "c", "2022 burst"),
-                     (d, "d", "Willow data-qubit fault"), (e, "e", "Willow faults on the chip")):
+    chip_map(b, e24)
+    for ax, k, t in ((a, "a", "Checks elevated per event"), (b, "b", "Willow faults on the chip")):
         fs.panel(ax, k, t)
     fs.save(fig, R("fig5_taxonomy"))
     print("wrote", R("fig5_taxonomy.pdf"))
