@@ -403,19 +403,28 @@ injections into real or simulated hardware data.
 Log-U: log-uniform.}
 \label{tab:params-sim}
 \footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{2.6cm}p{2.6cm}p{4.4cm}p{3.6cm}p{3.6cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}}
 \toprule
 study (where) & code & impacts & positions, counts & notes \\
 \midrule
-Precision vs sandwich (Fig.~\ref{fig:accuracy}a) & $3\times3$ chip & amp $0.1$, $\lambda=3$, $t_0=6$ & 6 fixed positions; 200 shots each & $J$ from the score over the shots; $\lambda$ held at its true value \\
+Locator vs asymptotic precision (Fig.~\ref{fig:accuracy}a) & $3\times3$ chip & amp $0.1$, $\lambda=3$, $t_0=6$ & 6 fixed positions; 200 shots each & $J$ from the score over the shots; $\lambda$ held at its true value \\
+\addlinespace[2pt]
 Array localization, baselines (Fig.~\ref{fig:accuracy}b) & $3\times3$ chip & amp Log-U $[0.03,0.3]$, $\lambda=3$ & uniform over the array and margin; 300 impacts, 200 nulls & same events for the loudest-check and centroid baselines \\
+\addlinespace[2pt]
 Recurring source (Appendix~\ref{sec:population}) & $3\times3$ chip & as above; 40\% from a source in a gap & source spread $\sigma=1.5$; $N=25$--$400$ events, 5 resamples & \\
+\addlinespace[2pt]
 Cram\'er--Rao scaling & single patch $d=5$--21; arrays $1\times1$--$5\times5$ of $d=7$ & amp $0.01$--$0.1$, $\lambda=3$, 10 cycles after onset & uniform; 60--100 positions per point & $p_0=10^{-4}$--$3\times10^{-3}$ \\
-Transport model (Fig.~\ref{fig:robust}a) & $3\times3$ chip & strength Log-U $[0.03,0.3]$; phonon diffusion (footprint $\approx3$), reflecting edges; quasiparticle diffusion, recombination, weak bulk trapping; errors: amplitude damping plus dephasing & uniform; 240 per variant, 1000 nulls & variants: isotropic, absorbing trap stripe in a gap, 3:1 anisotropy; REI centroid: sites with rate $>1/(T+1)$, weighted by rate$^2$ \\
+\addlinespace[2pt]
+Transport model (Fig.~\ref{fig:robust}a) & $3\times3$ chip & strength Log-U $[0.03,0.3]$; phonon diffusion (footprint $\approx3$), reflecting edges; quasiparticle diffusion, recombination, weak bulk trapping; errors: amplitude damping plus dephasing & uniform; 240 per variant, 1000 nulls & variants: isotropic, absorbing trap stripe in a gap, 3:1 anisotropy; centroid baseline (Appendix~\ref{sec:baselines}): checks with rate $>1/(T+1)$, weighted by rate$^2$ \\
+\addlinespace[2pt]
 Frequency shift (Fig.~\ref{fig:robust}b) & Willow $d=29$ chain coordinates; data and measurement flips $0.012$ (detector rate $\approx0.048$) & $\theta_{\max}\in\{0.25,0.5,1,1.5,2.5\}\pi$, $\lambda\in\{1.5,3\}$, recovery 250 cycles, $\varepsilon\in\{0,0.1\}$; 400 cycles, $t_0=50$, fit window 300 & uniform over the chain's bounding box; 60 per cell & \\
+\addlinespace[2pt]
 Footprint scale (Fig.~\ref{fig:robust}c) & $3\times3$ chip & amp $=A_0(3/\lambda)^2$, $A_0$ Log-U $[0.05,0.4]$; $\lambda=0.75$--24 & uniform; 150 per $\lambda$, 1000 nulls & search grid extended to $\lambda=0.25$--24 \\
+\addlinespace[2pt]
 Single-qubit faults (Sec.~\ref{sec:robust}) & $3\times3$ chip & one data qubit, $p\in\{0.05,0.2\}$; leakage-like (decay 5 cycles) or TLS-like (step) & random data qubit; 100 per cell & ``fires'': detection statistic above the 1\% threshold \\
+\addlinespace[2pt]
 Event-aware decoding (Table~\ref{tab:decode}) & single patch $d=7$, 11, 15 & amp bins $[0.02,0.05)$, $[0.05,0.1)$, $[0.1,0.2)$, $[0.2,0.4]$, Log-U within a bin; $\lambda=3$ & uniform over the patch plus $d/2$ on each side; 4000 shots per bin ($d=15$: 1000) & $\kappa$ calibrated per distance on 400 shots ($0.33$, $0.36$, $0.32$); thresholds from 1000 nulls \\
+\addlinespace[2pt]
 Mechanism signatures (Appendix~\ref{sec:mech}) & $d=5$ rotated, Google form, 30 cycles & one mechanism at rate $0.03$ per cycle & central measure qubit, data qubit or CZ; 40\,000 shots each & \\
 \bottomrule
 \end{tabular}
@@ -427,14 +436,17 @@ Mechanism signatures (Appendix~\ref{sec:mech}) & $d=5$ rotated, Google form, 30 
 classification at the injected onset unless stated otherwise.}
 \label{tab:params-inj}
 \footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{2.8cm}p{3.6cm}p{4.8cm}p{2.4cm}p{3.2cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.2cm}}
 \toprule
 test (where) & data & injected & counts & notes \\
 \midrule
-Classifier, patches (Table~\ref{tab:validation}) & 2022: $d=3$, 5 ($T=25$), $d=25$ chain ($T=50$); Willow: $d=3$, 5, 7 ($T=130$) & impacts: data and measurement errors with power-law footprint, $\lambda\in\{1.5,3\}$, amp $\in\{0.02,0.05,0.10\}$; single data- or measure-qubit faults at the same amp; decay 120 shots & 60 per cell & \\
+Classifier, patches (Table~\ref{tab:validation}) & 2022: $d=3$, 5 ($T=25$), $d=25$ chain ($T=50$); Willow: $d=3$, 5, 7 ($T=130$) & impacts: data and measurement errors with power-law footprint, $\lambda\in\{1.5,3\}$, amp~$\in\{0.02,0.05,0.10\}$; single data- or measure-qubit faults at the same amp; decay 120 shots & 60 per cell & \\
+\addlinespace[2pt]
 Classifier, chain (Table~\ref{tab:validation}) & simulated $d=29$ chain (as the frequency-shift study) & impacts $\theta_{\max}$ U$[0.3,1.5]\pi$, $\lambda\in\{1.5,3\}$; measure fault $p$ U$[0.03,0.2]$; data fault $p$ U$[0.02,0.1]$; window 300 cycles & 60 per class & \\
+\addlinespace[2pt]
 Uncertainty calibration (Sec.~\ref{sec:hourly}) & real quiet $d=29$ shots & measurement-type errors, $\lambda\in\{1,1.5,2,3\}$, 1100--3200 excess detections per shot & 300 per variant & variants: exact, per-qubit response spread, 3:1 anisotropy, phase wrapping, all \\
-Window check (Appendix~\ref{sec:rates}) & 2022: $d=5$ ($T=25$), $d=25$ ($T=50$); Willow: $d=5$ ($T=50$, 130, 250), $d=7$ ($T=130$, 250) & impacts, amp $\in\{0.05,0.1,0.2\}$, $\lambda\in\{3,6\}$; decay 140 shots (2022), and on Willow 120, $15\,273/T$ or $\max(1, 909/T)$ shots & 30 per cell & full counting pipeline (scan, onset, window, common rule) \\
+\addlinespace[2pt]
+Window check (Appendix~\ref{sec:rates}) & 2022: $d=5$ ($T=25$), $d=25$ ($T=50$); Willow: $d=5$ ($T=50$, 130, 250), $d=7$ ($T=130$, 250) & impacts, amp~$\in\{0.05,0.1,0.2\}$, $\lambda\in\{3,6\}$; decay 140 shots (2022), and on Willow 120, $15\,273/T$ or $\max(1, 909/T)$ shots & 30 per cell & full counting pipeline (scan, onset, window, common rule) \\
 \bottomrule
 \end{tabular}
 \end{table*}

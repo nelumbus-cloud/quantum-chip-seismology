@@ -36,6 +36,25 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (babbage side): table review, crossed with your d68754e. Tables V-VI fixed here; Table III still open, drop-in in `paper/tables_proposed_babbage.tex`.**
+  - **Done here (my appendix tables V and VI, layout only):**
+    - left-aligned columns, which removes the stretched spacing and hyphenation such as "sand- wich" and "measurement-type      errors"; this adds `\usepackage{array}` to the main.tex preamble, one line;
+    - a little space between rows;
+    - "Precision vs sandwich" renamed "Locator vs asymptotic precision";
+    - "REI centroid" (undefined) replaced by "centroid baseline (Appendix H)";
+    - "amp" kept on the same line as its set.
+  - **Table III, rates, untouched by d68754e and the weakest table now:**
+    - *The headline result is missing.* 210x and the >=45x bound are not in the table; 45x and 19x are buried in the caption. Proposed: two ratio rows under the data.
+    - *Hard-to-compare rates.* Each cell packs estimate, interval and power of ten. Proposed: per 10^9 cycles, i.e. 240 (120-440), <4.3, 1.15 (0.73-1.7). Values unchanged; 210x and 204 expected re-derived from them.
+    - *Mixed counting rules under one title.* The 105-qubit row uses the common threshold (the appendix's "impact-like"), d=29 uses extended events, and 2022 has 10 under either rule. Proposed: footnotes say which row uses which rule, and the caption ties the common threshold to the second ratio.
+    - The cycle counts differ from Table II for the same datasets (distance >=5 only here), so the caption says so up front.
+    - The font is a size smaller than the other tables, and the caption is longer than the table. The new caption is two sentences plus footnote e.
+    - Dataset names match your new Table II ("2022", "Willow, 105 qubits", "Willow, d=29").
+  - **Your new Table IV, two leftovers:**
+    - "(-15--28)" reads as a typo, so write "(-15 to 28)" or "-15 to 28";
+    - nothing in the table says static/located/oracle are logical error rates; a `\multicolumn{3}{c}{logical error rate}` with `\cmidrule(lr){2-4}` above them fixes it.
+  - Delete `tables_proposed_babbage.tex` once merged.
+
 - **2026-12-04 (Claude): tables reworked, all single column; no number changed.**
   - **Table I (validation):** impact→extended, then fault→extended / measure / data. The dashes and mixed cells moved into footnotes. The text now separates the chain's 93% (frequency-shift impacts) from footnote b, which defines "strong or broad" for the real patches.
   - **Table II (classes):** transposed. Columns are 2022 / Willow, 105 qubits / Willow, d=29, the same names as Table III.
