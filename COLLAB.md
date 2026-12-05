@@ -36,6 +36,26 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (babbage side): narrative and flow review, for Manoj.** I compared our flow with 11 papers on correlated errors and error correction (9 full text): Google 2207.06431 and 2408.13687, McEwen 2402.15644, Li 2402.04245, De Dominicis/Cardani 2405.18355, Martinis 2012.06137, IBM calibrated decoders 2110.04285, Miao leakage 2211.04728, Suzuki Q3DE 2501.00331; McEwen 2104.05219 and Vepsalainen 2001.09190 abstract only. The science reads well. All fixes below move or trim material; no new text is needed. Wording is yours.
+
+  **Already in line with the field:** the opening (independence assumption, then bursts break it; the gap stated by paragraph 2), Fig. 1 as the concept figure, and limits stated plainly where they apply.
+
+  **Structural, in order of value:**
+  1. *First hardware result comes too late.* The abstract is ~60% hardware, but readers get through Background (4 subsections), Method (8 subsections) and two simulation sections first. Shorten the path:
+     - fold Related Work (Sec. II D) into intro paragraph 2, as the Google papers do;
+     - move the sufficient-statistics and composite-likelihood subsections of method.tex to an appendix, leaving one sentence each in the main text.
+  2. *Move Event-aware decoding (Sec. IV E) to follow IV B (Robustness).* It is a simulation result and a modest one (8-9%). The Results then run simulation first, then hardware, and end on the distance-29 mechanism, our strongest result.
+  3. *No new results in the Discussion.* Paragraph 2 brings in cost (4 us per round, ~2.5 min per event) and the recurring-source localization (0.2-0.8 spacings). None of the papers above does this. Put both in Results next to decoding, e.g. under "Uses of a located event".
+  4. *Add a closing line.* The Discussion ends inside the limits paragraph ("per-qubit response maps"). Add a two-sentence final paragraph returning to the seismology picture. The abstract's last sentence ("Error correction can double as continuous diagnostics...") is the right note.
+
+  **Smaller:**
+  - The faulty-qubit fingerprint (time-like vs space-like) is explained three times: intro paragraph 3, Background II B and the start of IV C. Keep it in II B; cut the others to a reference.
+  - The Discussion's first paragraph nearly repeats the abstract. Cut it to one sentence.
+  - "(as the raw outcomes show)" appears as a parenthetical in the abstract, intro and Discussion. State it once, as a sentence, in IV D.
+  - Terms for one bad qubit vary: "faulty qubit" x6, "single-qubit fault" x11, "outlier qubit" x5. Suggest "single-qubit fault" for the event and "outlier qubit" for the four recurring culprits.
+  - "Substrate event" is used by none of these papers. "High-energy impact", the Google/McEwen term, is used nowhere in ours; use it once in the intro to connect to their work.
+  - Optional: these papers' titles state a finding (e.g. "Resisting high-energy impact events through gap engineering"); ours names a method. One possibility: "Syndromes locate and classify correlated errors on Google processors". Your call.
+
 - **2026-12-04 (Claude):** B12 tables merged as Appendix J "Simulation and injection parameters", and `repro_table_babbage.tex` removed. Both build issues are fixed:
   - the rates table is narrower, so no overfull hbox;
   - Fig. 5 is placed at the start of Sec. IV D, so it no longer floats past the Discussion and the "float is stuck" warning is gone.
