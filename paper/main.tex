@@ -199,7 +199,7 @@ $2.4$, against $15$. The check with the most detection events, taken as the posi
 median of $3.9$ qubit spacings, and the locator is closer on 84\% of events. The Cram\'er--Rao
 bound, taken as the median over all impact positions at a fixed amplitude, keeps falling with array
 size, from $5.9$ qubit spacings for one patch to $1.4$ for $3\times3$ and $1.1$ for $4\times4$,
-where it levels off. For one patch and $3\times3$ it happens to match the empirical medians above,
+where it levels off (Appendix~\ref{sec:crbscale}). For one patch and $3\times3$ it happens to match the empirical medians above,
 which are over detected events. Lower physical error rates help weak events most. The bound for a
 weak burst halves when the physical error rate falls from $3\times10^{-3}$ to $10^{-4}$.
 
@@ -371,21 +371,27 @@ this bound neither confirms nor contradicts the distance-29 rate (Appendix~\ref{
 
 \begin{table}[!tbp]
 \centering
-\caption{\textbf{Rates of extended events} on codes of distance $\geq5$, with exact 95\% Poisson
-intervals. With one physical threshold for both (half of a patch's checks with per-cycle excess
-$\geq0.035$), the 2022 codes hold 10 events and the 105-qubit chip none where 204 are expected. The
-ratio is at least $45\times$, and $19\times$ at threshold $0.05$ (Appendix~\ref{sec:rates}).}
+\caption{\textbf{Chip-scale bursts across generations.} Extended events on codes of distance
+$\geq5$, with exact 95\% Poisson intervals. The cycle counts cover these codes only.}
 \label{tab:rates}
 \footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrl}
+\begin{tabular}{lrrr}
 \toprule
-dataset & cycles & events & per cycle \\
+dataset & cycles & events & per $10^9$ cycles \\
 \midrule
-2022 & $4.2\times10^7$ & 10 & $2.4\ (1.2$--$4.4)\times10^{-7}$ \\
-Willow, 105 qubits & $8.5\times10^8$ & 0 & $<4.3\times10^{-9}$ \\
-Willow, $d=29$ & $2\times10^{10}$ & 23 & $1.15\ (0.73$--$1.7)\times10^{-9}$ \\
+2022$^a$ & $4.2\times10^7$ & 10 & 240 (120--440) \\
+Willow, $d=29$ & $2\times10^{10}$ & 23 & 1.15 (0.73--1.7) \\
+Willow, 105 qubits$^b$ & $8.5\times10^8$ & 0 & $<4.3$ \\
+\midrule
+\multicolumn{3}{l}{2022 vs Willow, $d=29$} & $210\times$ \\
+\multicolumn{3}{l}{2022 vs Willow, 105 qubits (95\% bound)} & $\geq45\times$ \\
 \bottomrule
 \end{tabular}
+\par\smallskip{\raggedright\footnotesize
+$^a$10 extended events, and 10 above the common threshold.
+$^b$Common threshold: at least half of a patch's checks with per-cycle excess $\geq0.035$
+(Appendix~\ref{sec:rates}). 204 expected at the 2022 rate. At threshold $0.05$ the bound is
+$19\times$. Per qubit-cycle the first ratio is $240\times$.\par}
 \end{table}
 
 The weaker extended events of the distance-29 code behave like impacts. Six of its 23 extended
@@ -395,7 +401,7 @@ $32$--$71\%$. Pooled, they behave like the large ones. The chip-plane signature 
 Sec.~\ref{sec:hourly} appears in 15 of the 16 that have distant checks to compare, and all 17 decay
 rather than switch on and off. Their hottest checks are spread over 11 different checks (uniformity
 $p=0.16$), as impacts would be and a recurring faulty qubit would not. Their error type is not tested
-individually (Appendix~\ref{sec:weak}).
+individually (Appendix~\ref{sec:weak}, Fig.~\ref{fig:hwsupp}).
 
 \subsection{Rare correlated events in a distance-29 repetition code}
 \label{sec:hourly}
@@ -440,7 +446,7 @@ deliberately unmodeled physics into quiet shots of the same data, with a spread 
 response, 3:1 anisotropy and phase wrapping, and fit them exactly as the real events. On these
 injections the median position error is $0.3$--$1.4$ qubit spacings. The three localized real
 events have calibrated 68\% uncertainty regions of radius $0.8$, $1.8$ and $3.3$ qubit spacings
-(Fig.~\ref{fig:hourly}a). The other three are too broad for the chain, and the largest covers nearly
+(Fig.~\ref{fig:hourly}a, Appendix~\ref{sec:regions}). The other three are too broad for the chain, and the largest covers nearly
 the whole chip. A jackknife shows that no single check drives a position. Leaving out any one check,
 or any two adjacent checks, never moves a center outside its region.
 
@@ -504,12 +510,13 @@ Paired one-sided McNemar test. Gap closed: (static $-$ located)/(static $-$ orac
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{rcccccc}
 \toprule
- & & & & reduction, \% & & gap \\
+ & \multicolumn{3}{c}{logical error rate} & reduction, \% & & gap \\
+\cmidrule(lr){2-4}
 $d$ & static & located & oracle & (95\% CI) & $p$ & closed \\
 \midrule
 7 & 0.198 & 0.182 & 0.178 & 7.9 (4.2--11.4) & $2\times10^{-5}$ & 0.80 \\
 11 & 0.071 & 0.065 & 0.063 & 8.8 (2.9--14.6) & 0.003 & 0.73 \\
-15 & 0.027 & 0.024 & 0.024 & 8.8 ($-15$--28) & 0.26 & 0.88 \\
+15 & 0.027 & 0.024 & 0.024 & 8.8 ($-15$ to 28) & 0.26 & 0.88 \\
 \bottomrule
 \end{tabular}
 \end{table}

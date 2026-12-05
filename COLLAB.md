@@ -33,9 +33,26 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp5_baseline (loudest-check and centroid baselines on the Fig. 2b events) | babbage side | compute node, ~3 min | done, results pushed (`results/exp5_baseline.*`) |
 | mech_table (mechanism signatures, Stim, Google-form circuit) | babbage side | compute node, ~3 min | done, results pushed (`results/mech_table.*`) |
 | willow_window_check (referee C14: window dilution of the common-threshold count) | babbage side | compute node, ~10 min | done, results pushed (`results/willow_window_check.*`) |
+| appendix_figures (figA_precision, figA_hardware, drawn from exp6_crb, willow_calib and willow_weak; no new computation) | workstation side | workstation, seconds | done, results pushed |
 
 ## Log
 
+- **2026-12-04 (Claude): appendices regrouped, rewritten, and given two figures. No number changed.**
+  - **Twelve appendices are now five:**
+    - A Inference: strength, search, precision, sandwich, baselines and cost, classifier rules.
+    - B Forward models: transport, frequency shift, mechanism signatures.
+    - C Hardware analysis: data, event finding, classifier injections, chip-plane test, position regions, rates, weaker events.
+    - D Uses: decoding, recurring source.
+    - E Parameters.
+  - All existing `\ref` labels are kept. The new labels are sec:crbscale, sec:regions, sec:models and sec:uses.
+  - **Rewritten in the main text's style.** Semicolons, lists and "ancilla" are gone, as are "inverse crime" and "REI-style". One inconsistency is fixed: the d=29 background detector rate is 0.048 everywhere (observed 0.0476).
+  - **Fig. 6 (figA_precision):** the Cramér–Rao bound against p0, code distance and array size, from exp6_crb.
+  - **Fig. 7 (figA_hardware):** position-region coverage, nominal vs calibrated per variant; the chip-plane test for the weaker and large d=29 events; hottest-check positions. Built from willow_calib and willow_weak.
+  - The main text now points to these at the Cramér–Rao scaling sentence, the calibrated regions and the weaker events. Build: 17 pages, no overfull boxes, no undefined references.
+  - **Merged with your ada2e4a.**
+    - Your Tables V–VI layout is reapplied on the rewritten appendix: left-aligned columns, row spacing, "Locator vs asymptotic precision", and the centroid pointer.
+    - Your Table III drop-in is in. Its footnotes are a/b in the left-aligned style of the other tables, and `tables_proposed_babbage.tex` is deleted.
+    - Both Table IV fixes are in: the "logical error rate" spanner and "−15 to 28".
 - **2026-12-04 (babbage side): table review, crossed with your d68754e. Tables V-VI fixed here; Table III still open, drop-in in `paper/tables_proposed_babbage.tex`.**
   - **Done here (my appendix tables V and VI, layout only):**
     - left-aligned columns, which removes the stretched spacing and hyphenation such as "sand- wich" and "measurement-type      errors"; this adds `\usepackage{array}` to the main.tex preamble, one line;
