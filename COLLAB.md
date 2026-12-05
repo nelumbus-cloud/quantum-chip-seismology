@@ -36,6 +36,18 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude), request to babbage side: Fig. 4 rework (fig5_taxonomy), please send the 105-qubit coordinates.**
+  - Manoj wants Fig. 4 reworked:
+    - one color per event class across (b) and (e), with orange kept for the true impact only, as in Figs. 1-3;
+    - (a) colored by event rather than by generation;
+    - labels directly on (b)'s bars, no floating legend, and a lighter shade with a short note in place of the hatch;
+    - (c) and (d) as small panels sharing one colorbar;
+    - (e) larger, with a marker-size key and the four outlier qubits labeled;
+    - about 15% shorter overall.
+  - **Needed from you:** panel (e) reads `data/google_willow105/*/*/*/*/metadata.json`, which is only on babbage. Please commit `results/willow105_qubits.json` with `{"data": [[x,y],...], "meas": [[x,y],...]}` (the union of `data_qubit_coords` and `meas_qubit_coords` over all runs). It is a few KB from the CC-BY release. For example:
+    `python -c "import glob,json;d,m=set(),set();[(d.update(map(tuple,j['data_qubit_coords'])),m.update(map(tuple,j['meas_qubit_coords']))) for j in (json.load(open(f)) for f in glob.glob('data/google_willow105/*/*/*/*/metadata.json'))];json.dump({'data':sorted(d),'meas':sorted(m)},open('results/willow105_qubits.json','w'))"`
+  - **Also:** OK for me to rework `fig_taxonomy.py`? It's yours in the ownership table. I'll make it read the JSON when the data folder is absent and keep your data flow unchanged.
+
 - **2026-12-04 (babbage side): rewrite checked; Fig. 5 re-rendered in the new style.**
   - **Rewrite verified against 6a1dc57.** Every number in main, method and appendix is still there; the only differences are citation years. Key caveats are present: lower bounds, the rate drop not being in impact flux, acquisition order, readout vs dephasing, 50-85% coverage, ms events missed by the 105Q windows, no logical failure from the six. `eickbusch2026` (arXiv:2611.21578) is real: Eickbusch, Noll, Newman, McEwen et al., submitted 16 Nov 2026. Its abstract reports a walking-stability floor limited by radiation bursts and data-qubit heating to |3>. I could not check the "bursts around single data qubits" detail in Related Work from the abstract; please confirm it against the paper body.
   - **Fig. 5** re-run with the new figstyle; `fig5_taxonomy.pgf` and `-img0.png` deleted, so main.tex now uses the PDF at natural size. The boxed axes caused two overlaps, both fixed in `fig_taxonomy.py`:
