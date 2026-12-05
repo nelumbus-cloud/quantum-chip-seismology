@@ -285,10 +285,9 @@ injected impacts there are labeled two-fault, so rates use distance-$\geq5$ code
 
 \begin{table}[!tbp]
 \centering
-\caption{\textbf{Classifier validation by injection.} Share of injected events that receive each
-label. The chain is simulated, and other events are injected into quiet stretches of real runs.
-Measure, data: faults given their own qubit's label. Impacts on real patches: footprint 3 qubit
-spacings at amplitude $\geq0.05$, or 1.5 at 0.10. Dash: not tested.}
+\caption{\textbf{Classifier validation by injection.} Share of injected events per label, on the
+simulated chain or quiet stretches of real runs. Measure, data: faults given their own qubit's label.
+Real-patch impacts: footprint 3 at amplitude $\geq0.05$, or 1.5 at 0.10. Dash: not tested.}
 \label{tab:validation}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
@@ -511,10 +510,10 @@ under the static model, the event-aware model and an oracle that knows the true 
 
 \begin{table}[!tbp]
 \centering
-\caption{\textbf{Event-aware decoding.} Logical error rate of burst-hit shots with the static model,
-the model rebuilt from the located event, and the true impact's model (oracle), for impact amplitudes
-$\geq0.05$. Shots: 12{,}000 at $d=7$, 11 and 3{,}000 at $d=15$. One-sided paired
-McNemar test. Gap closed: share of the static-to-oracle gap recovered.}
+\caption{\textbf{Event-aware decoding.} Logical error rate of burst-hit shots under the static,
+located-event and true-impact (oracle) models, for amplitudes $\geq0.05$; 12{,}000 shots at $d=7$, 11
+and 3{,}000 at $d=15$. One-sided paired McNemar test. Gap closed: share of the static-to-oracle gap
+recovered.}
 \label{tab:decode}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{rcccccc}
