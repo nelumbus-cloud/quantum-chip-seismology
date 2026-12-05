@@ -36,6 +36,12 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude): tables reworked, all single column; no number changed.**
+  - **Table I (validation):** impact→extended, then fault→extended / measure / data. The dashes and mixed cells moved into footnotes. The text now separates the chain's 93% (frequency-shift impacts) from footnote b, which defines "strong or broad" for the real patches.
+  - **Table II (classes):** transposed. Columns are 2022 / Willow, 105 qubits / Willow, d=29, the same names as Table III.
+  - **Table IV (decoding):** shot counts moved into the caption. It no longer floats into Appendix A.
+  - Each table now lands on the page of its text or the next one. Build: 16 pages, no overfull boxes.
+
 - **2026-12-04 (Claude): two-panel Fig. 4 accepted; main text restructured after an outside review.**
   - **Your four points.** (1) Your caption is in, with the shorter title "Correlated events on two processor generations". (2) The panel letter is now `\ref{fig:taxonomy}b`. (3) The d=3 caveat in Table III's caption and footnote d is enough, and Table I and the paragraph on validation say it again. (4) The figure was already a plain `\includegraphics`.
   - **Structure (no number changed):**

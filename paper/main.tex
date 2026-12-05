@@ -265,39 +265,41 @@ Sec.~\ref{sec:classify} labels each as \emph{extended}, \emph{measure}, \emph{da
 
 Injections into quiet stretches of these runs validate the classifier (Table~\ref{tab:validation}).
 Single-qubit faults never receive the extended label, with 0 of 120 on the simulated chain and none
-on the distance-$\geq5$ codes of either generation. Strong or broad impacts
-(Table~\ref{tab:validation}, footnote b) receive it in 93\% of cases on the chain, in all cases on
-the Willow patches and in 82--100\% on the 2022 codes. Weak, sharp impacts can pass for single-qubit
+on the distance-$\geq5$ codes of either generation. Impacts receive it in 93\% of cases on the
+chain. Strong or broad impacts (Table~\ref{tab:validation}, footnote b) receive it in all cases on
+the Willow patches and in 82--100\% of cases on the 2022 codes. Weak, sharp impacts can pass for single-qubit
 faults, more often on the noisier 2022 data. At amplitude 0.05 and footprint 1.5 qubit spacings,
 100\% are extended on Willow and 8--23\% on 2022, so extended counts are lower bounds. Distance-3
 patches have only eight checks, too few to tell one footprint from two nearby faults, so rates use
 distance-$\geq5$ codes only.
 
-\begin{table*}[!tbp]
+\begin{table}[!tbp]
 \centering
-\caption{\textbf{Classifier validation by injection}, true class $\to$ assigned class. Real:
-injected into quiet stretches of real runs. A dash marks a class the rule cannot assign or a cell
-not tested.}
+\caption{\textbf{Classifier validation by injection.} Share of injected events that receive each
+label. The chain is simulated, and all other events are injected into quiet stretches of the real
+runs.}
 \label{tab:validation}
-\small\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{llrrrrr}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
 \toprule
-code & injected & extended & measure & data & two-fault & unresolved \\
+ & impact & \multicolumn{3}{c}{single-qubit fault} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-5}
+code & extended & extended & measure$^c$ & data$^c$ \\
 \midrule
-$d=29$ chain (sim.) & impact (frequency shift) & 56/60$^a$ & 3 & 0 & -- & 1 \\
- & measure-qubit fault & 0 & 56/60 & 0 & -- & 4 \\
- & data-qubit fault & 0 & 0 & 33/60 & -- & 27 \\
-Willow $d=5,7$ (real) & impact$^b$ & 100\% & -- & -- & 0\% & -- \\
- & single-qubit fault & 0\% & 92--100\% & 95--100\% & -- & -- \\
-2022 $d=5,25$ (real) & impact$^b$ & 82--100\% & -- & -- & -- & -- \\
- & single-qubit fault & 0\% & 92--100\% & 83--100\% & -- & -- \\
-2022 $d=3$ (real) & impact & 0--3\% & -- & -- & 92--100\% & -- \\
+$d=29$ chain & 56/60$^a$ & 0/120 & 56/60 & 33/60$^d$ \\
+Willow $d=5,7$ & 100\%$^b$ & 0\% & 92--100\% & 95--100\% \\
+2022 $d=5,25$ & 82--100\%$^b$ & 0\% & 92--100\% & 83--100\% \\
+2022 $d=3$ & 0--3\%$^e$ & -- & -- & -- \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize $^a$ 45 extended + 11 chip-wide. $^b$ Footprint 3 qubit spacings at
-amplitude $\geq0.05$, or footprint 1.5 at amplitude 0.10. Weaker, sharper impacts partly receive
-single-qubit labels (Sec.~\ref{sec:classify}).
-\end{table*}
+\par\smallskip{\raggedright\footnotesize
+$^a$45 extended and 11 chip-wide.
+$^b$Footprint 3 qubit spacings at amplitude $\geq0.05$, or footprint 1.5 at amplitude 0.10.
+Weaker, sharper impacts partly receive single-qubit labels.
+$^c$Faults of that qubit type labeled correctly.
+$^d$The other 27 are unresolved.
+$^e$92--100\% are labeled two-fault.\par}
+\end{table}
 
 The two generations look nothing alike (Table~\ref{tab:taxonomy}, Fig.~\ref{fig:taxonomy}a). On the
 2022 processors, which lack gap engineering~\cite{mcewen2022}, strong events elevate 60--100\% of a
@@ -312,28 +314,32 @@ data qubits (8,5) and (10,9). Each recurs in every patch that contains it, seven
 five patches respectively. The syndromes thus name the qubits to recalibrate or avoid, without a
 dedicated characterization run.
 
-\begin{table*}[!tbp]
+\begin{table}[!tbp]
 \centering
-\caption{\textbf{Event classes from syndromes alone}, as counts per class of candidate events.
-Extended counts are lower bounds where the background is high (2022). On distance-3 patches strong
-impacts and two simultaneous faults are not separable (Table~\ref{tab:validation}). All counts use
-the empirical null, and the distance-29 chain and the patches use their own decision rules
-(Sec.~\ref{sec:classify}).}
+\caption{\textbf{Event classes from syndromes alone}: candidate events per class, with the empirical
+null of each dataset. The chain and the patches use their own decision rules
+(Sec.~\ref{sec:classify}). Extended counts are lower bounds on the noisier 2022 data.}
 \label{tab:taxonomy}
-\small\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lrrrrrr}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
 \toprule
-dataset & cycles & extended & measure & data & two-fault & unresolved \\
+ & 2022 & Willow, 105 qubits & Willow, $d=29$ \\
 \midrule
-2022 surface + repetition codes ($z>5$) & $1.1\times10^8$ & 11$^c$ & 4 & 4 & 33$^d$ & -- \\
-Willow 105-qubit surface codes ($z>5$) & $2.4\times10^9$ & 0 & 132 & 234 & 13 & -- \\
-Willow distance-29 repetition code ($z\geq8$) & $2\times10^{10}$ & 23 (6 large) & 9 & 11 & -- & 5 \\
+cycles & $1.1\times10^8$ & $2.4\times10^9$ & $2\times10^{10}$ \\
+scan threshold & $z>5$ & $z>5$ & $z\geq8$ \\
+\midrule
+extended & 11$^a$ & 0 & 23 (6 large) \\
+measure & 4 & 132 & 9 \\
+data & 4 & 234 & 11 \\
+two-fault & 33$^b$ & 13 & -- \\
+unresolved & -- & -- & 5 \\
 \bottomrule
 \end{tabular}
-\par\smallskip\footnotesize $^c$ 6 on distance 5, 4 on distance 25 and 1 on distance 3 (not used in
-rates), and 10 of 12 at $z>8$. $^d$ Nearly all on distance-3 patches, where 31 of 34 strong events
-elevate every check.
-\end{table*}
+\par\smallskip{\raggedright\footnotesize
+$^a$6 on distance 5, 4 on distance 25 and 1 on distance 3 (not used in rates). 10 of the 12 at $z>8$.
+$^b$Nearly all on distance-3 patches, which cannot separate an impact from two faults
+(Table~\ref{tab:validation}). There 31 of 34 strong events elevate every check.\par}
+\end{table}
 
 \begin{figure*}[!tbp]
 \centering
@@ -486,24 +492,26 @@ a detected event it keeps the static model. After an exploratory run, we fixed t
 advance (distance 11, amplitudes $\geq0.05$) and ran it on fresh seeds. It compares the same shots
 under the static model, the event-aware model and an oracle that knows the true impact.
 
-\begin{table*}[!tbp]
+\begin{table}[!tbp]
 \centering
 \caption{\textbf{Event-aware decoding} in a confirmation run with fresh seeds, circuit-level noise
 and impact amplitudes $\geq0.05$. Logical error rate of burst-hit shots with the static detector
 error model, with the model rebuilt from the event located in the same shot, and with the true
-impact's model (oracle). Paired McNemar test, one-sided. Gap closed = (static $-$ located) / (static
-$-$ oracle).}
+impact's model (oracle). Shots: 12{,}000 at distances 7 and 11 (primary test) and 3{,}000 at 15.
+Paired one-sided McNemar test. Gap closed: (static $-$ located)/(static $-$ oracle).}
 \label{tab:decode}
-\begin{tabular}{lrrrrrrr}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rcccccc}
 \toprule
-code & shots & static & located & oracle & reduction (95\% CI) & $p$ & gap closed \\
+ & & & & reduction, \% & & gap \\
+$d$ & static & located & oracle & (95\% CI) & $p$ & closed \\
 \midrule
-distance 7 & 12{,}000 & 0.198 & 0.182 & 0.178 & 7.9\% (4.2--11.4) & $2\times10^{-5}$ & 0.80 \\
-distance 11 (primary) & 12{,}000 & 0.071 & 0.065 & 0.063 & 8.8\% (2.9--14.6) & $0.003$ & 0.73 \\
-distance 15 & 3{,}000 & 0.027 & 0.024 & 0.024 & 8.8\% ($-$15--28) & 0.26 & 0.88 \\
+7 & 0.198 & 0.182 & 0.178 & 7.9 (4.2--11.4) & $2\times10^{-5}$ & 0.80 \\
+11 & 0.071 & 0.065 & 0.063 & 8.8 (2.9--14.6) & 0.003 & 0.73 \\
+15 & 0.027 & 0.024 & 0.024 & 8.8 ($-15$--28) & 0.26 & 0.88 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 Event-aware decoding lowers the logical error rate of burst-hit shots by 8--9\% at distances 7 and
 11 and recovers 73--80\% of what perfect knowledge of the impact gives (Table~\ref{tab:decode}). At
