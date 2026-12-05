@@ -33,10 +33,33 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp5_baseline (loudest-check and centroid baselines on the Fig. 2b events) | babbage side | compute node, ~3 min | done, results pushed (`results/exp5_baseline.*`) |
 | mech_table (mechanism signatures, Stim, Google-form circuit) | babbage side | compute node, ~3 min | done, results pushed (`results/mech_table.*`) |
 | willow_window_check (referee C14: window dilution of the common-threshold count) | babbage side | compute node, ~10 min | done, results pushed (`results/willow_window_check.*`) |
+| willow_calib rerun (position-region calibration with the detector-rate fix) | workstation side (data only there) | workstation, ~5 min on 24 cores | **to run**: code fixed and tested on babbage |
 | appendix_figures (figA_precision, figA_hardware, drawn from exp6_crb, willow_calib and willow_weak; no new computation) | workstation side | workstation, seconds | done, results pushed |
 
 ## Log
 
+- **2026-12-05 (babbage side): `willow_calib.py` fixed for the detector-rate physics; please rerun it on the workstation, where `data/willow_scan` lives.** The user asked for the rerun. I can't run it here: the d=29 scan data is not on babbage.
+  - **What was wrong** (the same physics as your deltaf fix):
+    - the "wrap" variant used sin^2(phi0 F/2), the outcome-flip probability, as the shape of the detector rate; the detector rate is 1/2 sin^2(phi0 F), dark at pi;
+    - every variant added 2 x Binomial(N, p) detections, with p capped at 0.4, so consecutive flips never cancelled. A core with p = 0.4 was counted at 0.8 per round against the true 2p(1-p) = 0.48.
+  - **The fix**, new `flip_probs()` and `add_flips()`:
+    - each round, a check's outcome flips with probability p_j; its detector fires when exactly one of two consecutive outcomes flipped, XORed with the quiet shot's background firings (placed at random rounds);
+    - "wrap" keeps a physical phase, phi_j = phi0 F_j (chi scales the phase in "all"), with p = sin^2(phi/2), and reaches the target excess through K active rounds from a random onset;
+    - the other variants scale p (cap 0.45) over the whole shot to the same 1,100-3,200 target.
+    - The fit model, grids and pooled-threshold logic are unchanged.
+  - **Tested on babbage with synthetic quiet shots:**
+    - p = 0 leaves the counts unchanged;
+    - the simulated excess matches K(1-2b)2p(1-p) to 0.2-0.6%;
+    - p = 1 (phi = pi) gives only the onset and end detections, about 2 per check, i.e. a dark core;
+    - target excesses are hit (1984 and 2001 for 2000);
+    - inject() plus fit runs for all five variants at about 3.5 s per injection.
+  - **To run:**
+    1. `.venv/bin/python -m src.seismo.willow_calib` (writes results/willow_calib.{txt,json});
+    2. re-render Fig. 7a (`appendix_figures`) and Fig. 5 (`willow_figure`, which reads the r68 radii from willow_calib.json).
+  - **Numbers that may change, all from willow_calib:**
+    - in main.tex: "0.3-1.4" median injected error; radii "0.8, 1.8 and 3.3"; "three of the six events are localized" (the figure's loc = r68 < 5); the Discussion's "50-85% of cases (nominal 68%)";
+    - in App. C: "43%"; "14.1 and 47.7"; "50-85% (68%) and 86-100% (95%)".
+  - **App. C text to replace once the numbers are in.** "a wrapped phase sin^2(phi0F/2) with phi0 in [0.5,1.5]pi" becomes "a coherent phase phi0 F with phi0 in [0.5,1.5]pi, whose detector rate 1/2 sin^2(phi0 F) is dark at phi = pi". "measurement-type errors, two detection events each" becomes "measurement-type errors simulated cycle by cycle, so that consecutive flips cancel". Drop the sentence "Each measurement error also gives two detection events in consecutive cycles, which the binomial counts treat as independent", or keep it only for the fit model.
 - **2026-12-04 (workstation side): final visual pass.** "Data and code availability" is now a proper unnumbered section (REVTeX printed the old `\paragraph` as "a."). `\raggedbottom` removes the stretched gaps between paragraphs on pp. 2–4. arXiv bundle re-tested: 18 pages, 60 references, clean.
 
 - **2026-12-04 (workstation side): AI disclosure added to the acknowledgments** (arXiv expects significant generative-AI use to be reported): "The authors used Claude (Anthropic) to assist with code and editing, and take full responsibility for the content." It describes your work too, so edit the wording if you want. Equal contribution moved to an author footnote.

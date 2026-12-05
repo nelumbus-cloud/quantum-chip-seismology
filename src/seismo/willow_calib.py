@@ -4,16 +4,24 @@
    repetition code (per-check counts of a burst-free shot), then fitted exactly as the real events
    (willow_uncert: power-law footprint, binomial composite likelihood, quasi-likelihood regions
    Delta(2 logL) <= 2.30 phi / 5.99 phi with phi = Pearson chi2/dof). Injection is in the physics of
-   the real events: measurement-type errors on measure qubits, each adding TWO detection events
-   (the same check in consecutive rounds), so the injected counts carry the same kind of
-   overdispersion as the data. Variants of the injected physics (the fit model is never changed):
+   the real events: measurement-type errors on measure qubits. Each round, a check's outcome flips
+   with probability p_j; its detector compares two consecutive outcomes, so it fires when exactly one
+   of them flipped (rate 2p(1-p)), and it is XORed with the background firing of that round. The
+   rounds are simulated explicitly, with the quiet shot's background firings placed at random, so
+   consecutive flips cancel and event and background combine as in the device. Variants of the
+   injected physics (the fit model is never changed):
      exact      power-law footprint, uniform response
      chi        per-qubit response chi_j ~ lognormal(0, 0.5)   (R14-scale heterogeneity)
      aniso      3:1 elliptical power-law footprint, random orientation
-     wrap       flip probability ~ sin^2(theta0 F / 2), theta0 ~ U(0.5, 1.5) pi   (phase wrapping)
-     all        chi + aniso + wrap
+     wrap       coherent phase phi_j = phi0 F_j, phi0 ~ U(0.5, 1.5) pi: outcome flip probability
+                sin^2(phi_j/2), detector rate 1/2 sin^2(phi_j), dark at phi = pi (phase wrapping)
+     all        chi + aniso + wrap (chi scales the phase)
+   (Before 2026-12-05 the wrap variant used sin^2(phi F/2) as the detector-rate shape and all variants
+   added 2 x Binomial(N, p) detections with no cancellation; corrected after the deltaf detector-rate fix.)
    Strength: the total excess is drawn uniformly over the range of the six real large events
-   (1,100-3,200 detection events per shot); footprint lambda ~ {1, 1.5, 2, 3}; position uniform over
+   (1,100-3,200 detection events per shot). Non-wrap variants reach it by scaling p (capped at 0.45)
+   over the whole shot; the wrap variant keeps its physical phase and reaches it through the number
+   of active rounds K from a random onset (the real events decay within the shot); footprint lambda ~ {1, 1.5, 2, 3}; position uniform over
    the chain's bounding box +-1.
    Reports, per variant: coverage of the nominal 68% and 95% regions, median error, median r68.
 2. Jackknife of the six real large events: refit with each single check left out and with each pair
@@ -80,6 +88,44 @@ def quiet_shot(rng):
         return site[pk], site[w].mean(0)
 
 
+def flip_probs(variant, F, chi, b, target, rng):
+    """Per-round outcome-flip probability of each check and the number of active rounds K.
+
+    Expected excess detections of check j over K active rounds: K (1 - 2 b_j) 2 p_j (1 - p_j)."""
+    gain = (1 - 2 * np.clip(b, 0, 0.5))
+    if variant in ("wrap", "all"):
+        phi = rng.uniform(0.5, 1.5) * np.pi * F * chi                  # coherent phase per round
+        p = np.sin(phi / 2) ** 2                                       # outcome flip probability
+        per_round = (gain * 2 * p * (1 - p)).sum()                     # = sum gain * sin^2(phi) / 2
+        K = int(np.clip(round(target / max(per_round, 1e-12)), 1, N_ROUND))
+        return p, K
+    shape = F * chi
+    lo, hi = 0.0, 0.45 / shape.max()
+    for _ in range(60):                                                # bisection on the scale
+        mid = (lo + hi) / 2
+        pm = np.minimum(0.45, mid * shape)
+        if N_ROUND * (gain * 2 * pm * (1 - pm)).sum() < target:
+            lo = mid
+        else:
+            hi = mid
+    return np.minimum(0.45, hi * shape), N_ROUND
+
+
+def add_flips(c0, p, K, rng):
+    """Counts after adding per-round outcome flips (probability p_j, K rounds from a random onset) to a
+    quiet shot with per-check counts c0. Background firings are placed at random rounds; each detector
+    fires when exactly one of two consecutive outcomes flipped, XORed with its background firing."""
+    n = len(c0)
+    bg = np.zeros((n, N_ROUND), bool)
+    for j in range(n):
+        bg[j, rng.choice(N_ROUND, int(min(c0[j], N_ROUND)), replace=False)] = True
+    s0 = int(rng.integers(0, N_ROUND - K + 1))
+    m = np.zeros((n, N_ROUND + 1), bool)                               # m[:, t+1]: outcome flip in round t
+    m[:, s0 + 1:s0 + 1 + K] = rng.random((n, K)) < p[:, None]
+    det = m[:, 1:] ^ m[:, :-1]                                         # detector of round t
+    return (bg ^ det).sum(1).astype(float)
+
+
 def inject(args):
     variant, i = args
     S = _setup()
@@ -97,13 +143,11 @@ def inject(args):
     else:
         r = np.hypot(dx, dy)
     F = 1 / (1 + (r / lam) ** 2)
-    shape = np.sin(rng.uniform(0.5, 1.5) * np.pi * F / 2) ** 2 if variant in ("wrap", "all") else F
     chi = np.exp(rng.normal(0, 0.5, len(xy))) if variant in ("chi", "all") else np.ones(len(xy))
-    shape = shape * chi
     target = rng.uniform(*EXCESS)
-    p = np.clip(target / (2 * N_ROUND * shape.sum()) * shape, 0, 0.4)   # measurement-error prob / round
-    c = c0 + 2 * rng.binomial(N_ROUND, p)
     b = bmean / N_ROUND
+    p, K = flip_probs(variant, F, chi, b, target, rng)
+    c = add_flips(c0, p, K, rng)
     ll, k, s = fit(c, b, xy, G)
     xf, yf = gx[k % npos], gy[k % npos]
     bb = np.clip(b, 1e-4, 0.5)
