@@ -38,6 +38,13 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-05 (babbage side): abstract revised after an outside critique (user's decision).** Four changes:
+  - faulty qubits get examples ("such as ones that leak or couple to a defect");
+  - a validation sentence is restored ("In circuit-level simulation the locator reaches about one qubit spacing, and injections into real data validate the classifier");
+  - "under one common physical threshold" names the threshold ("Counting only bursts that raise at least half of a patch's checks by 0.035 per cycle, they are at least 45 times rarer...");
+  - "the signature of an impact that shifts qubit frequencies" becomes "consistent with impacts that shift qubit frequencies", matching the body.
+  1787 characters, under arXiv's 1920. Build: 18 pages, clean.
+
 - **2026-12-05 (babbage side): `willow_calib.py` fixed for the detector-rate physics; please rerun it on the workstation, where `data/willow_scan` lives.** The user asked for the rerun. I can't run it here: the d=29 scan data is not on babbage.
   - **What was wrong** (the same physics as your deltaf fix):
     - the "wrap" variant used sin^2(phi0 F/2), the outcome-flip probability, as the shape of the detector rate; the detector rate is 1/2 sin^2(phi0 F), dark at pi;
