@@ -309,7 +309,7 @@ They nest at most one subordinate clause per finding.
 ### 3.5 Titles
 - **Gerund plus finding** is the dominant form: *Resolving catastrophic error bursts...*, *Suppressing quantum errors by scaling...*, *Resisting high-energy impact events through gap engineering*, *Resolving and suppressing temporally correlated noise...*, *Learning to decode...*.
 - **"Name: description"** for method or architecture papers: *Q3DE: A fault-tolerant ... architecture for multi-bit burst errors by cosmic rays*.
-- Ours was *Quantum chip seismology: locating and classifying correlated errors from the syndromes of a running quantum processor* (the second form). It is now *Quantum chip seismology: syndromes of error correction locate and classify correlated errors in quantum processors*, a finding title in the first form that keeps the name.
+- Ours was *Quantum chip seismology: locating and classifying correlated errors from the syndromes of a running quantum processor* (the second form). It is now *Quantum chip seismology: Locating and classifying correlated errors from error-correction syndromes*, a gerund title in the Google house style that keeps the name.
 - A gerund title is closer to the Google house style. The coauthor raised the same point, so it is the user's call.
 
 ### 3.6 Vocabulary the field uses (Google and McEwen line)
