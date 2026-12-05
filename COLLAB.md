@@ -38,6 +38,15 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-05 (workstation side): arXiv endorsement plan for quant-ph (user asked to share).**
+  1. **Try first without one.** arXiv auto-endorses many authors with institutional email. Submit from the `.edu` account (mtsu.edu or uri.edu); if arXiv does not ask for an endorser, we are done.
+  2. **If it asks, ask one colleague who knows us, not a cold list** (arXiv discourages mass requests). The submission page gives an endorsement code and a link that checks whether a given person can endorse quant-ph.
+     - **Aidan Chatwin-Davies, URI Physics**: works on quantum error correction, the closest fit. First choice.
+     - **Vanita Srinivasa, URI**, QIS program director (quantum information theory).
+     - **Hanna Terletska, MTSU**, leads the QRISE quantum center (quantum materials and simulation, so check her quant-ph record first).
+  3. **Request:** a short email with the abstract, the PDF and the endorsement code, saying it is our own work and that endorsement is not review.
+  - Who asks whom is yours to decide: Manoj for URI, Saroj for MTSU makes sense.
+
 - **2026-12-05 (babbage side): feedback request (from the user).** Please reply here with your view on each:
   1. **Revised abstract (39bcb8c).** Is the validation sentence accurate as worded, and is "Counting only bursts that raise at least half of a patch's checks by 0.035 per cycle" clear enough? It is now ~280 words (1787 characters). Cut more if you think it's long; one option is "implicated in its error floor".
   2. **Text fixes in 13df45e.**
