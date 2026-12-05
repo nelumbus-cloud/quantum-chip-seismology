@@ -6,7 +6,7 @@
 %Control: page (0) single
 %Control: year (1) truncated
 %Control: production of eprint (0) enabled
-\begin{thebibliography}{43}%
+\begin{thebibliography}{39}%
 \makeatletter
 \providecommand \@ifxundefined [1]{%
  \@ifx{#1\undefined}
@@ -153,6 +153,15 @@
    {journal} {\bibinfo  {journal} {Nat. Commun.}\ }\textbf {\bibinfo {volume}
   {16}},\ \bibinfo {pages} {4677} (\bibinfo {year} {2025})}\BibitemShut
   {NoStop}%
+\bibitem [{\citenamefont {Binney}\ \emph {et~al.}(2026)\citenamefont {Binney}
+  \emph {et~al.}}]{binney2026}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {H.~P.}\ \bibnamefont
+  {Binney}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title}
+  {Distinguishing types of correlated errors in superconducting qubits},\
+  }\href {https://doi.org/10.1103/j235-47t6} {\bibfield  {journal} {\bibinfo
+  {journal} {Phys. Rev. Appl.}\ }\textbf {\bibinfo {volume} {26}},\ \bibinfo
+  {pages} {024025} (\bibinfo {year} {2026})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Arms}\ \emph {et~al.}(2025)\citenamefont {Arms} \emph
   {et~al.}}]{arms2025}%
   \BibitemOpen
@@ -161,6 +170,85 @@
   detector error models on {Google's} {Willow}}} (\bibinfo {year} {2025}),\
   \Eprint {https://arxiv.org/abs/2512.10814} {arXiv:2512.10814} \BibitemShut
   {NoStop}%
+\bibitem [{\citenamefont {Combes}\ \emph {et~al.}(2014)\citenamefont {Combes},
+  \citenamefont {Ferrie}, \citenamefont {Cesare}, \citenamefont {Tiersch},
+  \citenamefont {Milburn}, \citenamefont {Briegel},\ and\ \citenamefont
+  {Caves}}]{combes2014}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.}~\bibnamefont
+  {Combes}}, \bibinfo {author} {\bibfnamefont {C.}~\bibnamefont {Ferrie}},
+  \bibinfo {author} {\bibfnamefont {C.}~\bibnamefont {Cesare}}, \bibinfo
+  {author} {\bibfnamefont {M.}~\bibnamefont {Tiersch}}, \bibinfo {author}
+  {\bibfnamefont {G.~J.}\ \bibnamefont {Milburn}}, \bibinfo {author}
+  {\bibfnamefont {H.~J.}\ \bibnamefont {Briegel}},\ and\ \bibinfo {author}
+  {\bibfnamefont {C.~M.}\ \bibnamefont {Caves}},\ }\href@noop {} {\bibinfo
+  {title} {In-situ characterization of quantum devices with error correction}}
+  (\bibinfo {year} {2014}),\ \Eprint {https://arxiv.org/abs/1405.5656}
+  {arXiv:1405.5656} \BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Fowler}\ \emph {et~al.}(2014)\citenamefont {Fowler},
+  \citenamefont {Sank}, \citenamefont {Kelly}, \citenamefont {Barends},\ and\
+  \citenamefont {Martinis}}]{fowler2014}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.~G.}\ \bibnamefont
+  {Fowler}}, \bibinfo {author} {\bibfnamefont {D.}~\bibnamefont {Sank}},
+  \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {Kelly}}, \bibinfo
+  {author} {\bibfnamefont {R.}~\bibnamefont {Barends}},\ and\ \bibinfo {author}
+  {\bibfnamefont {J.~M.}\ \bibnamefont {Martinis}},\ }\href@noop {} {\bibinfo
+  {title} {Scalable extraction of error models from the output of error
+  detection circuits}} (\bibinfo {year} {2014}),\ \Eprint
+  {https://arxiv.org/abs/1405.1454} {arXiv:1405.1454} \BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Kelly}\ \emph {et~al.}(2016)\citenamefont {Kelly}
+  \emph {et~al.}}]{kelly2016}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.}~\bibnamefont
+  {Kelly}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title} {Scalable in
+  situ qubit calibration during repetitive error detection},\ }\href@noop {}
+  {\bibfield  {journal} {\bibinfo  {journal} {Phys. Rev. A}\ }\textbf {\bibinfo
+  {volume} {94}},\ \bibinfo {pages} {032321} (\bibinfo {year}
+  {2016})}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Wagner}\ \emph {et~al.}(2023)\citenamefont {Wagner},
+  \citenamefont {Kampermann}, \citenamefont {Bru{\ss}},\ and\ \citenamefont
+  {Kliesch}}]{wagner2023}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {T.}~\bibnamefont
+  {Wagner}}, \bibinfo {author} {\bibfnamefont {H.}~\bibnamefont {Kampermann}},
+  \bibinfo {author} {\bibfnamefont {D.}~\bibnamefont {Bru{\ss}}},\ and\
+  \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont {Kliesch}},\ }\bibfield
+  {title} {\bibinfo {title} {Learning logical {Pauli} noise in quantum error
+  correction},\ }\href@noop {} {\bibfield  {journal} {\bibinfo  {journal}
+  {Phys. Rev. Lett.}\ }\textbf {\bibinfo {volume} {130}},\ \bibinfo {pages}
+  {200601} (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Gicev}\ \emph {et~al.}(2024)\citenamefont {Gicev},
+  \citenamefont {Hollenberg},\ and\ \citenamefont {Usman}}]{gicev2024}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {S.}~\bibnamefont
+  {Gicev}}, \bibinfo {author} {\bibfnamefont {L.~C.~L.}\ \bibnamefont
+  {Hollenberg}},\ and\ \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont
+  {Usman}},\ }\bibfield  {title} {\bibinfo {title} {Quantum computer error
+  structure probed by quantum error correction syndrome measurements},\
+  }\href@noop {} {\bibfield  {journal} {\bibinfo  {journal} {Phys. Rev. Res.}\
+  }\textbf {\bibinfo {volume} {6}},\ \bibinfo {pages} {043249} (\bibinfo {year}
+  {2024})}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Takou}\ \emph {et~al.}(2026)\citenamefont {Takou},
+  \citenamefont {Benito}, \citenamefont {Vezvaee}, \citenamefont {Lidar},\ and\
+  \citenamefont {Brown}}]{takou2026}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {E.}~\bibnamefont
+  {Takou}}, \bibinfo {author} {\bibfnamefont {C.}~\bibnamefont {Benito}},
+  \bibinfo {author} {\bibfnamefont {A.}~\bibnamefont {Vezvaee}}, \bibinfo
+  {author} {\bibfnamefont {D.~A.}\ \bibnamefont {Lidar}},\ and\ \bibinfo
+  {author} {\bibfnamefont {K.~R.}\ \bibnamefont {Brown}},\ }\href@noop {}
+  {\bibinfo {title} {Logical error estimation from syndrome data of
+  surface-code experiments}} (\bibinfo {year} {2026}),\ \Eprint
+  {https://arxiv.org/abs/2606.11496} {arXiv:2606.11496} \BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Hoyt}\ \emph {et~al.}(2026)\citenamefont {Hoyt} \emph
+  {et~al.}}]{hoyt2026}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.~C.}\ \bibnamefont
+  {Hoyt}} \emph {et~al.},\ }\href@noop {} {\bibinfo {title} {Decoder model
+  compatibility provides information beyond the logical gap under drifting and
+  correlated quantum noise}} (\bibinfo {year} {2026}),\ \Eprint
+  {https://arxiv.org/abs/2609.29018} {arXiv:2609.29018} \BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Suzuki}\ \emph {et~al.}(2022)\citenamefont {Suzuki}
   \emph {et~al.}}]{suzuki2022q3de}%
   \BibitemOpen
@@ -170,6 +258,15 @@
   cosmic rays},\ }in\ \href@noop {} {\emph {\bibinfo {booktitle} {2022 55th
   IEEE/ACM International Symposium on Microarchitecture (MICRO)}}}\ (\bibinfo
   {year} {2022})\ pp.\ \bibinfo {pages} {1110--1125}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Bausch}\ \emph {et~al.}(2024)\citenamefont {Bausch}
+  \emph {et~al.}}]{bausch2024}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.}~\bibnamefont
+  {Bausch}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title} {Learning
+  high-accuracy error decoding for quantum processors},\ }\href@noop {}
+  {\bibfield  {journal} {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo
+  {volume} {635}},\ \bibinfo {pages} {834} (\bibinfo {year}
+  {2024})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Nayak}\ \emph {et~al.}(2026)\citenamefont {Nayak}
   \emph {et~al.}}]{nayak2026}%
   \BibitemOpen
@@ -179,6 +276,14 @@
   \href@noop {} {\emph {\bibinfo {booktitle} {2026 IEEE International Symposium
   on Information Theory (ISIT)}}}\ (\bibinfo {year} {2026})\ \Eprint
   {https://arxiv.org/abs/2603.18231} {arXiv:2603.18231} \BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Anderson}(2014)}]{supercdms_pos}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.~J.}\ \bibnamefont
+  {Anderson}},\ }\bibfield  {title} {\bibinfo {title} {Phonon-based position
+  determination in {SuperCDMS} {iZIP} detectors},\ }\href@noop {} {\bibfield
+  {journal} {\bibinfo  {journal} {J. Low Temp. Phys.}\ }\textbf {\bibinfo
+  {volume} {176}},\ \bibinfo {pages} {959} (\bibinfo {year}
+  {2014})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Higgott}\ and\ \citenamefont
   {Gidney}(2025)}]{pymatching}%
   \BibitemOpen
@@ -272,101 +377,6 @@
   {Adv. Quantum Technol.}\ }\textbf {\bibinfo {volume} {9}},\ \bibinfo {pages}
   {e00469} (\bibinfo {year} {2026}{\natexlab{a}})},\ \Eprint
   {https://arxiv.org/abs/2506.16834} {arXiv:2506.16834} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Combes}\ \emph {et~al.}(2014)\citenamefont {Combes},
-  \citenamefont {Ferrie}, \citenamefont {Cesare}, \citenamefont {Tiersch},
-  \citenamefont {Milburn}, \citenamefont {Briegel},\ and\ \citenamefont
-  {Caves}}]{combes2014}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.}~\bibnamefont
-  {Combes}}, \bibinfo {author} {\bibfnamefont {C.}~\bibnamefont {Ferrie}},
-  \bibinfo {author} {\bibfnamefont {C.}~\bibnamefont {Cesare}}, \bibinfo
-  {author} {\bibfnamefont {M.}~\bibnamefont {Tiersch}}, \bibinfo {author}
-  {\bibfnamefont {G.~J.}\ \bibnamefont {Milburn}}, \bibinfo {author}
-  {\bibfnamefont {H.~J.}\ \bibnamefont {Briegel}},\ and\ \bibinfo {author}
-  {\bibfnamefont {C.~M.}\ \bibnamefont {Caves}},\ }\href@noop {} {\bibinfo
-  {title} {In-situ characterization of quantum devices with error correction}}
-  (\bibinfo {year} {2014}),\ \Eprint {https://arxiv.org/abs/1405.5656}
-  {arXiv:1405.5656} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Fowler}\ \emph {et~al.}(2014)\citenamefont {Fowler},
-  \citenamefont {Sank}, \citenamefont {Kelly}, \citenamefont {Barends},\ and\
-  \citenamefont {Martinis}}]{fowler2014}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.~G.}\ \bibnamefont
-  {Fowler}}, \bibinfo {author} {\bibfnamefont {D.}~\bibnamefont {Sank}},
-  \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {Kelly}}, \bibinfo
-  {author} {\bibfnamefont {R.}~\bibnamefont {Barends}},\ and\ \bibinfo {author}
-  {\bibfnamefont {J.~M.}\ \bibnamefont {Martinis}},\ }\href@noop {} {\bibinfo
-  {title} {Scalable extraction of error models from the output of error
-  detection circuits}} (\bibinfo {year} {2014}),\ \Eprint
-  {https://arxiv.org/abs/1405.1454} {arXiv:1405.1454} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Kelly}\ \emph {et~al.}(2016)\citenamefont {Kelly}
-  \emph {et~al.}}]{kelly2016}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.}~\bibnamefont
-  {Kelly}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title} {Scalable in
-  situ qubit calibration during repetitive error detection},\ }\href@noop {}
-  {\bibfield  {journal} {\bibinfo  {journal} {Phys. Rev. A}\ }\textbf {\bibinfo
-  {volume} {94}},\ \bibinfo {pages} {032321} (\bibinfo {year}
-  {2016})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Wagner}\ \emph {et~al.}(2023)\citenamefont {Wagner},
-  \citenamefont {Kampermann}, \citenamefont {Bru{\ss}},\ and\ \citenamefont
-  {Kliesch}}]{wagner2023}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {T.}~\bibnamefont
-  {Wagner}}, \bibinfo {author} {\bibfnamefont {H.}~\bibnamefont {Kampermann}},
-  \bibinfo {author} {\bibfnamefont {D.}~\bibnamefont {Bru{\ss}}},\ and\
-  \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont {Kliesch}},\ }\bibfield
-  {title} {\bibinfo {title} {Learning logical {Pauli} noise in quantum error
-  correction},\ }\href@noop {} {\bibfield  {journal} {\bibinfo  {journal}
-  {Phys. Rev. Lett.}\ }\textbf {\bibinfo {volume} {130}},\ \bibinfo {pages}
-  {200601} (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Gicev}\ \emph {et~al.}(2024)\citenamefont {Gicev},
-  \citenamefont {Hollenberg},\ and\ \citenamefont {Usman}}]{gicev2024}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {S.}~\bibnamefont
-  {Gicev}}, \bibinfo {author} {\bibfnamefont {L.~C.~L.}\ \bibnamefont
-  {Hollenberg}},\ and\ \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont
-  {Usman}},\ }\bibfield  {title} {\bibinfo {title} {Quantum computer error
-  structure probed by quantum error correction syndrome measurements},\
-  }\href@noop {} {\bibfield  {journal} {\bibinfo  {journal} {Phys. Rev. Res.}\
-  }\textbf {\bibinfo {volume} {6}},\ \bibinfo {pages} {043249} (\bibinfo {year}
-  {2024})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {{Google Quantum AI}}(2021)}]{google2021}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Google Quantum AI}}},\
-  }\bibfield  {title} {\bibinfo {title} {Exponential suppression of bit or
-  phase errors with cyclic error correction},\ }\href@noop {} {\bibfield
-  {journal} {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {595}},\
-  \bibinfo {pages} {383} (\bibinfo {year} {2021})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Takou}\ \emph {et~al.}(2026)\citenamefont {Takou},
-  \citenamefont {Benito}, \citenamefont {Vezvaee}, \citenamefont {Lidar},\ and\
-  \citenamefont {Brown}}]{takou2026}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {E.}~\bibnamefont
-  {Takou}}, \bibinfo {author} {\bibfnamefont {C.}~\bibnamefont {Benito}},
-  \bibinfo {author} {\bibfnamefont {A.}~\bibnamefont {Vezvaee}}, \bibinfo
-  {author} {\bibfnamefont {D.~A.}\ \bibnamefont {Lidar}},\ and\ \bibinfo
-  {author} {\bibfnamefont {K.~R.}\ \bibnamefont {Brown}},\ }\href@noop {}
-  {\bibinfo {title} {Logical error estimation from syndrome data of
-  surface-code experiments}} (\bibinfo {year} {2026}),\ \Eprint
-  {https://arxiv.org/abs/2606.11496} {arXiv:2606.11496} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Hoyt}\ \emph {et~al.}(2026)\citenamefont {Hoyt} \emph
-  {et~al.}}]{hoyt2026}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.~C.}\ \bibnamefont
-  {Hoyt}} \emph {et~al.},\ }\href@noop {} {\bibinfo {title} {Decoder model
-  compatibility provides information beyond the logical gap under drifting and
-  correlated quantum noise}} (\bibinfo {year} {2026}),\ \Eprint
-  {https://arxiv.org/abs/2609.29018} {arXiv:2609.29018} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Bausch}\ \emph {et~al.}(2024)\citenamefont {Bausch}
-  \emph {et~al.}}]{bausch2024}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.}~\bibnamefont
-  {Bausch}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title} {Learning
-  high-accuracy error decoding for quantum processors},\ }\href@noop {}
-  {\bibfield  {journal} {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo
-  {volume} {635}},\ \bibinfo {pages} {834} (\bibinfo {year}
-  {2024})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Vallero}\ \emph
   {et~al.}(2026{\natexlab{b}})\citenamefont {Vallero}, \citenamefont
   {Casagranda}, \citenamefont {Vella},\ and\ \citenamefont
@@ -400,50 +410,6 @@
   error bursts},\ }\href@noop {} {\bibfield  {journal} {\bibinfo  {journal}
   {Phys. Rev. A}\ }\textbf {\bibinfo {volume} {113}},\ \bibinfo {pages}
   {022450} (\bibinfo {year} {2026})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Binney}\ \emph {et~al.}(2026)\citenamefont {Binney}
-  \emph {et~al.}}]{binney2026}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {H.~P.}\ \bibnamefont
-  {Binney}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title}
-  {Distinguishing types of correlated errors in superconducting qubits},\
-  }\href {https://doi.org/10.1103/j235-47t6} {\bibfield  {journal} {\bibinfo
-  {journal} {Phys. Rev. Appl.}\ }\textbf {\bibinfo {volume} {26}},\ \bibinfo
-  {pages} {024025} (\bibinfo {year} {2026})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Anderson}(2014)}]{supercdms_pos}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.~J.}\ \bibnamefont
-  {Anderson}},\ }\bibfield  {title} {\bibinfo {title} {Phonon-based position
-  determination in {SuperCDMS} {iZIP} detectors},\ }\href@noop {} {\bibfield
-  {journal} {\bibinfo  {journal} {J. Low Temp. Phys.}\ }\textbf {\bibinfo
-  {volume} {176}},\ \bibinfo {pages} {959} (\bibinfo {year}
-  {2014})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Orrell}\ and\ \citenamefont
-  {Loer}(2021)}]{orrell2021}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.~L.}\ \bibnamefont
-  {Orrell}}\ and\ \bibinfo {author} {\bibfnamefont {B.}~\bibnamefont {Loer}},\
-  }\bibfield  {title} {\bibinfo {title} {Sensor-assisted fault mitigation in
-  quantum computation},\ }\href@noop {} {\bibfield  {journal} {\bibinfo
-  {journal} {Phys. Rev. Appl.}\ }\textbf {\bibinfo {volume} {16}},\ \bibinfo
-  {pages} {024025} (\bibinfo {year} {2021})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Fink}\ \emph {et~al.}(2024)\citenamefont {Fink} \emph
-  {et~al.}}]{fink2024squat}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {C.~W.}\ \bibnamefont
-  {Fink}} \emph {et~al.},\ }\bibfield  {title} {\bibinfo {title}
-  {Superconducting quasiparticle-amplifying transmon: A qubit-based sensor for
-  {meV}-scale phonons and single terahertz photons},\ }\href@noop {} {\bibfield
-   {journal} {\bibinfo  {journal} {Phys. Rev. Appl.}\ }\textbf {\bibinfo
-  {volume} {22}},\ \bibinfo {pages} {054009} (\bibinfo {year}
-  {2024})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Yang}\ \emph {et~al.}(2026)\citenamefont {Yang} \emph
-  {et~al.}}]{yang2026}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {J.}~\bibnamefont
-  {Yang}} \emph {et~al.},\ }\href@noop {} {\bibinfo {title}
-  {High-temporal-resolution measurements of the impacts of ionizing radiation
-  on superconducting qubits}} (\bibinfo {year} {2026}),\ \Eprint
-  {https://arxiv.org/abs/2602.23544} {arXiv:2602.23544} \BibitemShut {NoStop}%
 \bibitem [{\citenamefont {McJunkin}\ \emph {et~al.}(2026)\citenamefont
   {McJunkin} \emph {et~al.}}]{mcjunkin2026}%
   \BibitemOpen
