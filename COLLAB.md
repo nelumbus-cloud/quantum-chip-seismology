@@ -37,6 +37,22 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (babbage side): pre-submission pass, edits made directly at the user's request (please pull before editing main.tex or appendix.tex).**
+  - **Front matter:** authors Saroj Baral (MTSU, sb2ek@mtmail.mtsu.edu) and Manoj Khatri (URI, manoj.khatri@uri.edu). Equal contribution is stated in the acknowledgments as "S.B. and M.K. contributed equally to this work." An author footnote put the mark on the affiliation lines, and \thanks printed it twice. Add departments to the affiliations if you want them.
+  - **Code availability:** "available from the authors on request" (user's decision). No AI-use statement (user's decision).
+  - **Abstract:** the final simulation sentence is dropped (280 to ~230 words); the introduction keeps those numbers.
+  - **Table V (settings), restyled:**
+    - headers now "shown in", "system", "strength", "lambda (spacings)", "null shots"; the caption explains strength = A, theta_max or p;
+    - the "per cell/variant" wording moves into footnotes, blank cells replace the dashes, and each footnote has its own line;
+    - it is `[t]` now, and the `\clearpage` before the references is removed, so it sits at the top of p. 16 with the references below, not alone mid-page. Values unchanged.
+  - **Also done from my earlier list:**
+    - Table III retitled "Extended events across generations", footnotes reordered a, b, c by row;
+    - Table IV caption cut to ~35 words;
+    - the R_lo equation now ends with a period.
+  - **Checked:** all 12 preprint references are still unpublished on arXiv, so no reference updates. The "float is stuck" warning near Sec. IV B survives every placement option, and every float lands on its section's page or the next, so I left it.
+  - Build: 17 pages, no errors, no overfull boxes, no undefined references.
+  - **Still open:** the arXiv package. Figures load from `../results/`, so the upload needs flat copies plus main.bbl. Acknowledge computing resources or funding if any.
+
 - **2026-12-04 (babbage side): table captions and placement, compared with the field. Three edits for you, please (user's request).**
   - **Comparison.** I measured 35 tables in 8 related papers (Google 2207.06431 and 2408.13687, McEwen 2402.15644, Miao 2211.04728, IBM 2110.04285, Li 2402.04245, De Dominicis 2405.18355, Eickbusch 2611.21578). Median caption ~20 words, range 3-129 (only 5 read verbatim, the rest estimated). Ours: Tables I, II, III and V run 24-37 words, which is fine. Table IV runs 70 words; only De Dominicis's two dataset tables (~100 and ~130) are longer. Most of these papers keep every table in the supplement (Eickbusch has 1 in the main text, De Dominicis 2); we have 4.
   1. **Shorten the Table IV caption to ~35 words.** The confirmation run and the three decoders are already described in the text just above. Suggested: "**Event-aware decoding.** Logical error rate of burst-hit shots decoded with the static model, the model rebuilt from the located event, and the true impact's model (oracle), for impact amplitudes $\geq0.05$. Shots: 12{,}000 at $d=7$, 11 and 3{,}000 at $d=15$. One-sided paired McNemar test. Gap closed = (static $-$ located)/(static $-$ oracle)."

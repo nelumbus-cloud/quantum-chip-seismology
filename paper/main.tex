@@ -13,8 +13,12 @@
 \begin{document}
 
 \title{Quantum chip seismology: Locating and classifying correlated errors from error-correction syndromes}
-\author{(authors)}
-\affiliation{(affiliations)}
+\author{Saroj Baral}
+\email{sb2ek@mtmail.mtsu.edu}
+\affiliation{Middle Tennessee State University, Murfreesboro, Tennessee 37132, USA}
+\author{Manoj Khatri}
+\email{manoj.khatri@uri.edu}
+\affiliation{University of Rhode Island, Kingston, Rhode Island 02881, USA}
 
 \begin{abstract}
 Quantum error correction suppresses independent errors exponentially, so rare correlated events
@@ -31,11 +35,8 @@ physical threshold. Four outlier qubits cause 78\% of the single-qubit faults on
 distance-29 code, the syndromes isolate the population of correlated events, about one per hour,
 that has been implicated in its error floor. These events decay within about a millisecond, spread
 in the plane of the chip rather than along the code, and appear in the syndromes and raw outcomes as
-symmetric measurement errors of the measure qubits, the signature of an impact that shifts qubit frequencies.
-In simulation the locator reaches a position error of about one qubit spacing, close to its
-asymptotic precision, and keeps it on events from phonon transport and phase-wrapping frequency
-shifts. Error correction can thus
-double as a continuous diagnostic of the chip it runs on.
+symmetric measurement errors of the measure qubits, the signature of an impact that shifts qubit
+frequencies. Error correction can thus double as a continuous diagnostic of the chip it runs on.
 \end{abstract}
 \maketitle
 
@@ -382,7 +383,7 @@ this bound neither confirms nor contradicts the distance-29 rate (Appendix~\ref{
 
 \begin{table}[!tbp]
 \centering
-\caption{\textbf{Chip-scale bursts across generations.} Extended events on codes of distance
+\caption{\textbf{Extended events across generations.} Extended events on codes of distance
 $\geq5$, with exact two-sided 95\% Poisson intervals. The cycle counts cover these codes only.}
 \label{tab:rates}
 \footnotesize\setlength{\tabcolsep}{4pt}
@@ -391,8 +392,8 @@ $\geq5$, with exact two-sided 95\% Poisson intervals. The cycle counts cover the
 dataset & cycles & events & per $10^9$ cycles \\
 \midrule
 2022$^a$ & $4.2\times10^7$ & 10 & 240 (120--440) \\
-Willow, $d=29$$^c$ & $2\times10^{10}$ & 23 & 1.15 (0.73--1.7) \\
-Willow, 105 qubits$^b$ & $8.5\times10^8$ & 0 & $<4.3$ \\
+Willow, $d=29$$^b$ & $2\times10^{10}$ & 23 & 1.15 (0.73--1.7) \\
+Willow, 105 qubits$^c$ & $8.5\times10^8$ & 0 & $<4.3$ \\
 \midrule
 \multicolumn{3}{l}{2022 vs Willow, $d=29$} & $210\times$ \\
 \multicolumn{3}{l}{2022 vs Willow, 105 qubits (95\% bound)} & $\geq45\times$ \\
@@ -400,10 +401,10 @@ Willow, 105 qubits$^b$ & $8.5\times10^8$ & 0 & $<4.3$ \\
 \end{tabular}
 \par\smallskip{\raggedright\footnotesize
 $^a$10 extended events, and 10 above the common threshold.
-$^b$Common threshold: at least half of a patch's checks with per-cycle excess $\geq0.035$
+$^b$Extended events from the per-shot scan ($z\geq8$).
+$^c$Common threshold: at least half of a patch's checks with per-cycle excess $\geq0.035$
 (Appendix~\ref{sec:rates}). 204 expected at the 2022 rate. At threshold $0.05$ the bound is
-$18\times$. Per qubit-cycle the first ratio is $240\times$.
-$^c$Extended events from the per-shot scan ($z\geq8$).\par}
+$18\times$. Per qubit-cycle the first ratio is $240\times$.\par}
 \end{table}
 
 The weaker extended events of the distance-29 code behave like impacts. Six of its 23 extended
@@ -516,11 +517,10 @@ under the static model, the event-aware model and an oracle that knows the true 
 
 \begin{table}[!tbp]
 \centering
-\caption{\textbf{Event-aware decoding} in a confirmation run with fresh seeds, circuit-level noise
-and impact amplitudes $\geq0.05$. Logical error rate of burst-hit shots with the static detector
-error model, with the model rebuilt from the event located in the same shot, and with the true
-impact's model (oracle). Shots: 12{,}000 at distances 7 and 11 (primary test) and 3{,}000 at 15.
-Paired one-sided McNemar test. Gap closed: (static $-$ located)/(static $-$ oracle).}
+\caption{\textbf{Event-aware decoding.} Logical error rate of burst-hit shots decoded with the
+static model, the model rebuilt from the located event, and the true impact's model (oracle), for
+impact amplitudes $\geq0.05$. Shots: 12{,}000 at $d=7$, 11 and 3{,}000 at $d=15$. One-sided paired
+McNemar test. Gap closed: (static $-$ located)/(static $-$ oracle).}
 \label{tab:decode}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{rcccccc}
@@ -591,13 +591,13 @@ recorded by the very codes they threaten. Reading those records turns every runn
 seismometer for its own chip.
 
 \begin{acknowledgments}
-We thank Google Quantum AI for releasing the data of Refs.~\cite{google2023suppressing,
+S.B. and M.K. contributed equally to this work. We thank Google Quantum AI for releasing the data of Refs.~\cite{google2023suppressing,
 google2024below}.
 \end{acknowledgments}
 
 \paragraph{Data and code availability.} All hardware data are public: Zenodo records
 6804040 (2022 processors, Ref.~\cite{google2023suppressing}) and 13273331 (Willow generation,
-Ref.~\cite{google2024below}). Analysis code and per-event results will be released with the paper.
+Ref.~\cite{google2024below}). Analysis code and per-event results are available from the authors on request.
 
 \appendix
 \input{appendix}
