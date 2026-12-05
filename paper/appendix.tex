@@ -208,7 +208,8 @@ their phase by a factor $\varepsilon$, so they flip with probability $\sin^2(12.
 \theta/2)$. The case $\varepsilon=0$ is perfect decoupling. It also describes the $Z$ basis, in
 which data-qubit phase errors are invisible.
 
-Events are simulated in Stim on the released coordinates of the distance-29 chain. Background data
+Events are simulated in Stim on the released coordinates of the distance-29 chain, over 400 cycles
+with onset at cycle 50, with $\varepsilon\in\{0,0.1\}$. Background data
 and measurement flip rates of $0.012$ give a detector rate of $0.047$ per cycle, close to the
 observed $0.048$.
 Epicenters are uniform over the chain's bounding box. Each event is fitted exactly as the real
@@ -386,7 +387,9 @@ With $C_2/C_1=20.4$ this gives $R_\mathrm{lo}=45.7$, $34.8$ and $18.7$ at $a=0.0
 
 The counting pipeline finds bursts equally well on both generations. We inject 2022-like bursts into
 quiet stretches of real runs and pass them through the full pipeline of scan, onset, window and
-common rule. The counting efficiency is $0.90$--$0.94$ on the 105-qubit Willow data, even if Willow
+common rule. The injected bursts decay over 140 shots on 2022 data. On Willow they decay over 120 shots, over the
+2022 burst length at 1.1~$\mu$s per cycle ($15\,273/T$ shots), or over 1~ms ($\max(1,909/T)$
+shots). The counting efficiency is $0.90$--$0.94$ on the 105-qubit Willow data, even if Willow
 shots had no dead time between them, against $0.94$ on 2022 data. With these efficiencies the bound
 becomes $44$--$46\times$. Rates per cycle absorb any difference in dead time between shots, and
 rates per unit time cannot be computed from the releases. The 105-qubit windows are fixed in shots,
@@ -424,8 +427,10 @@ the same shot's syndromes, so decoding runs in two passes, locate and then decod
 decoder falls back to the static model when $\Lambda\le\Lambda^\star$.
 
 The fitted strength $\hat s$ is in detector units, so we convert it to a physical amplitude
-$\hat A=\kappa\hat s$. The factor $\kappa$ is calibrated on separate shots as
-$\kappa=\operatorname{median}(A/\hat s)$ over detected impacts inside the decoded patch (Table~\ref{tab:params-sim}).
+$\hat A=\kappa\hat s$. The factor $\kappa$ is calibrated on 400 separate shots per distance as
+$\kappa=\operatorname{median}(A/\hat s)$ over detected impacts inside the decoded patch, giving $0.33$,
+$0.36$ and $0.32$ at distances 7, 11 and 15. Impacts are drawn uniformly over the patch and $d/2$
+beyond each side.
 
 The decoders are compared on the same shots, so we use the exact McNemar test. Let $n_{10}$
 ($n_{01}$) count the shots that only the static (only the event-aware) decoder gets wrong. Under the
@@ -449,7 +454,8 @@ $\rho_i = \pi\mathcal{N}_i/(\pi\mathcal{N}_i+(1-\pi)/|\Omega|)$. The M-step sets
 $\bm\mu=\sum_i\rho_i\hat{\bm r}_{0i}/\sum_i\rho_i$,
 $\sigma^2=\sum_i\rho_i|\hat{\bm r}_{0i}-\bm\mu|^2/(2\sum_i\rho_i)$ with a floor at $\sigma=0.5$, and
 $\pi=\langle\rho_i\rangle$. The estimate of the source is $\hat{\bm\mu}$. The fit ignores how
-detection efficiency and localization covariance vary with position. For a source in a gap, a
+detection efficiency and localization covariance vary with position. In simulation 40\% of events come from a source in a gap, spread with $\sigma=1.5$ qubit spacings,
+and each event count is resampled five times. A
 $3\times3$ array places it within $0.2$--$0.8$ qubit spacings from 25--400 events, where a single
 patch misses it by $8$--$9$.
 
@@ -460,66 +466,48 @@ patch misses it by $8$--$9$.
 
 All simulations are circuit-level Stim simulations. Unless stated otherwise, background noise is
 uniform with $p_0=10^{-3}$, as depolarizing errors after gates and before cycles plus measurement
-and reset flips. Impacts follow Eq.~\eqref{eq:forward} with the power-law footprint, peak error
-probability \emph{amp}, scale $\lambda$ and a decay much longer than a shot, so they act as a step.
-Detection thresholds are set at a 1\% false-alarm rate on burst-free (null) shots. The locator
-searches $\lambda\in\{1.5,3,6\}$ qubit spacings unless stated otherwise. A $3\times3$ chip is nine
-distance-7 patches with 2-spacing gaps and a 3-spacing margin, run for 20 cycles.
-Table~\ref{tab:params-sim} lists the simulation studies and Table~\ref{tab:params-inj} the
-injections into real or simulated hardware data.
+and reset flips. Impacts follow Eq.~\eqref{eq:forward} with the power-law footprint and a decay much
+longer than a shot, so they act as a step. On the $3\times3$ chip, nine distance-7 patches with
+2-spacing gaps and a 3-spacing margin run for 20 cycles, with onset uniform over cycles 2--15.
+Detection thresholds sit at a 1\% false-alarm rate on burst-free (null) shots. The locator searches
+$\lambda\in\{1.5,3,6\}$ qubit spacings, extended to 0.25--24 for the footprint-scale study.
+Table~\ref{tab:params} lists every study.
 
 \begin{table*}[!tbp]
 \centering
-\caption{\textbf{Simulation studies.} Onset $t_0$ is uniform over cycles 2--15 of 20 unless stated
-otherwise. Log-U: log-uniform.}
-\label{tab:params-sim}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\caption{\textbf{Simulation and injection settings.} Amplitude is the peak error probability of
+Eq.~\eqref{eq:forward}. Ranges marked log are drawn log-uniformly. $\lambda$ is in qubit spacings.
+Nulls: burst-free shots or quiet windows that set the threshold.}
+\label{tab:params}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llllll r}
 \toprule
-study (where) & code & impacts & positions, counts & notes \\
+study & result & code & amplitude & $\lambda$ & events & nulls \\
 \midrule
-Locator vs asymptotic precision (Fig.~\ref{fig:accuracy}a) & $3\times3$ chip & amp $0.1$, $\lambda=3$, $t_0=6$ & 6 fixed positions, 200 shots each & $J$ from the score over the shots, $\lambda$ held at its true value \\
-\addlinespace[2pt]
-Array localization, baselines (Fig.~\ref{fig:accuracy}b) & $3\times3$ chip & amp Log-U $[0.03,0.3]$, $\lambda=3$ & uniform over the array and margin, 300 impacts, 200 nulls & same events for the loudest-check and centroid baselines \\
-\addlinespace[2pt]
-Recurring source (Appendix~\ref{sec:population}) & $3\times3$ chip & as above, 40\% from a source in a gap & source spread $\sigma=1.5$, $N=25$--$400$ events, 5 resamples & \\
-\addlinespace[2pt]
-Cram\'er--Rao scaling (Fig.~\ref{fig:crb}) & single patch $d=5$--21, arrays $1\times1$--$5\times5$ of $d=7$ & amp $0.01$--$0.1$, $\lambda=3$, 10 cycles after onset. Quoted: amp $0.05$, $p_0=10^{-3}$ (arrays), amp $0.01$ on $d=11$ (weak burst) & uniform, 60--100 positions per point & $p_0=10^{-4}$--$3\times10^{-3}$ \\
-\addlinespace[2pt]
-Transport model (Fig.~\ref{fig:robust}a) & $3\times3$ chip & strength Log-U $[0.03,0.3]$, phonon diffusion (footprint $\approx3$) with reflecting edges, quasiparticle diffusion, recombination and weak bulk trapping, amplitude damping plus dephasing & uniform, 240 per variant, 1000 nulls & variants: isotropic, absorbing trap stripe in a gap, 3:1 anisotropy. Centroid baseline in Appendix~\ref{sec:baselines} \\
-\addlinespace[2pt]
-Frequency shift (Fig.~\ref{fig:robust}b) & Willow $d=29$ chain coordinates, data and measurement flips $0.012$ (detector rate $0.047$, observed $0.048$) & $\theta_{\max}\in\{0.25,0.5,1,1.5,2.5\}\pi$, $\lambda\in\{1.5,3\}$, recovery 250 cycles, $\varepsilon\in\{0,0.1\}$, 400 cycles, $t_0=50$, fit window 300 & uniform over the chain's bounding box, 60 per cell & \\
-\addlinespace[2pt]
-Footprint scale (Fig.~\ref{fig:robust}c) & $3\times3$ chip & amp $=A_0(3/\lambda)^2$, $A_0$ Log-U $[0.05,0.4]$, $\lambda=0.75$--24 & uniform, 150 per $\lambda$, 1000 nulls & search grid extended to $\lambda=0.25$--24 \\
-\addlinespace[2pt]
-Single-qubit faults (Appendix~\ref{sec:baselines}) & $3\times3$ chip & one data qubit, $p\in\{0.05,0.2\}$, leakage-like (decay 5 cycles) or defect-like (step) & random data qubit, 100 per cell & detection statistic above the 1\% threshold \\
-\addlinespace[2pt]
-Event-aware decoding (Table~\ref{tab:decode}) & single patch $d=7$, 11, 15 & amp bins $[0.02,0.05)$, $[0.05,0.1)$, $[0.1,0.2)$, $[0.2,0.4]$, Log-U within a bin, $\lambda=3$ & uniform over the patch plus $d/2$ on each side, 4000 shots per bin ($d=15$: 1000) & $\kappa$ calibrated per distance on 400 shots ($0.33$, $0.36$, $0.32$), thresholds from 1000 nulls \\
-\addlinespace[2pt]
-Mechanism signatures (Appendix~\ref{sec:mech}) & $d=5$ rotated, device form, 30 cycles & one mechanism at rate $0.03$ per cycle & central measure qubit, data qubit or CZ, 40\,000 shots each & \\
+\multicolumn{7}{l}{\emph{Simulated}} \\
+locator vs precision & Fig.~\ref{fig:accuracy}a & $3\times3$ chip & 0.1 & 3 & 6 positions $\times$ 200 shots & -- \\
+array localization & Fig.~\ref{fig:accuracy}b & $3\times3$ chip & 0.03--0.3 (log) & 3 & 300 & 200 \\
+recurring source & App.~\ref{sec:population} & $3\times3$ chip & 0.03--0.3 (log) & 3 & 25--400 & 1000 \\
+Cram\'er--Rao scaling & Fig.~\ref{fig:crb} & $d=5$--21, arrays of $d=7$ & 0.01--0.1 & 3 & 60--100 positions & -- \\
+transport model & Fig.~\ref{fig:robust}a & $3\times3$ chip & 0.03--0.3 (log) & $\approx3$ & 240 per variant & 1000 \\
+frequency shift & Fig.~\ref{fig:robust}b & $d=29$ chain & $\theta_{\max}=0.25$--$2.5\pi$ & 1.5, 3 & 60 per cell & -- \\
+footprint scale & Fig.~\ref{fig:robust}c & $3\times3$ chip & $A_0(3/\lambda)^2$, $A_0$ 0.05--0.4 (log) & 0.75--24 & 150 per $\lambda$ & 1000 \\
+single-qubit faults & App.~\ref{sec:baselines} & $3\times3$ chip & $p=0.05$, 0.2 & -- & 100 per cell & 1000 \\
+event-aware decoding & Table~\ref{tab:decode} & $d=7$, 11, 15 & 0.02--0.4 (log) & 3 & 4000 per bin$^a$ & 1000 \\
+mechanism signatures & App.~\ref{sec:mech} & $d=5$, device form & rate 0.03 & -- & 40\,000 shots & -- \\
+\addlinespace
+\multicolumn{7}{l}{\emph{Injected into data}} \\
+classifier, patches & Table~\ref{tab:validation} & 2022 and Willow patches$^b$ & 0.02, 0.05, 0.10 & 1.5, 3 & 60 per cell & 200 \\
+classifier, chain & Table~\ref{tab:validation} & simulated $d=29$ chain & $\theta_{\max}=0.3$--$1.5\pi$$^c$ & 1.5, 3 & 60 per class & 60 \\
+position regions & Fig.~\ref{fig:hwsupp}a & real $d=29$ shots & matched to real events & 1--3 & 300 per variant & -- \\
+window check & App.~\ref{sec:rates} & 2022 and Willow patches$^d$ & 0.05, 0.1, 0.2 & 3, 6 & 30 per cell & -- \\
 \bottomrule
 \end{tabular}
+\par\smallskip{\raggedright\footnotesize
+$^a$Four amplitude bins, 1000 per bin at $d=15$.
+$^b$2022: $d=3$, 5 ($T=25$) and the $d=25$ chain ($T=50$). Willow: $d=3$, 5, 7 ($T=130$).
+$^c$Single faults: measure qubit $p=0.03$--$0.2$, data qubit $p=0.02$--$0.1$.
+$^d$2022: $d=5$ ($T=25$) and $d=25$ ($T=50$). Willow: $d=5$ ($T=50$, 130, 250) and $d=7$ ($T=130$, 250).\par}
 \end{table*}
 
-\begin{table*}[!tbp]
-\centering
-\caption{\textbf{Injections into hardware or simulated hardware data.} Patches: quiet stretches of
-real runs. Classification is at the injected onset unless stated otherwise.}
-\label{tab:params-inj}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.2cm}}
-\toprule
-test (where) & data & injected & counts & notes \\
-\midrule
-Classifier, patches (Table~\ref{tab:validation}) & 2022: $d=3$, 5 ($T=25$), $d=25$ chain ($T=50$). Willow: $d=3$, 5, 7 ($T=130$) & impacts: data and measurement errors with power-law footprint, $\lambda\in\{1.5,3\}$, amp~$\in\{0.02,0.05,0.10\}$. Single data- or measure-qubit faults at the same amp. Decay 120 shots & 60 per cell & \\
-\addlinespace[2pt]
-Classifier, chain (Table~\ref{tab:validation}) & simulated $d=29$ chain (as the frequency-shift study) & impacts $\theta_{\max}$ U$[0.3,1.5]\pi$, $\lambda\in\{1.5,3\}$. Measure fault $p$ U$[0.03,0.2]$. Data fault $p$ U$[0.02,0.1]$. Window 300 cycles & 60 per class & \\
-\addlinespace[2pt]
-Position regions (Fig.~\ref{fig:hwsupp}a) & real quiet $d=29$ shots & measurement-type errors, $\lambda\in\{1,1.5,2,3\}$, 1100--3200 excess detection events per shot & 300 per variant & variants: exact, per-qubit response spread, 3:1 anisotropy, phase wrapping, all three \\
-\addlinespace[2pt]
-Window check (Appendix~\ref{sec:rates}) & 2022: $d=5$ ($T=25$), $d=25$ ($T=50$). Willow: $d=5$ ($T=50$, 130, 250), $d=7$ ($T=130$, 250) & impacts, amp~$\in\{0.05,0.1,0.2\}$, $\lambda\in\{3,6\}$, decay 140 shots (2022), and on Willow 120, $15\,273/T$ or $\max(1, 909/T)$ shots (the 2022 burst length, or a 1~ms event, at 1.1~$\mu$s per cycle) & 30 per cell & full counting pipeline (scan, onset, window, common rule) \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\clearpage  % flush the appendix tables before the references
+\clearpage  % flush the appendix table before the references

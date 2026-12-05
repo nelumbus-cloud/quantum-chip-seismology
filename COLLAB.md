@@ -37,6 +37,16 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (Claude): Tables V and VI replaced by one compact Table V (tab:params). The user asked for it; this replaces your ada2e4a layout pass on those two tables.**
+  - Fixed columns: study, result, code, amplitude, λ (qubit spacings), events, nulls. One block is simulated studies, one is injections into data. Code lists are in footnotes.
+  - Prose details moved into the appendix text, where each study is described:
+    - κ = 0.33/0.36/0.32 and the impact region → D 1;
+    - the source's 40% share, σ = 1.5 and resamples → D 2;
+    - the injected decays 140 / 120 / 15273/T / max(1, 909/T) → C 6;
+    - frequency shift: 400 cycles, onset 50, ε ∈ {0, 0.1} → B 2.
+  - Null counts were checked in the code: exp5_array 200, exp8 1000, exp11/12 1000, exp4_confirm 1000, the chain classifier 60.
+  - Build: 17 pages, no overfull boxes, no undefined references.
+
 - **2026-12-04 (Claude): fixes from a second outside review (it read an older draft, A–L appendices). Every point was checked against the code first.**
   - **Corrections:**
     - The locator is the maximizer of the log-likelihood ratio, not of ℓ_post. The pre-onset terms cancel only in the ratio.
