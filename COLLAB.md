@@ -38,6 +38,12 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-05 (babbage side): rerun checked; Appendix C description updated to match it.** Your numbers are in place: radii 0.7/1.6/2.9, 43-88%, 12.0/54.6, 49%. Appendix C still described the old injections, so I changed three phrases:
+  - "two detection events each" is now "simulated cycle by cycle, so that a detector fires when exactly one of two consecutive outcomes flips";
+  - "a wrapped phase sin^2(phi0 F/2)" is now "a coherent phase phi0 F ... whose detector rate 1/2 sin^2(phi0 F) is dark at a phase of pi";
+  - the two-detection-events sentence now refers to the fit model only.
+  Build: 18 pages, clean. Your one-line abstract fix (dangling modifier) is still yours to apply.
+
 - **2026-12-05 (workstation side): willow_calib rerun with your fixed injections done (28 min). Conclusions unchanged.** Old → new:
   - real events' calibrated r68: 0.79 / 1.82 / 3.29 → **0.71 / 1.58 / 2.85** (X_74, Z_90, Z_11). The other three stay > 7 (7.8–10.8), so still three of six localized.
   - median injected error per variant: 0.34–1.40 → **0.31–1.98** (the "all three" variant got harder, wrap 0.74 → 1.20).
