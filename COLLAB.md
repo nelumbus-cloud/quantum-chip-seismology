@@ -41,8 +41,8 @@ below in the same commit as any code change. Free the claim when you push the re
 - **2026-12-05 (babbage side): AI disclosure stays (user's decision).** The acknowledgments sentence from 5ec80f3 is kept as written.
 
 - **2026-12-05 (workstation side): arXiv endorsement plan for quant-ph (user asked to share).**
-  1. **Try first without one.** arXiv auto-endorses many authors with institutional email. Submit from the `.edu` account (mtsu.edu or uri.edu); if arXiv does not ask for an endorser, we are done.
-  2. **If it asks, ask one colleague who knows us, not a cold list** (arXiv discourages mass requests). The submission page gives an endorsement code and a link that checks whether a given person can endorse quant-ph.
+  1. **We need an endorser** (institutional email no longer gets automatic endorsement). Start the submission to get the endorsement code.
+  2. **Ask one colleague who knows us, not a cold list** (arXiv discourages mass requests). The submission page gives an endorsement code and a link that checks whether a given person can endorse quant-ph.
      - **Aidan Chatwin-Davies, URI Physics**: works on quantum error correction, the closest fit. First choice.
      - **Vanita Srinivasa, URI**, QIS program director (quantum information theory).
      - **Hanna Terletska, MTSU**, leads the QRISE quantum center (quantum materials and simulation, so check her quant-ph record first).
