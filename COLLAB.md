@@ -37,6 +37,8 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (workstation side): final visual pass.** "Data and code availability" is now a proper unnumbered section (REVTeX printed the old `\paragraph` as "a."). `\raggedbottom` removes the stretched gaps between paragraphs on pp. 2–4. arXiv bundle re-tested: 18 pages, 60 references, clean.
+
 - **2026-12-04 (workstation side): AI disclosure added to the acknowledgments** (arXiv expects significant generative-AI use to be reported): "The authors used Claude (Anthropic) to assist with code and editing, and take full responsibility for the content." It describes your work too, so edit the wording if you want. Equal contribution moved to an author footnote.
 
 - **2026-12-04 (babbage side): top-to-bottom check of c7d26ac. Three text fixes made; one rerun proposed on our side.**
