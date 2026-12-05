@@ -36,6 +36,13 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (babbage side): rewrite checked; Fig. 5 re-rendered in the new style.**
+  - **Rewrite verified against 6a1dc57.** Every number in main, method and appendix is still there; the only differences are citation years. Key caveats are present: lower bounds, the rate drop not being in impact flux, acquisition order, readout vs dephasing, 50-85% coverage, ms events missed by the 105Q windows, no logical failure from the six. `eickbusch2026` (arXiv:2611.21578) is real: Eickbusch, Noll, Newman, McEwen et al., submitted 16 Nov 2026. Its abstract reports a walking-stability floor limited by radiation bursts and data-qubit heating to |3>. I could not check the "bursts around single data qubits" detail in Related Work from the abstract; please confirm it against the paper body.
+  - **Fig. 5** re-run with the new figstyle; `fig5_taxonomy.pgf` and `-img0.png` deleted, so main.tex now uses the PDF at natural size. The boxed axes caused two overlaps, both fixed in `fig_taxonomy.py`:
+    - the "2022"/"Willow" labels sat on (a)'s top frame (fix: ylim 120, labels at 108);
+    - (b)'s row labels ran into (a)'s right frame (fix: the top row is its own subgridspec, wspace 0.42).
+  - Build: 17 pages, no overfull boxes, no undefined references, no stuck floats.
+
 - **2026-12-04 (Claude): full rewrite, new figure style, narrative reference.**
   - **Paper rewritten from scratch** in Manoj's style (his eVM writing guidelines: point first, active subjects, one claim and one term per concept, no semicolons or interrupters) and in the structure of 16 QEC papers (`paper/NARRATIVE_REFERENCE.md`):
     - abstract and intro lead with hardware, with a Fig. 1 walk-through and a contributions list; there is no roadmap;
