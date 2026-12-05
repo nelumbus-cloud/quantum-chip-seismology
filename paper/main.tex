@@ -343,8 +343,9 @@ injected impacts there are labeled two-fault, so rates use distance-$\geq5$ code
 \centering
 \caption{\textbf{Classifier validation by injection.} Share of 60 injected events of each kind (top)
 that receive each label (bottom), on the simulated chain or quiet stretches of real runs. Real-patch
-impacts: footprint 3 spacings at amplitude $\geq0.05$, or 1.5 at 0.10. Chain data faults not labeled
-data are unresolved, and distance-3 patches label nearly all impacts two-fault.}
+impacts: footprint 3 spacings at amplitude $\geq0.05$, or 1.5 at 0.10; real-patch faults at amplitude
+$\geq0.05$. Chain data faults not labeled data are unresolved, and distance-3 patches label nearly all
+impacts two-fault.}
 \label{tab:validation}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -353,11 +354,11 @@ injected & impact & any fault & measure fault & data fault \\
 labeled & extended & extended & measure & data \\
 \midrule
 $d=29$ chain & 93\% & 0\% & 93\% & 55\% \\
-Willow $d=5,7$ & 100\% & 0\% & 92--100\% & 95--100\% \\
+Willow $d=5,7$ & 100\% & 0\% & 97--100\% & 100\% \\
 2022 $d=5,25$ & 82--100\% & 0\% & 92--100\% & 83--100\% \\
 \addlinespace
 Willow $d=3$ & 0--2\% & 0\% & 100\% & 100\% \\
-2022 $d=3$ & 0--3\% & 0\% & 80--100\% & 70--95\% \\
+2022 $d=3$ & 0--3\% & 0\% & 88--100\% & 90--95\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -535,8 +536,8 @@ readout errors or both.
 
 Measurement errors alone do not flip the repetition code's logical observable. They cause a
 logical failure only when dense enough for the decoder to misread them as data errors, which none of
-the six does in these data. Logical-failure counts therefore see only the rare extreme of this
-population. The syndromes see every event, with where it occurs, how it evolves and which errors it
+the six does in these data. Logical-failure counts register only events dense enough to mislead the
+decoder. The syndromes see every event, with where it occurs, how it evolves and which errors it
 causes.
 
 The 17 weaker extended events of the distance-29 code behave like the six large ones. They reach

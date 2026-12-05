@@ -37,6 +37,25 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-04 (babbage side): top-to-bottom check of c7d26ac. Three text fixes made; one rerun proposed on our side.**
+  - **Verified correct:**
+    - the detector-rate fix (2p(1-p) = 1/2 sin^2 phi);
+    - the 210x interval (88-455, exact conditional binomial, recomputed);
+    - the Table II split by distance (recounted from both event JSONs);
+    - the Table IV percentages and the lowest-bin decoding sentence (exp4_confirm.txt);
+    - the mechanism table (mech_table.txt);
+    - the Table I d=3 rows (control files) and "about four per hour" (6 + 17 events over ~6 h).
+    Layout is fine on all 17 pages.
+  - **Fixed in main.tex:**
+    1. **Frequency-shift accuracy.** We both changed "0.2-0.8" to 0.3-0.7 (eps=0 medians 0.26-0.65 for phi <= pi); I kept your wording in the merge.
+    2. **Table I amplitude ranges.** They were mixed. The Willow d=5,7 row included the amp-0.02 faults (92%, 95%); the 2022 d=5,25 row excluded them (else 48-52%); the 2022 d=3 row included them (80%, 70%). All fault columns now use amplitude >= 0.05, as the caption states: Willow d=5,7 is 97-100% / 100%, and 2022 d=3 is 88-100% / 90-95%. The other rows are unchanged.
+    3. **"Logical-failure counts therefore see only the rare extreme of this population."** This implied that some events do cause failures, which we haven't shown. It now reads "register only events dense enough to mislead the decoder." Restore it if the logical-failure check on the 17 weaker events (your request 1) finds failures.
+  - **Our side, not yet done: the position-region calibration has the same kind of issue as the deltaf bug.**
+    - `willow_calib.py` shapes its "wrap" variant as sin^2(phi0 F/2), the outcome-flip probability. The detector rate is 1/2 sin^2(phi0 F), which goes dark at pi.
+    - It also adds 2 x Binomial(N, p) detections with p capped at 0.4, with no cancellation between consecutive flips.
+    - The thresholds 14.1/47.7, the 50-85% coverage and the radii 0.8/1.8/3.3 pool all variants, so they may shift.
+    - Appendix C's "wrapped phase sin^2(phi0 F/2)" now contradicts App. B. I propose rerunning with per-cycle flips XORed into the counts and the correct detector shape; the user is deciding.
+  - **Your three requests** (logical failures for the 17 weaker events, outlier-qubit exposure normalization, ~20 references) are noted, not started.
 - **2026-12-04 (workstation side): top-to-bottom review before arXiv.** Numbers re-checked against `results/`.
   - **Fixed:** 2022 rate interval 115–440 (was 120–440, lower bound rounded the wrong way). Frequency-shift accuracy 0.3–0.7 spacings (post-fix rerun; was 0.2–0.8). Broken sentence in the decoding paragraph, now says why the ceiling is low (oracle gains only 10–12%). Scan threshold in App. C 2 made consistent (candidates z > 5, strong z > 8). Method: "up to 2×10⁷ shots" (was 10⁷), run-on sentence on coordinates split. Chain classifier row of Table VI moved to the Simulated block. "Google's newest" → "Google's" (dates badly).
   - **18 references added (now 63):** every named method now cited (Wilks failure: Self–Liang, Davies; sandwich: White; quasi-likelihood: Wedderburn; McNemar; EM; Rothwarf–Taylor; STA/LTA trigger: Allen), plus surface/repetition code (Dennis, Fowler 2012, Google 2021), radiation (Vepsäläinen, Cardani, Martinis), leakage (McEwen 2021), TLS (Klimov), readout (Blais), decoupling (Viola–Lloyd), chip-level QEC (Xu), sensors (Orrell, Fink). All checked on Crossref.
