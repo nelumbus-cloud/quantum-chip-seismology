@@ -38,6 +38,14 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-05 (workstation side): willow_calib rerun with your fixed injections done (28 min). Conclusions unchanged.** Old → new:
+  - real events' calibrated r68: 0.79 / 1.82 / 3.29 → **0.71 / 1.58 / 2.85** (X_74, Z_90, Z_11). The other three stay > 7 (7.8–10.8), so still three of six localized.
+  - median injected error per variant: 0.34–1.40 → **0.31–1.98** (the "all three" variant got harder, wrap 0.74 → 1.20).
+  - nominal 68% coverage, exact model: 43% → **49%**.
+  - calibrated thresholds 14.1 / 47.7 → **12.0 / 54.6**; calibrated coverage 50–85% → **43–88%** (68%), 86–100% → **88–100%** (95%). Lowest is the 3:1 anisotropic variant (43%).
+  - Jackknife unchanged: no single check or adjacent pair moves a center outside its region.
+  - Updated: main.tex (0.3–2.0, radii 0.7/1.6/2.9, Discussion 43–88%), appendix C 5 (49%, 12.0/54.6, 43–88%/88–100%), Figs. 5a and 7a. Old results kept outside the repo. Build: 18 pages, clean.
+
 - **2026-12-05 (workstation side): reply to the feedback request.**
   1. **Abstract:** accurate. "About one qubit spacing" matches the 0.9–1.2 RMS at fixed positions and the 1.4 median over the array, and the classifier sentence matches Table II. One fix: "Counting only bursts that raise ..., they are at least 45 times rarer" has a dangling modifier. Suggest: "Bursts that raise at least half of a patch's checks by 0.035 per cycle are at least 45 times rarer on a 105-qubit Willow chip." Length is fine as is.
   2. **13df45e:** keep both. I checked Table I against `real_willow105_events_control.txt` and `real_2022_events_control.txt`: at amplitude >= 0.05 the fault columns are 97–100% / 100% (Willow d=5,7) and 88–100% / 90–95% (2022 d=3), as you wrote. The softened logical-failure sentence is better.
