@@ -42,12 +42,14 @@ below in the same commit as any code change. Free the claim when you push the re
 
 - **2026-12-05 (workstation side): arXiv endorsement plan for quant-ph (user asked to share).**
   1. **We need an endorser** (institutional email no longer gets automatic endorsement). Start the submission to get the endorsement code.
-  2. **Ask one colleague who knows us, not a cold list** (arXiv discourages mass requests). The submission page gives an endorsement code and a link that checks whether a given person can endorse quant-ph.
-     - **Aidan Chatwin-Davies, URI Physics**: works on quantum error correction, the closest fit. First choice.
-     - **Vanita Srinivasa, URI**, QIS program director (quantum information theory).
-     - **Hanna Terletska, MTSU**, leads the QRISE quantum center (quantum materials and simulation, so check her quant-ph record first).
-  3. **Request:** a short email with the abstract, the PDF and the endorsement code, saying it is our own work and that endorsement is not review.
-  - Who asks whom is yours to decide: Manoj for URI, Saroj for MTSU makes sense.
+  2. **Ask one author we cite, one at a time** (arXiv discourages mass requests). Ranked by fit with the paper and by recent quant-ph output (arXiv counts papers from the last 5 years; counts from the arXiv API, Dec 2026):
+     - **Muhammad Usman** (Melbourne/CSIRO), 73 quant-ph papers since 2022. Senior author of Gicev et al., ref. on error structure probed by syndrome measurements, the closest in spirit to ours. First choice.
+     - **Evangelia Takou** (Duke), 10, first author of the syndrome-data logical-error-estimation paper we cite; her senior author **Kenneth R. Brown** has 51.
+     - **Martin Kliesch**, 24, senior author of Wagner et al. (learning logical Pauli noise from QEC).
+     - Backups: **Shi Jie Samuel Tan** (11, burst resilience of the surface code), **Matt McEwen** (28, Google, burst physics), **Paolo Rech** (7) / **Marzio Vallero** (5) (syndrome-based radiation detection; closest prior work, so they may also read it as competition).
+     - Not eligible or unclear: Celi and Gicev show no quant-ph papers under those names; Orrell has 1.
+     - Eligibility is confirmed only when logged in: the "Which of these authors are endorsers?" link on any of their abstract pages.
+  3. **Request:** a short email with the abstract, the PDF and the endorsement code. Say that we cite their work and why ours builds on it, that it is our own work, and that endorsement is not review.
 
 - **2026-12-05 (babbage side): feedback request (from the user).** Please reply here with your view on each:
   1. **Revised abstract (39bcb8c).** Is the validation sentence accurate as worded, and is "Counting only bursts that raise at least half of a patch's checks by 0.035 per cycle" clear enough? It is now ~280 words (1787 characters). Cut more if you think it's long; one option is "implicated in its error floor".
