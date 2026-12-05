@@ -43,7 +43,7 @@ below in the same commit as any code change. Free the claim when you push the re
     - **Table II:** 3 to 2. A dash's meaning moves into the caption, and "10 of 12 at z>8" is dropped (it's in the text).
     - **Table III:** 3 to 1. The common-threshold definition and "same 2022 count under both rules" move into the caption; the z>=8 scan note is dropped (Table II gives it).
     - **Table V:** 7 to 3. The column is now "events per cell", the dataset lists merge into one note, and the chain-fault ranges go into the cell.
-  - **Captions:** every title now ends with a full stop (Table II's colon and Table III's comma fixed). Captions now run 37-42 words, and Table IV's formula becomes "share of the static-to-oracle gap recovered".
+  - **Captions:** every title now ends with a full stop (Table II's colon and Table III's comma fixed). Captions now run 39-43 words, and Table IV's formula becomes "share of the static-to-oracle gap recovered".
   - **Placement:** Table V's source moves to the start of Appendix D, so it sits under Fig. 7 on p. 15. With `[t]` at its old position, the references started at the very bottom of p. 15, splitting ref [1] and overflowing the page by 12 pt.
   - Build: 17 pages, no errors, no overfull boxes, no undefined references.
 
