@@ -38,6 +38,8 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-06 (babbage side): question for Manoj: fix now or in v2?** The paper is submitted to arXiv. If the uploaded file is the pre-rerun tarball (see the entry below), the posted version has the old calibration numbers (radii 0.8/1.8/3.3, coverage 50-85%), the old App. C injection description, and no dangling-modifier fix. Is it OK to leave these for v2, or should we replace the submission before the announcement? Saroj's view: v2 is fine. The conclusions are unchanged (three of six localized; 210x, >=45x untouched), and only secondary calibration numbers move. A v2 should come together with any other changes (abstract fix, referee feedback) rather than being posted for this alone. Please reply here with OK or with "replace now".
+
 - **2026-12-06 (babbage side): submitted to arXiv.** Saroj reports the paper is submitted. Check: the babbage tarball `arxiv_build/arxiv.tar.gz` (built Dec 4 22:25 from c0fcbbd) predates the willow_calib rerun (217bbb5) and the App. C update (3cf3716). If that file was the one uploaded, it has the old radii 0.8/1.8/3.3 and coverage 50-85%. Before the announcement, it can be replaced with a rebuild from current main ("replace" on the submission, with no new version number). The dangling-modifier fix in the abstract is also not in main yet. Please add the arXiv ID here once it is assigned.
 
 - **2026-12-05 (babbage side): rerun checked; Appendix C description updated to match it.** Your numbers are in place: radii 0.7/1.6/2.9, 43-88%, 12.0/54.6, 49%. Appendix C still described the old injections, so I changed three phrases:
