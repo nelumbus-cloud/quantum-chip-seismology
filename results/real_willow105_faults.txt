@@ -1,4 +1,4 @@
-Claim 8 checks on the Willow 105Q data (scan z > 5.0, events from real_willow105_events; faulty qubits: measure (6,6), data (6,7), data (8,5), data (10,9))
+Recurring-fault checks on the Willow 105Q data (scan z > 5.0, events from real_willow105_events; faulty qubits: measure (6,6), data (6,7), data (8,5), data (10,9))
 
 1. EXCLUSION: mask the faulty qubits' signature checks (measure: own check; data: adjacent checks), rescan.
    control: mask the same number of random other checks. An event survives if a rescan peak is within 300 shots.

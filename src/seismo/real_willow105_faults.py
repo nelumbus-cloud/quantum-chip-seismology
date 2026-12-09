@@ -1,17 +1,19 @@
-"""Claim 8 checks: are the recurring Willow faulty qubits really the source of most events?
+"""Are the four recurring Willow qubits really the source of most single-qubit faults? (paper Sec. IV D)
 
 real_willow105_events attributes 78% of the 366 single-qubit events (scan z > 5) to four qubits:
-measure (6,6) and data (6,7), (8,5), (10,9). Two tests that do not reuse the classifier:
+measure qubit (6,6) and data qubits (6,7), (8,5), (10,9). Two tests that do not reuse the
+classifier:
 
-  1. EXCLUSION. Mask the checks that carry each faulty qubit's signature (a measure qubit: its own
+  1. Exclusion. Mask the checks that carry each faulty qubit's signature (a measure qubit: its own
      check; a data qubit: the checks adjacent to it), recompute the per-shot count over the
-     remaining bulk-round checks, and rescan. Prediction if those qubits cause the events: the
-     events attributed to them disappear, while events attributed to other qubits survive at
-     about the same rate. The unmasked scan on the same bulk-round series is the reference.
-     A control masks the same number of random other checks in each run.
-  2. PERSISTENCE IN TIME. Split every run into its first and second half (shots are in acquisition
-     order) and count each faulty qubit's events per half. A persistent fault fires in both halves
-     of most runs that contain it; a transient one does not.
+     remaining bulk-cycle checks, and rescan. If those qubits cause the events, the events
+     attributed to them disappear, while events attributed to other qubits survive at about the
+     same rate. The unmasked scan of the same bulk-cycle series is the reference, and a control
+     masks the same number of random other checks in each run.
+  2. Persistence in time. Split every run into its first and second half (shots are in
+     acquisition order) and count each faulty qubit's events per half. A persistent fault fires
+     in both halves of most runs that contain it. Also counts the patches in which each qubit
+     recurs.
 
 Run:  .venv-seismo/bin/python -m src.seismo.real_willow105_faults      (~1 min on 32 cores)
 Out:  results/real_willow105_faults.{txt,json}
@@ -38,6 +40,7 @@ FAULTS = [("measure", (6.0, 6.0)), ("data", (6.0, 7.0)), ("data", (8.0, 5.0)), (
 
 
 def signature_checks(sites, kind, q):
+    """Indices of the checks that carry a qubit's signature (its own check, or the checks around a data qubit)."""
     S = np.array(sites)
     if kind == "measure":
         return [j for j, s in enumerate(sites) if tuple(s) == q]
@@ -45,6 +48,7 @@ def signature_checks(sites, kind, q):
 
 
 def run_one(d):
+    """Rescan one run with each faulty qubit masked and with random checks masked (control)."""
     c, det, meta, sites, sel = setup(d)
     run = os.path.relpath(d, DATA)
     if sel.ndim < 2 or sel.shape[1] < 2:
@@ -66,6 +70,7 @@ def run_one(d):
 
 
 def survives(p, peaks):
+    """Does an event at shot p still appear among the rescan's peaks?"""
     return any(abs(p - x) <= MATCH for x in peaks)
 
 
@@ -115,7 +120,7 @@ def main():
         pers[f"{k}{q}"] = dict(n=len(es), first=h1, second=h2, p_equal=float(p), runs=len(runs), runs_multi=multi,
                                runs_both_halves=both, patches=len({e["run"].split("/")[0] for e in es}))
 
-    L = [f"Claim 8 checks on the Willow 105Q data (scan z > {Z}, events from real_willow105_events; "
+    L = [f"Recurring-fault checks on the Willow 105Q data (scan z > {Z}, events from real_willow105_events; "
          f"faulty qubits: " + ", ".join(f"{k} ({q[0]:g},{q[1]:g})" for k, q in FAULTS) + ")", "",
          "1. EXCLUSION: mask the faulty qubits' signature checks (measure: own check; data: adjacent checks), rescan.",
          f"   control: mask the same number of random other checks. An event survives if a rescan peak is within {MATCH} shots.",

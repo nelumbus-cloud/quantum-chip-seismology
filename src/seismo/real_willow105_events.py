@@ -1,33 +1,33 @@
-"""Willow 105Q surface-code events, classified: single-qubit faults vs extended (impact-like).
+"""Events in the surface-code patches of both releases, classified (paper Sec. IV D, Tables II-III, Fig. 4).
 
-R12 showed most Willow "bursts" are pinned to a few qubits. Here every event is characterised on
-the MEASURE-QUBIT checks only (full bulk rounds; the final-round detectors sit at data-qubit
-coordinates and are single, noisy detectors, which real_willow105's footprint mixed in):
+Runs on the Willow 105-qubit data and, with the argument 2022, on the 2022 Sycamore data. Every
+event is characterized on the measure-qubit checks of the bulk cycles only (the final-cycle
+detectors sit at data-qubit positions and are single, noisy detectors).
 
-  1. find events: the real_google2022 scan on the per-shot count, at the original z > 8 and at a
-     looser z > 5 (bursts > 2000 shots apart);
-  2. per-check excess rate in the WIN shots after onset vs quiet shots of the same run; its
-     z-score uses the EMPIRICAL SD of the same statistic over 200 random quiet windows of the run
-     (a binomial SD is far too small: rounds are correlated and rates drift);
-  3. culprit qubit from the hottest check's signature: measure qubit if its lag-1 self covariance
-     rises more than its co-firing with the checks of any adjacent data qubit, else that data
-     qubit. Its neighbourhood: checks within Manhattan distance 2 of a measure qubit (a measure-
-     qubit fault spreads to checks sharing a data qubit through the CZs), distance 1 of a data
-     qubit. Residual = significant checks outside that neighbourhood;
+  1. find events: the burst scan of real_google2022 on the per-shot count, at z > 8 and at a
+     looser z > 5 (events more than 2000 shots apart);
+  2. per-check excess rate in the WIN shots after onset against quiet shots of the same run; its
+     z-score uses the empirical SD of the same statistic over 200 random quiet windows of the run
+     (a binomial SD is far too small: cycles are correlated and rates drift);
+  3. culprit qubit from the hottest check's signature: its measure qubit if its lag-1
+     self-covariance rises more than its co-firing with the checks of any adjacent data qubit,
+     otherwise that data qubit. The culprit's neighborhood is the checks within Manhattan distance
+     2 of a measure qubit (its CZs reach checks that share a data qubit with it) or distance 1 of a
+     data qubit. Residual = elevated checks outside that neighborhood (paper App. A 6);
   4. classes:
-       measure / data : <= 1 significant residual check
-       two-fault      : the residual (>= 2 checks) is absorbed by one more single qubit (two faults
-                        active at once)
-       extended       : >= 3 significant residual checks that no second single qubit explains
-       unclear        : the rest
-  5. per event: signature of the hot check (lag-1 self vs data-qubit co-firing, as in
-     real_willow105_sites), excess-weighted centroid, and a decay time from the count series.
+       measure / data : at most 1 elevated residual check
+       two-fault      : a residual of >= 2 checks absorbed by one more single qubit
+       extended       : >= 3 elevated residual checks that no second single qubit explains
+       unclear        : the rest (called "unresolved" in the paper; no real event fell here)
+  5. per event: the hot check's signature, an excess-weighted centroid, and a decay time.
 
-The shuffled-order control is the same scan on a permuted count series (no event should appear).
+A shuffled-order control runs the same scan on a permuted count series (no event should appear).
+The positive control (`control`) injects impacts, data-qubit faults and measurement faults into
+quiet shots of real runs and classifies them (paper Table II, patch rows).
 
-Run:  .venv-seismo/bin/python -m src.seismo.real_willow105_events     (~1 min on 32 cores)
-      ... real_willow105_events control   (injection positive control, ~20 min)
-      add the argument 2022 for the Google 2022 Sycamore data (results/real_2022_events*)
+Run:  .venv-seismo/bin/python -m src.seismo.real_willow105_events            (~1 min on 32 cores)
+      .venv-seismo/bin/python -m src.seismo.real_willow105_events control    (injection control, ~20 min)
+      add the argument 2022 for the 2022 Sycamore data (results/real_2022_events*)
 Out:  results/real_willow105_events.{txt,json}, results/real_willow105_events_control.{txt,json}
 """
 from __future__ import annotations
@@ -52,6 +52,7 @@ N_NULLWIN = 200     # random quiet windows per run for that null
 
 
 def scan_z(cnt, zthr):
+    """Event shots: peaks of the robust z-score of the 100-shot rolling count above zthr, at least SEP apart."""
     rm = np.convolve(cnt, np.ones(K_ROLL) / K_ROLL, "valid")
     med = np.median(rm)
     mad = 1.4826 * np.median(np.abs(rm - med))
@@ -66,6 +67,7 @@ def scan_z(cnt, zthr):
 
 
 def onset_of(cnt, peak):
+    """Onset shot: walk back from the peak while the smoothed count stays above half its excess."""
     base = np.median(cnt)
     lo = max(0, peak - 600)
     sm = np.convolve(cnt[lo:peak + 100], np.ones(20) / 20, "same")
@@ -86,6 +88,7 @@ def decay_shots(cnt, on, base):
 
 
 def runname(d):
+    """Short name of a run directory, for the output tables."""
     return os.path.relpath(d, DATA) if os.path.realpath(d).startswith(os.path.realpath(DATA)) else os.path.basename(d)
 
 
@@ -105,6 +108,7 @@ def meta_of(d, c):
 
 
 def setup(d):
+    """Load a run and index its bulk-cycle detectors as (check, cycle)."""
     c, det = load_dir(d)
     meta = meta_of(d, c)
     dc = c.get_detector_coordinates()
@@ -119,12 +123,17 @@ def setup(d):
 
 
 def window_excess(det3, rows, pq):
+    """Per-check excess rate of the given shots over the quiet rate pq."""
     return det3[rows].mean((0, 2)) - pq
 
 
 def classify(det3, sites, on, quiet_idx, null_sd):
-    """null_sd: per-check SD of the WIN-shot excess over random quiet windows (empirical, so it
-    includes round-to-round correlation and slow drift)."""
+    """Classify the event with onset `on` (rules in the module docstring).
+
+    det3: shots x checks x cycles; quiet_idx: quiet shots of the same run; null_sd: per-check SD of
+    the WIN-shot excess over random quiet windows (empirical, so it includes correlations between
+    cycles and slow drift).
+    """
     W = np.arange(on, min(on + WIN, len(det3)))
     xb, xq = det3[W].astype(float), det3[quiet_idx].astype(float)
     pq = xq.mean((0, 2))
@@ -134,7 +143,7 @@ def classify(det3, sites, on, quiet_idx, null_sd):
     S = np.array(sites)
     h = int(np.argmax(zc))
     hot = sites[h]
-    # hot-check signature: time-like self pairs (measure qubit) vs co-firing with a data qubit's checks
+    # Hot-check signature: time-like self pairs (measure qubit) vs co-firing with a data qubit's checks.
     d_self = cov(xb[:, h, 1:].ravel(), xb[:, h, :-1].ravel()) - cov(xq[:, h, 1:].ravel(), xq[:, h, :-1].ravel())
     d_nb, best_q = -1.0, None
     for dq in [(hot[0] + 1, hot[1]), (hot[0] - 1, hot[1]), (hot[0], hot[1] + 1), (hot[0], hot[1] - 1)]:
@@ -178,6 +187,7 @@ def classify(det3, sites, on, quiet_idx, null_sd):
 
 
 def analyze(d):
+    """Scan one run (real and shuffled order) and classify every event."""
     c, det, meta, sites, sel = setup(d)
     cnt = det.sum(1).astype(float)
     run = runname(d)
@@ -270,6 +280,7 @@ INJ_TAU = 120.0                    # decay (shots), like the observed events
 
 
 def inject_one(args):
+    """Inject one known event into a quiet stretch of a real run and classify it."""
     d, kind, amp, lam, seed = args
     rng = np.random.default_rng(seed)
     c, det, meta, sites, sel = setup(d)
@@ -288,7 +299,7 @@ def inject_one(args):
     env = np.exp(-np.arange(T) / INJ_TAU)[:, None]                    # shots x 1
     # physical error mechanisms (shots x rounds draws): a data-qubit error flips ALL its checks in
     # that round; a measurement error on a measure qubit flips its check in rounds t and t+1.
-    if kind == "impact":                # phase errors near the epicentre hit data AND measure qubits
+    if kind == "impact":                # phase errors near the epicenter hit data AND measure qubits
         c0 = S[rng.integers(len(S))] + rng.uniform(-1, 1, 2)
         pd_ = amp / (1 + (np.hypot(*(D - c0).T) / lam) ** 2)
         pm_ = amp / (1 + (np.hypot(*(S - c0).T) / lam) ** 2)
@@ -322,6 +333,7 @@ def inject_one(args):
 
 
 def control(ds="willow"):
+    """Positive control: classification of injected events (paper Table II)."""
     if ds == "2022":
         pick = [f"{DATA22}/surface_code_bX_d3_r25_center_5_5" if os.path.exists(f"{DATA22}/surface_code_bX_d3_r25_center_5_5")
                 else f"{DATA22}/surface_code_bX_d3_r25_center_3_5",

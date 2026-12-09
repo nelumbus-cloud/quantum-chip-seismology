@@ -1,28 +1,28 @@
-"""Window-dilution check for the >=45x common-threshold bound (referee point C14).
+"""Does Willow's longer shot length hide bursts from the counting? (paper App. C 6, the >= 45x bound)
 
 The scan (100-shot rolling mean) and the per-check excess (200 shots after onset) are fixed in
-shots, but Willow 105Q shots run up to T = 250 rounds against T <= 25-50 in 2022. A burst of fixed
-wall-clock length therefore covers fewer shots on long Willow runs and is diluted. The original
-injection control (real_willow105_events.control) used a 120-shot decay on T = 130 runs and skipped
-the scan, so it validates long bursts only.
+shots, but Willow 105-qubit shots run up to T = 250 cycles against T <= 25-50 in 2022. A burst of
+fixed wall-clock length therefore covers fewer shots on long Willow runs and is diluted. The
+injection control of real_willow105_events used a 120-shot decay on T = 130 runs and skipped the
+scan, so it validates long bursts only.
 
-Here 2022-like impacts are injected into quiet stretches of real runs and put through the FULL
-counting pipeline used for the bound: scan z >= 5 near the injection, onset from the count series,
-per-check excess over the next 200 shots, and the common rule (>= half of the checks with per-round
-excess >= 0.035). Counting efficiency is measured on 2022 runs (reference) and on Willow d=5/7
-runs at T = 50, 130, 250 under three burst lengths:
+Here 2022-like impacts are injected into quiet stretches of real runs and put through the full
+counting pipeline of the bound: scan z >= 5 near the injection, onset from the count series,
+per-check excess over the next 200 shots, and the common rule (at least half of the checks with
+per-cycle excess >= 0.035). Counting efficiency is measured on 2022 runs (reference) and on
+Willow d = 5 and 7 runs at T = 50, 130, 250 for three burst lengths:
 
-  equal    decay 120 shots, as the original control;
-  worst    decay of a 2022 burst in Willow shots, if Willow had no inter-shot overhead:
-           tau_W = tau_22 * t_shot22 / (T * t_cyc). The 2022 decay is ~140 shots whatever T
-           (3 to 50 rounds; printed below), so t_shot22 is dominated by overhead: >= 120 us is
+  equal    decay 120 shots, as in the injection control;
+  worst    decay of a 2022 burst in Willow shots if Willow had no dead time between shots:
+           tau_W = tau_22 * t_shot22 / (T * t_cyc). The 2022 decay is about 140 shots whatever T
+           (3 to 50 cycles; printed below), so t_shot22 is dominated by overhead: >= 120 us is
            used (lower bound), t_cyc = 1.1 us. tau_W = 140 * 120 / (1.1 T) = 15273 / T shots;
-  ms       a ~1 ms event (as the d=29 events): ~909 rounds, tau = max(1, 909 / T) shots.
+  ms       a ~1 ms event (like the d=29 events): ~909 cycles, tau = max(1, 909 / T) shots.
 
-The corrected bound uses effective exposures C * efficiency, with Willow efficiency weighted by
-the d>=5 cycles at each T (each run mapped to the nearest tested T).
+The corrected bound uses effective exposures C * efficiency, with the Willow efficiency weighted by
+the d >= 5 cycles at each T (each run mapped to the nearest tested T).
 
-Run:  srun -p research-cpu -c 32 --mem=60G .venv-seismo/bin/python -m src.seismo.willow_window_check
+Run:  srun -p <partition> -c 32 --mem=60G .venv-seismo/bin/python -m src.seismo.willow_window_check
 Out:  results/willow_window_check.{txt,json}
 """
 from __future__ import annotations
@@ -45,14 +45,16 @@ N_PER = int(os.environ.get("NPER", 30))
 TAU22 = 140.0
 WILLOW_T = {5: (50, 130, 250), 7: (130, 250)}
 REF22 = ["surface_code_bX_d5_r25_center_5_5", "repetition_code_bZ_d25_r50_center_5_5"]
-C22, C24 = 4.18e7, 8.52e8          # distance >= 5 cycles (real_rates)
+C22, C24 = 4.18e7, 8.52e8          # distance >= 5 cycles, from real_rates.py
 
 
 def tau_of(scen, T):
+    """Injected decay time in shots for a scenario at shot length T."""
     return {"equal": 120.0, "worst": 15273.0 / T, "ms": max(1.0, 909.0 / T), "ref": TAU22}[scen]
 
 
 def group(args):
+    """Inject a group of events of one kind into one run and count how many pass the full pipeline."""
     d, scen, T, amp, lam, seed = args
     rng = np.random.default_rng(seed)
     c, det, meta, sites, sel = setup(d)
@@ -112,6 +114,7 @@ def group(args):
 
 
 def first_run(dist, T):
+    """First Willow run directory with the given distance and shot length."""
     m = sorted(glob.glob(f"{DATA}/d{dist}_at_*/*/r{T:02d}/detection_events.b8"))
     return os.path.dirname(m[0])
 

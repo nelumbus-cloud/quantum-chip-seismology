@@ -1,17 +1,17 @@
-"""Experiment 4 confirmation: independent replication of seismic decoding at larger N.
+"""Event-aware decoding, the confirmatory run (paper Sec. IV C, Table I, App. D 1).
 
-Reuses exp4_decode.shot unchanged (same forward model, locator, threshold and kappa calibration),
-with seeds that do not overlap exp4 (exp4 used 7e6/8e6/9e6 bases; here 2e7/3e7/4e7) and with
-the analysis fixed before the run:
+Reuses exp4_decode.shot unchanged, with fresh seeds and more shots (d = 7, 11, 15), and with the
+analysis fixed before the run:
 
-  PRIMARY   d=11, burst amp >= 0.05 (bins pooled): seismic LER < baseline LER.
-            One-sided exact McNemar test on paired shots (binomial test on discordant pairs).
-  SECONDARY d=15 and d=7, same test; per-bin rates; relative LER reduction with a paired
-            bootstrap 95% CI; fraction of the baseline->oracle gap that the seismic decoder closes.
+  primary    d = 11, amplitude >= 0.05 (three bins pooled): event-aware logical error rate below
+             baseline. One-sided exact McNemar test on paired shots (a binomial test on the shots
+             where exactly one of the two decoders fails).
+  secondary  d = 7 and 15, the same test; per-bin rates; relative reduction of the logical error
+             rate with a paired-bootstrap 95% interval; share of the baseline-to-oracle gap closed.
 
-Output: results/exp4_confirm.{txt,json}. exp4_decode results are not touched.
-Run:  .venv-seismo/bin/python -m src.seismo.exp4_confirm      (or via scripts/run_seismo.slurm)
-Env:  CONFIRM_SCALE=0.01 for a quick smoke test (scales all shot counts).
+Run:  .venv-seismo/bin/python -m src.seismo.exp4_confirm    -> results/exp4_confirm.{txt,json}
+      Heavy (about a day of CPU time); scripts/run_seismo.slurm runs it on a cluster node.
+      CONFIRM_SCALE=0.01 scales all shot counts down for a quick test.
 """
 from __future__ import annotations
 
@@ -27,22 +27,23 @@ from .exp4_decode import AMP_BINS, shot
 
 SCALE = float(os.environ.get("CONFIRM_SCALE", "1"))
 N_SHOTS = {7: 4000, 11: 4000, 15: 1000}          # per amplitude bin
-N_CAL, N_NULL = 400, 1000                        # per distance (exp4 used 120 / 200)
+N_CAL, N_NULL = 400, 1000                        # calibration and burst-free shots per distance
 SEED_NULL, SEED_CAL, SEED_RUN = 20_000_000, 30_000_000, 40_000_000
 PRIMARY_D, PRIMARY_AMP = 11, 0.05
 N_BOOT = 2000
 
 
 def n(x):
+    """Shot count scaled by CONFIRM_SCALE (at least 4)."""
     return max(4, int(round(x * SCALE)))
 
 
 def paired_stats(rs, rng):
-    """LERs, exact one-sided McNemar (seismic better), bootstrap CI of relative reduction."""
+    """Logical error rates, one-sided McNemar test (event-aware better) and bootstrap interval of the reduction."""
     b = np.array([r["baseline"] for r in rs], bool)
     s = np.array([r["seismic"] for r in rs], bool)
     o = np.array([r["oracle"] for r in rs], bool)
-    n10, n01 = int((b & ~s).sum()), int((~b & s).sum())   # baseline-only fails, seismic-only fails
+    n10, n01 = int((b & ~s).sum()), int((~b & s).sum())   # shots where only baseline fails / only event-aware fails
     p = binomtest(n10, n10 + n01, 0.5, alternative="greater").pvalue if n10 + n01 else float("nan")
     idx = rng.integers(0, len(rs), (N_BOOT, len(rs)))
     bb, sb = b[idx].mean(1), s[idx].mean(1)
@@ -55,6 +56,7 @@ def paired_stats(rs, rng):
 
 
 def fmt(tag, st):
+    """One row of the output table."""
     return (f"{tag:>22} {st['n']:>6} {st['base']:>7.4f} {st['seis']:>7.4f} {st['orac']:>7.4f} "
             f"{st['n10']:>5}/{st['n01']:<5} {st['p']:>9.2e} {100 * st['rel']:>6.1f}% "
             f"[{100 * st['rel_lo']:>5.1f},{100 * st['rel_hi']:>5.1f}] {st['gap']:>6.2f}")
@@ -84,7 +86,7 @@ def main():
                 rows.append(r)
             print(f"d={d}: {len(jobs)} shots done [{time.time() - t:.0f}s]", flush=True)
             part = f"{root}/exp4_confirm{'' if SCALE == 1 else '_smoke'}.partial.json"
-            json.dump(dict(calib=calib, rows=rows), open(part, "w"), default=float)   # survive a timeout
+            json.dump(dict(calib=calib, rows=rows), open(part, "w"), default=float)   # checkpoint, in case the job times out
 
     rng = np.random.default_rng(1)
     hdr = (f"{'subset':>22} {'n':>6} {'base':>7} {'seis':>7} {'oracle':>7} {'b/s disc':>11} {'p (1-sided)':>9} "

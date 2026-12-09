@@ -1,4 +1,4 @@
-"""Are the 17 weaker extended Willow d=29 events (8-15 sigma) the same population as the six large ones?
+"""Are the 17 weaker extended Willow d=29 events (8-15 sigma) like the six large ones? (paper App. C 7)
 
 Pooled tests, using the same per-event quantities as willow_physics for the large events:
   1. cross-fold: mean excess on chain-distant but 2D-near checks vs chain-distant, 2D-far checks;
@@ -9,7 +9,7 @@ Pooled tests, using the same per-event quantities as willow_physics for the larg
   4. decay: whether the post-onset trace is better fit by a decay than by an on/off boxcar.
 Event-level bootstrap gives 95% intervals for pooled ratios.
 
-Run:  .venv/bin/python -m src.seismo.willow_weak
+Run:  .venv/bin/python -m src.seismo.willow_weak    -> results/willow_weak.{txt,json}
 """
 from __future__ import annotations
 
@@ -25,6 +25,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "../..")
 
 
 def one(e, xy):
+    """Per-event quantities of one weaker event (cross-fold excess, hottest check, decay fit)."""
     d = np.load(os.path.join(SCAN, f"{e['block']}.npz"))
     raw, idx = d["raw"], list(d["raw_idx"])
     pk = e["shot"]

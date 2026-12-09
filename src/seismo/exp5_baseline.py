@@ -1,19 +1,19 @@
-"""Naive localization baselines on the Fig. 2b events (exp5_array, part A).
+"""Simple localization baselines on the Fig. 2b events (paper App. A 5).
 
-Does the footprint inversion beat what anyone would do first? Same 300 impacts and 200 null
-chips as exp5_array (same seeds, so the detection events are identical), and two baselines that
+Does the likelihood inversion beat what one would try first? Same 300 impacts and 200 burst-free
+chips as exp5_array part A (same seeds, so identical detection events), and two baselines that
 use the same joint syndrome of all nine patches:
 
-  loudest check   position of the measure-qubit site with the largest excess count over the shot
+  loudest check   position of the site with the largest excess count over the shot
                   (count minus its expected background);
   centroid        excess-weighted centroid of the sites whose excess exceeds 3 sigma of their
                   Poisson background (the loudest site if none does).
 
-Errors are compared on the events the joint locator detects (its 1% false-alarm threshold from
-exp5_array), so all three are scored on the same events. A baseline's own detection (largest
-site excess above the 99th percentile of the null chips) is also reported.
+All three are scored on the events the joint locator detects (its 1% false-alarm threshold from
+exp5_array). Each baseline's own detection rate (largest site excess above the 99th percentile
+over burst-free chips) is also reported.
 
-Run:  .venv-seismo/bin/python -m src.seismo.exp5_baseline     (~10 min on 32 cores)
+Run:  .venv-seismo/bin/python -m src.seismo.exp5_baseline     (~10 min on 32 cores; needs results/exp5_array.json)
 Out:  results/exp5_baseline.{txt,json}
 """
 from __future__ import annotations
@@ -47,6 +47,7 @@ def site_table():
 
 
 def job(args):
+    """One chip shot ('null' or 'A') and the two baseline positions."""
     kind, i = args
     seed = {"null": 1, "A": 2}[kind] * 1_000_000 + i
     rng = np.random.default_rng(seed)
@@ -69,11 +70,11 @@ def main():
     with Pool(workers) as pool:
         res = pool.map(job, [("null", i) for i in range(N_NULL)] + [("A", i) for i in range(N_A)], chunksize=2)
     A = [r for r in res if r["kind"] == "A"]
-    for r, q in zip(A, refA):                      # same seeds -> same impacts as exp5_array
+    for r, q in zip(A, refA):                      # same seeds, so the same impacts as exp5_array
         assert np.allclose(r["true"][:2], q["true"][:2]), "impact mismatch with exp5_array"
         r["full"] = q["full"]
     bthr = float(np.percentile([r["max_excess"] for r in res if r["kind"] == "null"], 99))
-    err = lambda p, t: float(np.hypot(p[0] - t[0], p[1] - t[1]) / 2)      # qubit spacings (coords are 2 per spacing)
+    err = lambda p, t: float(np.hypot(p[0] - t[0], p[1] - t[1]) / 2)      # in qubit spacings
     L = ["Naive localization baselines on the Fig. 2b events (exp5_array A: 3x3 array of d=7 patches, joint syndrome).",
          f"Scored on the events the joint locator detects (1% FAR, threshold {thr:.1f}); errors in qubit spacings.", "",
          f"{'region':>7} {'n det':>5} | {'locator med':>11} {'p90':>5} | {'loudest med':>11} {'p90':>5} | "

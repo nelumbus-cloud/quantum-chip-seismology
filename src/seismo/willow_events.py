@@ -1,7 +1,8 @@
-"""Find and characterize correlated error events in the reduced Willow d=29 repetition-code data.
+"""Find and characterize correlated events in the Willow d=29 repetition code (paper Sec. IV E, App. C).
 
 Input: data/willow_scan/<basis>_<nn>.npz from willow_scan.py (per-shot per-site counts, per-shot time-bin
-counts, raw detection events of outlier shots).
+counts, raw detection events of outlier shots) and, if present, data/willow_scan/logical.npz
+(`willow_scan logical`).
 
 1. Per-shot total firings, detrended per block with a rolling median; robust z-score (MAD).
    Same for the largest within-shot time bin (catches events shorter than a shot).
@@ -14,9 +15,9 @@ counts, raw detection events of outlier shots).
 4. Localization on the chip's 2D layout: binomial maximum likelihood of a power-law footprint
    q_j = b_j + (1 - 2 b_j) s / (1 + (|r_j - r0| / lam)^2) over measure-qubit positions r_j, grid over
    (x0, y0, lam) with s profiled; compared with a single-site model (lam -> 0).
-5. Onset round within the peak shot from its raw detection events (best single change point).
+5. Onset cycle within the peak shot from its raw detection events (best single change point).
 
-Run:  .venv/bin/python -m src.seismo.willow_events
+Run:  .venv/bin/python -m src.seismo.willow_events    -> results/willow_events.{txt,json}
 """
 from __future__ import annotations
 
@@ -36,6 +37,7 @@ Z_THR, ZB_THR, GAP, WIN = 8.0, 25.0, 50, 2001
 
 
 def robust_z(x):
+    """Robust z-score after removing a rolling median (scale: 1.4826 x median absolute deviation)."""
     base = median_filter(x.astype(float), size=WIN, mode="nearest")
     r = x - base
     mad = np.median(np.abs(r - np.median(r))) * 1.4826
@@ -43,6 +45,7 @@ def robust_z(x):
 
 
 def site_coords():
+    """Chip coordinates of the 28 measure qubits, in chain order."""
     meta = json.load(open(os.path.join(SCAN, "index.json")))["meta"]
     return np.array(meta["meas_qubits"], float)
 
@@ -75,6 +78,7 @@ def fit_footprint(counts, base, xy, n=N_ROUND):
 
 
 def onset(raw_row):
+    """Onset cycle within a shot: the best single change point of the per-cycle firing count."""
     bits = np.unpackbits(raw_row, bitorder="little")[:N_DET].reshape(N_ROUND, N_SITE).sum(1).astype(float)
     cs = np.cumsum(bits)
     best, tb = -np.inf, None

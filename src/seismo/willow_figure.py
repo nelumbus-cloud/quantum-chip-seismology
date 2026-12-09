@@ -1,5 +1,8 @@
-"""Lead figure for R11: the six large Willow d=29 events on the chip and their onset traces.
-Run:  .venv/bin/python -m src.seismo.willow_figure   -> results/willow_lead_figure.png"""
+"""Paper Fig. 5: the six large Willow d=29 events on the chip, their onset traces and fingerprints.
+
+Inputs: results/willow_events.json, willow_uncert.json, willow_calib.json, willow_physics.json,
+        willow_deltaf.json and the raw shots in data/willow_scan.
+Run:  .venv/bin/python -m src.seismo.willow_figure   -> results/willow_lead_figure.{pdf,png}"""
 import json, os
 import numpy as np
 import matplotlib
@@ -11,19 +14,20 @@ from . import figstyle as fs
 from .willow_physics import bits
 
 ROOT = os.path.join(os.path.dirname(__file__), "../..")
-# Shared paper style (figstyle.py). Both bases are Willow events, so blue and violet; red is kept
-# for 2022 hardware in the taxonomy figure.
-C = {"X": fs.BLUE, "Z": fs.BLUE}          # one role colour: the real events
+# Shared paper style (figstyle.py).
+C = {"X": fs.BLUE, "Z": fs.BLUE}          # one role color: the real events
 INK, INK2, GRID = fs.INK, fs.GREY, fs.NEUTRAL
 fs.use()
 
 
 def _title(ax, t, x=-0.14):
+    """Panel letter from a title of the form 'a  text'."""
     letter, _, rest = t.partition("  ")
     fs.panel(ax, letter, rest)
 
 
 def _cov(B):
+    """Detrended space-like and time-like covariances of a window (as in willow_deltaf.covs)."""
     from scipy.ndimage import uniform_filter1d as uf
     B = B.astype(float)
     r = B - uf(B, 31, axis=0, mode="nearest")

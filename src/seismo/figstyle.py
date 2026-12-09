@@ -1,12 +1,11 @@
-"""Shared figure style for the paper, modelled on the figures of the papers we build on
-(Google Quantum AI 2022/2024/2026, McEwen et al. 2021/2024, Harrington et al. 2024):
+"""Shared figure style for the paper's figures:
 
   * drawn at final print size (single column 3.4 in, double column 7.0 in) and included at natural
     size, never rescaled, so 7 pt text and 0.6-1 pt lines print as 7 pt and 0.6-1 pt;
   * sans-serif text (Liberation Sans, metric-compatible with Arial/Helvetica), 6.5-7 pt;
   * thin black axes boxed on all four sides with inward ticks, no grid;
   * panel letter only, "(a)", top left; what a panel shows goes in the caption, not in a title;
-  * colour by ROLE, the same role always the same colour across panels and figures:
+  * color by role, the same role always the same color across panels and figures:
       our estimate / real events BLUE, baselines and context NEUTRAL grey, true impact ORANGE.
 Output: vector PDF (included by the paper) and a PNG preview.
 """
@@ -25,7 +24,7 @@ COL, PAGE = 3.4, 7.0
 BLUE, BLUE_D, BLUE2 = "#1f6fd1", "#0f4a96", "#8dbcf0"
 ORANGE = "#e0601f"
 TEAL, PURPLE = "#00a888", "#6a4ce2"
-RED = VIOLET = ORANGE                       # legacy names: truth/contrast and Z-basis are orange
+RED = VIOLET = ORANGE                       # aliases used by some figure scripts
 GREEN, GREEN2 = "#008a17", "#7fc48a"
 RED2, RED3 = "#f2b08f", "#fbe0d2"
 NEUTRAL, GREY, DARK, INK = "#bdbdbd", "#5c5c5c", "#404040", "#000000"
@@ -53,6 +52,7 @@ RC = {
 
 
 def use():
+    """Apply the paper style to matplotlib."""
     plt.rcParams.update(RC)
 
 
@@ -70,8 +70,7 @@ def label(ax, letter, dx=-24, dy=3):
 
 
 def panel(ax, letter, title=None, dx=-24, dy=3):
-    """Panel letter only (the panel's content is described in the caption); `title` is kept for
-    call compatibility and ignored."""
+    """Panel letter only; what the panel shows is in the caption. `title` is accepted and ignored."""
     label(ax, letter, dx, dy)
 
 
@@ -87,6 +86,7 @@ def fit_width(fig, target=None, pad=0.02):
         fig.set_size_inches(fig.get_figwidth() + (target - w), fig.get_figheight())
 
 
+# Record each figure's intended width when it is created, so save() can crop it to exactly that width.
 _orig_figure = plt.figure
 
 
@@ -100,6 +100,7 @@ plt.figure = _figure
 
 
 def save(fig, path_no_ext):
+    """Write <path>.pdf (included in the paper) and <path>.png (preview) at final print size."""
     fit_width(fig)
     for ext in ("pdf", "png"):
         fig.savefig(f"{path_no_ext}.{ext}", bbox_inches="tight", pad_inches=0.02,

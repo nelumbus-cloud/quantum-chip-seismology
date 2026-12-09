@@ -1,9 +1,9 @@
 """Appendix figures, drawn from results already on disk (no new computation).
 
-  figA_precision : Cramer-Rao bound vs background error rate, code distance and array size
-                   (results/exp6_crb.json)
-  figA_hardware  : calibration of the position regions on real d=29 shots, and the weaker d=29
-                   events against the large ones (results/willow_calib.json, willow_weak.json)
+  figA_precision (paper Fig. 6): Cramer-Rao bound vs background error rate, code distance and
+                 array size (results/exp6_crb.json)
+  figA_hardware  (paper Fig. 7): calibration of the position regions on real d=29 shots, and the
+                 weaker d=29 events against the large ones (results/willow_calib.json, willow_weak.json)
 
 Run:  .venv/bin/python -m src.seismo.appendix_figures
 """
@@ -22,10 +22,12 @@ RES = os.path.join(ROOT, "results")
 
 
 def _load(name):
+    """Load results/<name>."""
     return json.load(open(os.path.join(RES, name)))
 
 
 def fig_precision():
+    """Fig. 6: Cramer-Rao bound scaling."""
     d = _load("exp6_crb.json")
     fig = plt.figure(figsize=(fs.PAGE, 1.75))
     gs = fig.add_gridspec(1, 3, wspace=0.42)
@@ -76,6 +78,7 @@ def fig_precision():
 
 
 def fig_hardware():
+    """Fig. 7: calibration of the d=29 position regions and the weaker events."""
     cal = _load("willow_calib.json")
     weak = _load("willow_weak.json")
     fig = plt.figure(figsize=(fs.PAGE, 1.85))

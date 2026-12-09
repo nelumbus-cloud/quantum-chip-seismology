@@ -1,54 +1,80 @@
-# src/seismo: code for each result
+# src/seismo: the code behind each result in the paper
 
-Run any module from the repository root: `.venv/bin/python -m src.seismo.<module>`. Each writes
-`results/<module>.{txt,json}` unless noted. R-numbers follow `STATUS.md`.
+Run any module from the repository root:
+
+```bash
+.venv/bin/python -m src.seismo.<module>
+```
+
+Each module writes `results/<module>.{txt,json}` unless noted. Every module's docstring says what
+it computes, which part of the paper it supports, and how long it takes. Positions are in Stim
+chip coordinates (neighboring data qubits 2 apart); the paper reports qubit spacings (divide by 2).
 
 ## Core model
 
 | module | what |
 |---|---|
-| `forward.py` | impact → space-time error field → Stim surface-code circuit |
-| `inverse.py` | maximum-likelihood locator (`StepLocator`: per-check counts after onset) |
-| `chip.py` | a chip as an array of patches on one substrate |
-| `pde.py` | 2D phonon/quasiparticle transport model (non-circular test) |
-| `crb.py` | Fisher information and Cramér–Rao bounds |
-| `taxonomy.py` | event classifier: extended / measure / data / two-fault / unresolved |
+| `forward.py` | forward model: impact → qubit error rates → Stim surface-code circuit (Sec. III A) |
+| `inverse.py` | the locator: maximum likelihood on per-site counts after onset, `StepLocator` (Sec. III B–C) |
+| `chip.py` | a simulated chip: an array of patches on one substrate |
+| `crb.py` | Fisher information and the Cramér–Rao bound (Sec. III D) |
+| `pde.py` | phonon and quasiparticle transport model for robustness tests (App. B 1) |
+| `taxonomy.py` | event classifier on the distance-29 chain (Sec. III E, App. A 6) |
 | `figstyle.py` | shared figure style |
 
-## Simulation results
+## Simulations
 
-| result | module |
+| paper result | module |
 |---|---|
-| R1 single-patch localization | `exp2_detect.py` |
-| R2 sandwich precision vs achieved error | `exp13_sandwich.py` (and `exp6_crb.py`) |
-| R3 tiled chip as an array; loudest-check baseline | `exp5_array.py`, `exp5_baseline.py` |
-| R4–R6 (not in Paper 1): sensitivity, susceptibility map, source finding | `exp2_detect.py`, `exp3_tomography.py`, `exp8_array_tomo.py` |
-| R7 decoding with the located event | `exp4_decode.py`, `exp4_confirm.py` (pre-registered); `exp9_array_decode.py` (negative) |
-| R9 transport model | `exp11_pde.py` |
-| R10 footprint scale, single-fault rejection | `exp12_scale_faults.py` |
-| Radiation forensics (a later paper) | `exp10_forensics.py` |
+| Fig. 2a: locator vs Cramér–Rao bound and sandwich precision | `exp13_sandwich.py` |
+| Fig. 2b: array vs single patch; App. D 2: recurring source | `exp5_array.py` |
+| App. A 5: loudest-check and centroid baselines | `exp5_baseline.py` |
+| Fig. 3a: transport model | `exp11_pde.py` |
+| Fig. 3b: frequency-shift events on the d=29 chain | `willow_deltaf.py` |
+| Fig. 3c: footprint scale; App. A 5: single-qubit faults | `exp12_scale_faults.py` |
+| Fig. 6: Cramér–Rao scaling | `exp6_crb.py` |
+| Table I: event-aware decoding | `exp4_confirm.py` (uses `exp4_decode.py`) |
+| Sec. IV C: neighbor-informed decoding (negative result) | `exp9_array_decode.py` |
+| Table V: mechanism signatures | `mech_table.py` |
+| App. A 5: latency | `checks/latency.py` |
 
-## Real data
+## Real data (public Google Quantum AI releases, Zenodo 6804040 and 13273331)
 
-| result | module |
+| paper result | module |
 |---|---|
-| R8 2022 bursts | `real_google2022.py`, `real_steplocator.py` |
-| R12 Willow 105-qubit faulty qubits | `real_willow105.py`, `real_willow105_events.py`, `real_willow105_faults.py`, `real_willow105_sites.py` |
-| R15 rates and denominators | `real_rates.py` (with `taxonomy.py`) |
-| R11 Willow d=29: scan and events | `willow_scan.py` (streams the archive), `willow_events.py` |
-| R11 physics: decay, error type, cross-fold | `willow_physics.py` |
-| R11 positions, calibration, jackknife | `willow_uncert.py`, `willow_calib.py` |
-| R11 readout direction, core vs wings, early vs late | `willow_mechanism.py` |
-| R11 weaker extended events, pooled | `willow_weak.py` |
-| R11 mechanism-signature table | `mech_table.py` |
-| R13 frequency-shift simulation | `willow_deltaf.py` |
-| R14 per-qubit response map | `willow_oos.py` |
-| Checks: recurrence of a position, latency | `checks/` |
+| burst scan and data loader (shared) | `real_google2022.py`, `real_willow105.py` |
+| Sec. IV D: shot order of the 105-qubit release | `real_willow105.py` |
+| Tables II–III, Fig. 4: events in the patches, classified; injection control | `real_willow105_events.py` (`real_willow105_sites.py`: early signature check) |
+| Sec. IV D: the four recurring faulty qubits | `real_willow105_faults.py` |
+| Table IV, App. C 6: rates and the ≥45× bound | `real_rates.py`, `willow_window_check.py` |
+| d=29 chain: streaming the 65 GB archive | `willow_scan.py` |
+| Sec. IV E: d=29 events | `willow_events.py`, classified by `taxonomy.py` |
+| Sec. IV E, Fig. 5: decay, error type, chip-plane test | `willow_physics.py` |
+| Sec. IV E: readout direction, early vs late footprint | `willow_mechanism.py` |
+| App. C 5, Fig. 7a: position regions and their calibration | `willow_uncert.py`, `willow_calib.py` |
+| App. C 7, Fig. 7b–c: the 17 weaker events | `willow_weak.py` |
 
 ## Figures
 
 | figure | module |
 |---|---|
 | Figs. 1–3 | `figures.py` |
-| Fig. 4 (taxonomy) | `fig_taxonomy.py` |
-| Fig. 5 (Willow events) | `willow_figure.py` |
+| Fig. 4 | `fig_taxonomy.py` |
+| Fig. 5 | `willow_figure.py` |
+| Figs. 6–7 | `appendix_figures.py` |
+
+## Order of the d=29 pipeline
+
+```bash
+.venv/bin/python -m src.seismo.willow_scan 6        # stream and reduce the archive (resumable)
+.venv/bin/python -m src.seismo.willow_scan logical  # per-shot logical failures
+.venv/bin/python -m src.seismo.willow_events
+.venv/bin/python -m src.seismo.willow_physics
+.venv/bin/python -m src.seismo.willow_uncert
+.venv/bin/python -m src.seismo.willow_calib
+.venv/bin/python -m src.seismo.willow_mechanism
+.venv/bin/python -m src.seismo.willow_weak
+.venv/bin/python -m src.seismo.taxonomy
+.venv/bin/python -m src.seismo.willow_deltaf
+.venv/bin/python -m src.seismo.willow_figure
+```

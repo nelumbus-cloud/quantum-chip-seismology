@@ -1,5 +1,5 @@
-"""Speed of the pipeline on one core: can it run beside the decoder?
-(1) streaming accumulation of per-check counts (the sufficient statistic), per QEC round;
+"""Speed of the pipeline on one core: can it run beside the decoder? (paper Sec. IV C, App. A 5)
+(1) streaming accumulation of per-check counts (the sufficient statistic), per cycle;
 (2) the full likelihood inversion (locate_refined) of one event on a 3x3 chip of d=7 patches.
 Run:  PYTHONPATH=. .venv/bin/python src/seismo/checks/latency.py"""
 import os, time

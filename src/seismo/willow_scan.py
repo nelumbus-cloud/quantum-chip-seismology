@@ -1,19 +1,21 @@
-"""Stream the public Willow-generation d=29 repetition-code dataset and reduce it to per-shot counts.
+"""Stream the public Willow d=29 repetition-code data and reduce it to per-shot counts (paper Sec. IV E, App. C).
 
 Dataset: Zenodo record 13273331, google_72Q_repetition_code_d29.zip (65 GB; X and Z bases, 100
-sequentially acquired blocks each; every block 100,000 shots x 1,000 cycles). The paper reports rare
-correlated error events about once per hour (~3e9 cycles) of unexplained origin; this run spans
-~2e10 cycles, so several should be inside.
+sequentially acquired blocks each; every block 100,000 shots x 1,000 cycles). The release reports
+rare correlated error events about once per hour (~3e9 cycles) of unexplained origin; the full
+dataset spans ~2e10 cycles, so several should be inside.
 
-We never store the archive: for each block the compressed `detection_events.b8` member (~116 MB) is
+The archive is never stored: for each block the compressed `detection_events.b8` member (~116 MB) is
 fetched with an HTTP range request, inflated in chunks, reduced, and deleted. Per block we keep
   site[shot, 28]   detector firings per measure qubit over the shot (uint16)
   tbin[shot, 10]   detector firings per ~100-round time bin, all sites (uint16)
   raw[k, 3507], raw_idx[k]   packed detection events of outlier shots: the top N_RAW shots by
-                   total firings and by largest single time bin, plus 3 neighbours on each side
-in data/willow_scan/<basis>_<nn>.npz (git-ignored). Detector index = round * 28 + site, 1002 rounds.
+                   total firings and by largest single time bin, plus 3 neighbors on each side
+in data/willow_scan/<basis>_<nn>.npz (git-ignored). Detector index = cycle * 28 + site, 1002 cycles.
 
 Run:  .venv/bin/python -m src.seismo.willow_scan [n_workers]      (resumable; skips finished blocks)
+      .venv/bin/python -m src.seismo.willow_scan logical          per-shot logical failures (small files),
+                                                                 used by willow_events.py
 """
 from __future__ import annotations
 
@@ -44,6 +46,7 @@ N_RAW = 20
 
 class _Remote(io.RawIOBase):
     def __init__(self, url):
+        """Read-only file object over a remote URL, fetching only the byte ranges that are read."""
         self.u, self.p = url, 0
         self.n = int(urllib.request.urlopen(urllib.request.Request(url, method="HEAD")).headers["Content-Length"])
 
@@ -97,6 +100,7 @@ def reduce_block(key, tries=3):
 
 
 def _reduce_block(key):
+    """Download, inflate and reduce one block to data/willow_scan/<key>.npz."""
     out = os.path.join(OUT, f"{key}.npz")
     if os.path.exists(out):
         return key, "cached", 0.0
@@ -163,20 +167,6 @@ def _reduce_block(key):
     return key, f"{shot} shots", time.time() - t
 
 
-def main():
-    workers = int(sys.argv[1]) if len(sys.argv) > 1 else 6
-    idx = index()
-    keys = sorted(idx["blocks"], key=lambda k: (k[0] != "Z", k))
-    t = time.time()
-    with Pool(workers) as pool:
-        for i, (k, msg, dt) in enumerate(pool.imap_unordered(reduce_block, keys)):
-            print(f"[{i + 1}/{len(keys)}] {k}: {msg} in {dt:.0f}s  (elapsed {time.time() - t:.0f}s)", flush=True)
-
-
-if __name__ == "__main__":
-    main()
-
-
 def fetch_logical(keys=None):
     """Per-shot logical failure (actual obs flip XOR the released MWPM prediction) for every block.
 
@@ -198,3 +188,20 @@ def fetch_logical(keys=None):
         np.savez_compressed(out, **have)
         print(k, int(have[k].sum()), "logical failures", flush=True)
     return have
+
+
+def main():
+    if sys.argv[1:] == ["logical"]:
+        fetch_logical()
+        return
+    workers = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+    idx = index()
+    keys = sorted(idx["blocks"], key=lambda k: (k[0] != "Z", k))
+    t = time.time()
+    with Pool(workers) as pool:
+        for i, (k, msg, dt) in enumerate(pool.imap_unordered(reduce_block, keys)):
+            print(f"[{i + 1}/{len(keys)}] {k}: {msg} in {dt:.0f}s  (elapsed {time.time() - t:.0f}s)", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,18 +1,23 @@
-"""Experiment 13: sandwich (Godambe) bound vs the independent-detector CRB vs achieved error (R2 check).
+"""Precision of the locator on correlated syndromes (paper Sec. III D and IV A, Fig. 2a).
 
-The locator's likelihood treats per-site post-onset counts K_j as independent binomials. Real
-syndromes are correlated (one data error flips up to 4 detectors; measurement errors flip 2 rounds),
-so the inverse expected Fisher information H^-1 (the "CRB" of R2) need not bound the estimator. The
-composite-likelihood bound is the Godambe information G = H J^-1 H, with J = Cov(score).
+The locator's likelihood treats the per-site counts as independent binomials. Real syndromes are
+correlated (one data-qubit error flips up to four detectors, one measurement error flips its check
+in two consecutive cycles), so the inverse Fisher information H^-1 (the Cramer-Rao bound) need not
+describe the locator. The sandwich covariance H^-1 J H^-1, with J the covariance of the per-shot
+score, does (paper Eq. 11).
 
-For fixed impacts on the 3x3 d=7 chip of exp5 (patch interior, gap, gap crossing, margin), with the
-onset known: simulate M full circuit-level shots; take the pseudo-true strength s* from the pooled
-fit (position and lambda at truth); per-shot scores at theta* by central differences; J from their
-covariance; H expected Fisher at theta*. Report naive RMS bound sqrt(tr H^-1), sandwich bound
-sqrt(tr H^-1 J H^-1) (position block), the variance-inflation factor, and the achieved RMSE / median
-/ bias of the actual locator (locate_refined) on the same shots.
+For six fixed impacts on the 3 x 3 chip of distance-7 patches (patch centers, patch edge, gap,
+gap crossing, margin), with the onset known:
+  1. simulate M circuit-level shots;
+  2. pseudo-true strength s*: the strength that best fits all shots together, with position and
+     footprint at their true values;
+  3. J = covariance of the per-shot scores at theta* (central differences);
+  4. H = model Fisher information at theta*; also the observed mean Hessian Ho;
+  5. report the Cramer-Rao bound sqrt(tr H^-1), the sandwich precision sqrt(tr H^-1 J H^-1)
+     (position block), and the locator's actual RMS error, median error and bias on the same shots.
 
-Run:  .venv/bin/python -m src.seismo.exp13_sandwich        SEISMO_QUICK=1 for a smoke test
+Run:  .venv/bin/python -m src.seismo.exp13_sandwich   -> results/exp13_sandwich.{txt,json}
+      SEISMO_QUICK=1 for a small test run (writes nothing)
 """
 from __future__ import annotations
 
@@ -29,14 +34,15 @@ from .forward import Impact, profile
 
 QUICK = os.environ.get("SEISMO_QUICK") == "1"
 CHIP = Chip(d=7, n=3)
-AMP, LAM, T0, TAU = 0.1, 6.0, 6, 1e4
+AMP, LAM, T0, TAU = 0.1, 6.0, 6, 1e4        # impact amplitude, footprint length, onset cycle, decay time
 LAMS_FIT = (3.0, 6.0, 12.0)
 POS = {"patch centre": (7.0, 7.0), "patch centre (middle)": (25.0, 25.0), "patch edge": (25.0, 18.5),
        "gap": (16.0, 25.0), "gap crossing": (16.0, 16.0), "margin": (-3.0, 25.0)}
-M = 8 if QUICK else 200
+M = 8 if QUICK else 200                     # shots per position
 
 
 def site_stats(ev):
+    """Post-onset counts K, detector numbers N and mean backgrounds per site for one shot."""
     loc = CHIP.prep()["full"]
     m = (loc.t >= T0) & (ev > 0)
     K = np.bincount(loc.site_of[m], minlength=len(loc.sites)).astype(float)
@@ -46,12 +52,14 @@ def site_stats(ev):
 
 
 def ll(th, K, N, bb):
+    """Composite (independent-binomial) log-likelihood of one shot at theta = (x0, y0, s, lam)."""
     sites = CHIP.prep()["full"].sites
     q = np.clip(bb + (1 - 2 * bb) * np.minimum(0.5, g_point(sites, th)), 1e-9, 1 - 1e-9)
     return float((K * np.log(q) + (N - K) * np.log1p(-q)).sum())
 
 
 def score(th, K, N, bb, h=1e-4):
+    """Gradient of ll with respect to theta (central differences)."""
     th = np.asarray(th, float)
     g = np.empty(len(th))
     for i in range(len(th)):
@@ -71,6 +79,7 @@ def hess(th, K, N, bb, h=1e-3):
 
 
 def shot(args):
+    """Simulate one shot at position `name`; keep its site counts and the locator's estimate."""
     name, i = args
     x0, y0 = POS[name]
     seed = 13_000_000 + 1000 * list(POS).index(name) + i

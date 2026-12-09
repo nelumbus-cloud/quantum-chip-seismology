@@ -1,5 +1,13 @@
-"""Paper figures 2 (accuracy vs bound, array scaling) and 3 (robustness to unmodelled physics).
-Reads only results/*.json|txt. Run:  .venv/bin/python -m src.seismo.figures"""
+"""Paper Figs. 1-3, drawn from results already on disk (no new computation).
+
+  Fig. 1  concept: one simulated impact between patches of a 3 x 3 chip (simulated here)
+  Fig. 2  (a) locator error vs Cramer-Rao bound and sandwich precision (exp13_sandwich.json);
+          (b) array vs single-patch localization (exp5_array.txt)
+  Fig. 3  robustness: (a) transport model (exp11_pde.txt), (b) frequency-shift events
+          (willow_deltaf.json), (c) footprint scale (exp12_scale_faults.txt)
+
+Run:  .venv/bin/python -m src.seismo.figures   -> results/fig{1_concept,2_accuracy,3_robustness}.{pdf,png}
+"""
 import json
 import os
 import re
@@ -13,7 +21,7 @@ from . import figstyle as fs
 
 ROOT = os.path.join(os.path.dirname(__file__), "../..")
 R = lambda f: os.path.join(ROOT, "results", f)
-# Shared paper style (figstyle.py): colour by role. BLUE = our estimator / key result, BLUE2 = its
+# Shared paper style (figstyle.py): color by role. BLUE = our estimator / key result, BLUE2 = its
 # second series, RED = ground truth / contrast, NEUTRAL/GREY = baselines and bounds, no grid.
 S1, S2, S3 = fs.BLUE, fs.BLUE2, fs.TEAL
 GREY_ = "#8a8a8a"
@@ -28,6 +36,7 @@ def title(ax, t):
 
 
 def fig2():
+    """Fig. 2: precision of the locator, and the array against one patch."""
     rows = json.load(open(R("exp13_sandwich.json")))["rows"]
     fig, (a, b) = plt.subplots(2, 1, figsize=(fs.COL, 3.6), gridspec_kw=dict(height_ratios=[1.25, 1], hspace=0.42))
     NAMES = {"patch centre": "corner patch", "patch centre (middle)": "central patch", "patch edge": "patch edge",
@@ -38,7 +47,7 @@ def fig2():
                               ("rmse", fs.BLUE, "locator RMSE", "o")):
         a.scatter([r[key] for r in rows], y, color=col, marker=mk, s=14 if mk != "|" else 40, zorder=3, label=lab,
                   lw=0.9 if mk == "|" else 0)
-    obs = [(yy, r["sandwich_obs"]) for yy, r in zip(y, rows) if r["name"] != "margin"]   # ill-conditioned outside
+    obs = [(yy, r["sandwich_obs"]) for yy, r in zip(y, rows) if r["name"] != "margin"]   # the observed Hessian is ill-conditioned for the margin position
     a.scatter([v for _, v in obs], [yy for yy, _ in obs], marker="D", s=14, facecolor="white", edgecolor=fs.GREY,
               lw=0.7, zorder=3, label="sandwich, observed Hessian")
     for yy, r in zip(y, rows):
@@ -63,8 +72,9 @@ def fig2():
 
 
 def fig3():
+    """Fig. 3: robustness to physics the locator does not model."""
     fig, (a, b, c) = plt.subplots(1, 3, figsize=(fs.PAGE, 1.75), gridspec_kw=dict(wspace=0.38))
-    # a: R9 transport model
+    # a: transport model
     txt = open(R("exp11_pde.txt")).read()
     vals = {m.group(1): (float(m.group(2)), float(m.group(3))) for m in
             re.finditer(r"^\s*(iso|trap|aniso)\s+all\s+\d+\s+[\d.]+\s+([\d.]+)\s+[\d.]+\s+([\d.]+)", txt, re.M)}
@@ -76,7 +86,7 @@ def fig3():
     a.set_xticks(x); a.set_xticklabels([lab[v] for v in k]); a.set_ylabel("median error (spacings)"); a.tick_params(axis="x", which="both", top=False, bottom=False)
     a.legend(["locator", "centroid"], loc="upper left"); a.set_ylim(0, 9.5)
     title(a, "a  Transport model")
-    # b: R13 frequency-shift phase sweep (eps = 0)
+    # b: frequency-shift events, peak-phase sweep (eps = 0)
     res = json.load(open(R("willow_deltaf.json")))["res"]
     med_by = {}
     for lam, col, mk in ((1.5, S1, "o"), (3.0, S2, "s")):
@@ -95,7 +105,7 @@ def fig3():
     b.text(2.45, 0.40, "$\\lambda=1.5$", ha="right", va="top", color=S1)
     b.text(0.22, 2.05, "device", ha="center", va="center", fontsize=6, color=INK2)
     title(b, "b  Frequency-shift bursts")
-    # c: R10 footprint scale
+    # c: footprint scale
     txt = open(R("exp12_scale_faults.txt")).read()
     rows = [tuple(map(float, m.groups())) for m in re.finditer(r"^\s+[\d.]+\s+([\d.]+)\s+\d+\s+([\d.]+)\s+([\d.]+)", txt, re.M)]
     lam_sp, pdet, err = zip(*rows)

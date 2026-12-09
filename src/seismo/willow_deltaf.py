@@ -1,4 +1,6 @@
-"""Frequency-shift forward model on the real Willow d=29 chain, inverted with the unchanged locator.
+"""Frequency-shift events on the Willow d=29 chain (paper Sec. IV B, Fig. 3b, App. B 2).
+
+Simulated on the real chain layout and fitted with the unchanged locator.
 
 Physics (Kurilovich et al., PRX 2026): an impact lowers qubit frequencies by
     df(r, t) = df0 / (1 + (|r - r0| / lam)^2) / (1 + t / t_rec)
@@ -7,8 +9,7 @@ phase theta = 2 pi df T_H and the measured outcome flips with probability sin^2(
 (Pauli-twirled coherent error; van der Meer et al. 2026 find coherent and stochastic injections
 indistinguishable on hardware). The outcome flip probability peaks at theta = pi, but a detector
 compares consecutive outcomes, so its rate sin^2(theta)/2 peaks at theta = pi/2 and vanishes at
-theta = pi: events beyond pi/2 have a dark core in the syndromes. (Until 2026-12-04 the flip was
-capped at 1/2, which saturated the core instead of darkening it.) Data qubits dephase over the idle part
+theta = pi: events beyond pi/2 have a dark core in the syndromes. Data qubits dephase over the idle part
 of the cycle, suppressed by dynamical decoupling by a factor eps (eps = 0: perfect echo, also the
 Z-basis case where data phase errors are invisible; eps > 0: X basis with imperfect DD).
 
@@ -16,13 +17,15 @@ Circuit: the d=29 repetition chain with the released qubit coordinates (measure 
 qubits j and j+1, chain order), background data flips and measurement flips tuned to Willow's
 detector rate. Detector index = round * 28 + site, as in the real data.
 
-For each event: true epicentre uniform over the chain's bounding box, onset at round T0, peak phase
-theta_max at the epicentre at onset. Inversion: the same binomial power-law footprint fit used on the
+For each event: true epicenter uniform over the chain's bounding box, onset at round T0, peak phase
+theta_max at the epicenter at onset. Inversion: the same binomial power-law footprint fit used on the
 real events (willow_uncert.fit), on per-site counts after onset, baseline from null shots.
 Also reports the detrended space-like vs time-like covariance excess, to compare with the real
 events (space ~ 0, lag-1 time doubles).
 
-Run:  .venv/bin/python -m src.seismo.willow_deltaf        SEISMO_QUICK=1 for a smoke test
+Run:  .venv/bin/python -m src.seismo.willow_deltaf    -> results/willow_deltaf.{txt,json}
+      Needs data/willow_scan/index.json (written by willow_scan.py) for the chain layout.
+      SEISMO_QUICK=1 for a small test run
 """
 from __future__ import annotations
 
@@ -42,12 +45,12 @@ META = json.load(open(os.path.join(ROOT, "data/willow_scan/index.json")))["meta"
 MQ = np.array(META["meas_qubits"], float)
 DQ = np.array(META["data_qubits"], float)
 NS = len(MQ)
-ROUNDS, T0, WIN = 400, 50, 300
-P_DATA, P_MEAS = 0.012, 0.012           # background, tuned to ~0.048 detector rate per round
-T_REC = 250.0                            # rounds
+ROUNDS, T0, WIN = 400, 50, 300           # cycles simulated, onset cycle, fit window after onset
+P_DATA, P_MEAS = 0.012, 0.012           # background flips, tuned to Willow's ~0.048 detector rate per cycle
+T_REC = 250.0                            # recovery time of the frequency shift (cycles)
 THETAS = (0.25, 0.5, 1.0, 1.5, 2.5)     # peak phase in units of pi
-LAM_TRUE = (1.5, 3.0)
-EPS = (0.0, 0.1)
+LAM_TRUE = (1.5, 3.0)                    # true footprint lengths (chip coordinates)
+EPS = (0.0, 0.1)                         # residual data-qubit dephasing after dynamical decoupling
 N_EV = 6 if QUICK else 60
 
 
@@ -59,7 +62,7 @@ def xor(p, q):
 
 
 def circuit(p_meas, p_data):
-    """p_meas[t, j], p_data[t, i]: per-round extra flip probabilities (on top of background)."""
+    """The d=29 chain circuit with extra flips p_meas[t, j] (measure qubits) and p_data[t, i] (data qubits) per cycle."""
     c = stim.Circuit()
     nd = len(DQ)
     d = list(range(nd))
@@ -84,6 +87,7 @@ def circuit(p_meas, p_data):
 
 
 def event_probs(x0, y0, theta_max, lam, eps):
+    """Per-cycle flip probabilities of measure and data qubits for one frequency-shift event."""
     t = np.arange(ROUNDS) - T0
     tt = np.where(t >= 0, 1 / (1 + np.maximum(t, 0) / T_REC), 0.0)
     gm = 1 / (1 + (np.hypot(MQ[:, 0] - x0, MQ[:, 1] - y0) / lam) ** 2)
@@ -97,11 +101,13 @@ def event_probs(x0, y0, theta_max, lam, eps):
 
 
 def sample(p_m, p_d, seed):
+    """One simulated shot as detection events, cycles x checks."""
     s = circuit(p_m, p_d).compile_detector_sampler(seed=seed).sample(1)[0]
     return s.reshape(ROUNDS, NS)
 
 
 def covs(B):
+    """Detrended same-cycle neighbor covariance (space-like) and lag-1 self-covariance (time-like)."""
     B = B.astype(float)
     r = B - uniform_filter1d(B, 31, axis=0, mode="nearest")
     n = len(B)
@@ -112,6 +118,7 @@ _null = {}
 
 
 def null_base():
+    """Background rate per check and baseline covariances, from 200 burst-free simulated shots."""
     if "b" not in _null:
         z = np.zeros((ROUNDS, NS)), np.zeros((ROUNDS, len(DQ)))
         s = circuit(*z).compile_detector_sampler(seed=1).sample(200).reshape(200, ROUNDS, NS)[:, 1:]
@@ -124,6 +131,7 @@ _G = {}
 
 
 def geom():
+    """Fit grid positions and the footprint at every site for each footprint length (cached)."""
     if not _G:
         gx, gy = grid(MQ)
         D = np.hypot(MQ[None, :, 0] - gx[:, None], MQ[None, :, 1] - gy[:, None])
@@ -132,6 +140,7 @@ def geom():
 
 
 def job(args):
+    """Simulate one event with peak phase th, footprint lam and dephasing eps, and fit it."""
     th, lam, eps, i = args
     rng = np.random.default_rng(hash(args) % 2**31)
     lo, hi = MQ.min(0), MQ.max(0)

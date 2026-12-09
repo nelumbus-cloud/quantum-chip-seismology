@@ -1,34 +1,33 @@
-"""Calibration of the real-event position regions (R11): coverage on injected events + jackknife.
+"""Calibration of the d=29 position regions: coverage on injected events, and a jackknife (paper App. C 5, Fig. 7a).
 
 1. Coverage. Synthetic events with known truth are injected onto REAL quiet shots of the Willow d=29
    repetition code (per-check counts of a burst-free shot), then fitted exactly as the real events
    (willow_uncert: power-law footprint, binomial composite likelihood, quasi-likelihood regions
    Delta(2 logL) <= 2.30 phi / 5.99 phi with phi = Pearson chi2/dof). Injection is in the physics of
-   the real events: measurement-type errors on measure qubits. Each round, a check's outcome flips
+   the real events: measurement-type errors on measure qubits. Each cycle, a check's outcome flips
    with probability p_j; its detector compares two consecutive outcomes, so it fires when exactly one
-   of them flipped (rate 2p(1-p)), and it is XORed with the background firing of that round. The
-   rounds are simulated explicitly, with the quiet shot's background firings placed at random, so
+   of them flipped (rate 2p(1-p)), and it is XORed with the background firing of that cycle. The
+   cycles are simulated explicitly, with the quiet shot's background firings placed at random, so
    consecutive flips cancel and event and background combine as in the device. Variants of the
    injected physics (the fit model is never changed):
      exact      power-law footprint, uniform response
-     chi        per-qubit response chi_j ~ lognormal(0, 0.5)   (R14-scale heterogeneity)
+     chi        per-qubit response chi_j ~ lognormal(0, 0.5)
      aniso      3:1 elliptical power-law footprint, random orientation
      wrap       coherent phase phi_j = phi0 F_j, phi0 ~ U(0.5, 1.5) pi: outcome flip probability
                 sin^2(phi_j/2), detector rate 1/2 sin^2(phi_j), dark at phi = pi (phase wrapping)
      all        chi + aniso + wrap (chi scales the phase)
-   (Before 2026-12-05 the wrap variant used sin^2(phi F/2) as the detector-rate shape and all variants
-   added 2 x Binomial(N, p) detections with no cancellation; corrected after the deltaf detector-rate fix.)
    Strength: the total excess is drawn uniformly over the range of the six real large events
    (1,100-3,200 detection events per shot). Non-wrap variants reach it by scaling p (capped at 0.45)
    over the whole shot; the wrap variant keeps its physical phase and reaches it through the number
-   of active rounds K from a random onset (the real events decay within the shot); footprint lambda ~ {1, 1.5, 2, 3}; position uniform over
+   of active cycles K from a random onset (the real events decay within the shot); footprint lambda ~ {1, 1.5, 2, 3}; position uniform over
    the chain's bounding box +-1.
    Reports, per variant: coverage of the nominal 68% and 95% regions, median error, median r68.
 2. Jackknife of the six real large events: refit with each single check left out and with each pair
-   of adjacent checks left out; reports the largest shift of the fitted centre and the fraction of
+   of adjacent checks left out; reports the largest shift of the fitted center and the fraction of
    leave-outs that move it outside the event's own 68% region.
 
-Run:  .venv/bin/python -m src.seismo.willow_calib        (SEISMO_QUICK=1: 30 injections per variant)
+Run:  .venv/bin/python -m src.seismo.willow_calib    -> results/willow_calib.{txt,json}
+      SEISMO_QUICK=1: 30 injections per variant
 """
 from __future__ import annotations
 
@@ -51,6 +50,7 @@ _S = {}
 
 
 def _setup():
+    """Load the real events, quiet-shot pool, chain layout and fit grid (cached)."""
     if _S:
         return _S
     ev = json.load(open(os.path.join(ROOT, "results/willow_events.json")))
@@ -127,6 +127,7 @@ def add_flips(c0, p, K, rng):
 
 
 def inject(args):
+    """Inject one synthetic event of a variant into a real quiet shot and fit it."""
     variant, i = args
     S = _setup()
     xy, gx, gy, npos, G = S["xy"], S["gx"], S["gy"], S["npos"], S["G"]
@@ -163,6 +164,7 @@ def inject(args):
 
 
 def jackknife():
+    """Refit the real large events with each check, and each adjacent pair, left out."""
     S = _setup()
     xy, gx, gy, npos, G = S["xy"], S["gx"], S["gy"], S["npos"], S["G"]
     unc = json.load(open(os.path.join(ROOT, "results/willow_uncert.json")))["events"]

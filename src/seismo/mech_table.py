@@ -1,4 +1,4 @@
-"""Mechanism-signature table: which error mechanisms can the syndromes tell apart?
+"""Mechanism signatures: which error mechanisms can syndromes tell apart? (paper Table V, App. B 3)
 
 Circuit-level check with Stim on a distance-5 rotated surface-code memory (Z basis), converted to
 Google's form (every measure qubit sits between two Hadamards, all entangling gates are CZ), with
@@ -38,7 +38,7 @@ import numpy as np
 import stim
 
 ROOT = os.path.join(os.path.dirname(__file__), "../..")
-D, ROUNDS, P, Q, L_LEAK = 5, 30, 1e-3, 0.03, 5
+D, ROUNDS, P, Q, L_LEAK = 5, 30, 1e-3, 0.03, 5    # distance, cycles, background, mechanism rate, leakage length
 SHOTS = 40_000
 MECHS = ["baseline", "data X", "data Z", "data T1-like", "measure dephasing (between H)",
          "readout assignment (symmetric)", "decay during readout (1->0)", "measure leakage", "CZ detuning"]
@@ -48,12 +48,14 @@ WRAP = {"data X": "no", "data Z": "no", "data T1-like": "no", "measure dephasing
 
 
 def base():
+    """Distance-5 surface-code memory with uniform background noise P."""
     return stim.Circuit.generated("surface_code:rotated_memory_z", distance=D, rounds=ROUNDS,
                                   after_clifford_depolarization=P, before_measure_flip_probability=P,
                                   after_reset_flip_probability=P).flattened()
 
 
 def layout(c):
+    """Qubit coordinates, X- and Z-type measure qubits, data qubits, the central Z measure qubit and one of its data qubits."""
     coords = {q: tuple(v) for q, v in c.get_final_qubit_coordinates().items()}
     xanc = {t.value for t in next(op for op in c if op.name == "H").targets_copy()}
     mr = [t.value for t in next(op for op in c if op.name == "MR").targets_copy()]
@@ -139,6 +141,7 @@ def post(meas, mech, c, tgt, rng):
 
 
 def mr_order(c):
+    """Qubit measured by each measurement record, in order."""
     order = []
     for op in c:
         if op.name in ("M", "MR"):
@@ -147,6 +150,7 @@ def mr_order(c):
 
 
 def job(args):
+    """Simulate one mechanism (with the stabilizer reading 0 or 1) and return packed detection events and raw outcomes."""
     mech, flip, seed = args
     c, coords, tgt, dq = build(mech, flip)
     rng = np.random.default_rng(seed)
@@ -173,6 +177,7 @@ def job(args):
 
 
 def stats(r, b, xanc_xy):
+    """Signatures of one mechanism against the baseline run (time, space, lag-2, check types, readout direction)."""
     A = np.unpackbits(r["arr"])[:np.prod(r["shape"])].reshape(r["shape"]).astype(float)
     B = np.unpackbits(b["arr"])[:np.prod(b["shape"])].reshape(b["shape"]).astype(float)
     ex = A.mean((0, 2)) - B.mean((0, 2))

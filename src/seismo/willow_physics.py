@@ -1,14 +1,14 @@
-"""Physics fingerprints of the large Willow d=29 events (R11), from raw detection events.
+"""Physics fingerprints of the six large Willow d=29 events (paper Sec. IV E, Fig. 5), from raw detection events.
 
 Uses the raw shots kept around each large event (peak shot +-3) in data/willow_scan.
-Rounds are taken as contiguous within a shot; between shots the gap is unknown, so the decay fit
+Cycles are contiguous within a shot; between shots the gap is unknown, so the decay fit
 uses the peak shot (from onset) and the following shot (offset by one shot length, a lower bound).
 
-1. Decay law of the per-round excess firing rate after onset: recombination 1/(1 + t/t_rec),
-   exponential, and boxcar (TLS/control-like on-off), Poisson likelihood with baseline from the
+1. Decay law of the per-cycle excess firing rate after onset: recombination 1/(1 + t/t_rec),
+   exponential, and boxcar (on-off, like a defect or control glitch), Poisson likelihood with baseline from the
    pre-event shots. Reports best model, parameters and delta log-likelihoods.
-2. Space-like vs time-like coincidences: a data-qubit error flips two chain-neighbouring detectors
-   in the same round (space-like); a measurement error flips one detector in two consecutive rounds
+2. Space-like vs time-like coincidences: a data-qubit error flips two chain-neighboring detectors
+   in the same cycle (space-like); a measurement error flips one detector in two consecutive cycles
    (time-like). Observed coincidence counts in the event window over the count expected from the
    marginal per-detector rates (independence), compared with the same ratio in baseline shots.
 3. Cross-fold test: per-site excess vs distance from the hottest site, measured either in 2D on the
@@ -18,7 +18,7 @@ uses the peak shot (from onset) and the following shot (offset by one shot lengt
    physically near (2D <= 2) sites.
 4. Basis split of events at several thresholds.
 
-Run:  .venv/bin/python -m src.seismo.willow_physics
+Run:  .venv/bin/python -m src.seismo.willow_physics    -> results/willow_physics.{txt,json}
 """
 from __future__ import annotations
 
@@ -36,6 +36,7 @@ Z_BIG = 17.0
 
 
 def bits(row):
+    """Unpack one stored raw shot to detection events, cycles x sites."""
     return np.unpackbits(row, bitorder="little")[:N_DET].reshape(N_ROUND, N_SITE)
 
 
@@ -57,8 +58,8 @@ def fit_decay(y, base, t):
 
 
 def coincidences(B):
-    """Space-like (neighbouring sites, same round) and time-like (same site, consecutive rounds) counts
-    and their expectation under independence with per-detector marginals."""
+    """Space-like (neighboring sites, same cycle) and time-like (same site, consecutive cycles) counts
+    and their expectation if detectors fired independently at their own rates."""
     B = B.astype(float)
     p = B.mean(0)                                                    # per-site rate in this window
     sp = (B[:, :-1] * B[:, 1:]).sum()
@@ -68,8 +69,8 @@ def coincidences(B):
 
 
 def trace3(e, raw, idx):
-    """Previous, peak and next shot concatenated (rounds x sites; the inter-shot gap is short, see the
-    lead figure) and the onset index: first round where the 50-round mean reaches twice the baseline,
+    """Previous, peak and next shot concatenated (cycles x sites; the gap between shots is short, see
+    willow_figure.py) and the onset index: first round where the 50-round mean reaches twice the baseline,
     refined to the best Poisson change point within +-50 rounds. Returns (B, onset, baseline per site)."""
     pk = e["shot"]
     pre = [bits(raw[idx.index(s)]) for s in range(pk - 3, pk - 1) if s in idx]

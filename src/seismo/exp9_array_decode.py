@@ -1,24 +1,24 @@
-"""Experiment 9: neighbour-informed decoding on a multi-patch chip.
+"""Neighbor-informed decoding: do neighboring patches help decode a patch during a burst?
 
-Question: can the syndromes of NEIGHBOURING patches improve the decoding of a given patch during a
-burst? (None of the related burst-aware decoders use cross-patch information.)
+Paper Sec. IV C reports the outcome in one sentence: a location taken from neighboring patches did
+not raise the ceiling of event-aware decoding.
 
-Chip: 3x3 array of d=11 patches. For the central patch, decode with
-  * static   : the static (no-impact) detector error model;
-  * local    : DEM reweighted from the impact located with the central patch's syndromes only;
-  * array    : DEM reweighted from the impact located with ALL patches' syndromes;
-  * oracle   : DEM of the true impact.
-Impacts are STRATIFIED by distance to the decoded patch's boundary (equal counts per bin:
-inside / grazing <=6 / near 6-14 / far >14 coordinate units), so every geometry bin has power.
-kappa (strength -> depolarizing amplitude) is calibrated on separate shots with impacts INSIDE
-the decoded patch (as in exp4), for both locators.
+Chip: 3 x 3 array of distance-11 patches. The central patch is decoded with
+  static   the static detector error model, without any event;
+  local    a model rebuilt from the event located with the central patch's syndromes only;
+  array    a model rebuilt from the event located with all patches' syndromes;
+  oracle   the model of the true impact.
+Impacts are drawn in equal numbers per distance from the decoded patch's boundary (inside,
+grazing <= 6, near 6-14, far > 14 chip coordinates), so every geometry has enough shots. kappa
+(strength -> depolarizing amplitude) is calibrated on separate shots with impacts inside the
+decoded patch, as in exp4_decode, for both locators.
 
-Cluster use: run one geometry bin per job with SEISMO_BIN=<inside|grazing|near|far> (writes
+On a cluster, run one geometry per job with SEISMO_BIN=<inside|grazing|near|far> (writes
 results/exp9_array_decode_<bin>.json), then `python -m src.seismo.exp9_array_decode summarize`.
-Nulls / calibration use fixed seeds, so every job gets identical thresholds and kappa.
+Burst-free and calibration shots use fixed seeds, so all jobs get identical thresholds and kappa.
 
 Run:  .venv/bin/python -m src.seismo.exp9_array_decode     (heavy: intended for a 32-core node)
-      SEISMO_QUICK=1 ... for a small smoke test
+      SEISMO_QUICK=1 for a small test run
 """
 from __future__ import annotations
 
@@ -36,14 +36,15 @@ from .forward import Impact
 QUICK = os.environ.get("SEISMO_QUICK") == "1"
 CHIP = Chip(d=11, n=3)
 TAU, LAM_TRUE, SHAPE, LAMS_FIT = 1e4, 6.0, "power", (3.0, 6.0, 12.0)
-AMP_RANGE = (0.05, 0.4)
+AMP_RANGE = (0.05, 0.4)                                   # impact amplitude, log-uniform
 N_PER_BIN, N_CAL, N_NULL = (4, 12, 12) if QUICK else (600, 300, 1000)
-BINS = {"inside": (0.0, 0.0), "grazing": (0.0, 6.0), "near": (6.0, 14.0), "far": (14.0, 1e9)}
-K = CHIP.center
-FAST = dict(step=3.0, t_step=2)
+BINS = {"inside": (0.0, 0.0), "grazing": (0.0, 6.0), "near": (6.0, 14.0), "far": (14.0, 1e9)}   # distance to patch edge
+K = CHIP.center                                           # index of the decoded patch
+FAST = dict(step=3.0, t_step=2)                           # coarser locator search, to fit cluster time limits
 
 
 def locate(ev, mode):
+    """Locate with all patches (mode 'array') or with the decoded patch only ('local')."""
     if mode == "array":
         return CHIP.prep()["full"].locate_refined(ev, CHIP.lo, CHIP.hi, LAMS_FIT, SHAPE, **FAST)
     s = CHIP.patch_slice(K)
@@ -51,11 +52,13 @@ def locate(ev, mode):
 
 
 def edge_dist(x, y):
+    """Distance from (x, y) to the decoded patch (0 inside it)."""
     ox, oy = CHIP.offsets[K]
     return float(np.hypot(max(ox - x, 0, x - ox - 2 * CHIP.d), max(oy - y, 0, y - oy - 2 * CHIP.d)))
 
 
 def in_bin(e, b):
+    """Is edge distance e in geometry bin b?"""
     lo, hi = BINS[b]
     return e == 0 if b == "inside" else lo < e <= hi
 
@@ -71,6 +74,7 @@ def draw(rng, b=None):
 
 
 def shot(args):
+    """One chip shot: 'null' (no impact), 'cal' (impact inside the patch) or 'run' (decode with all four models)."""
     kind, i, kappa, thr, b = args
     rng = np.random.default_rng({"null": 1, "cal": 2, "run": 3}[kind] * 10_000_000 + i)
     imp = None if kind == "null" else draw(rng, "inside" if kind == "cal" else b)
@@ -100,12 +104,14 @@ def shot(args):
 
 
 def mcnemar(rows, a, b):
+    """Shots where only a fails, only b fails, and the two-sided exact McNemar p-value."""
     x = sum(r[a] and not r[b] for r in rows)
     y = sum(r[b] and not r[a] for r in rows)
     return x, y, (binomtest(x, x + y).pvalue if x + y else 1.0)
 
 
 def calibrate(pool):
+    """1% false-alarm thresholds and kappa for both locators."""
     nulls = pool.map(shot, [("null", i, None, None, None) for i in range(N_NULL)])
     thr = {m: float(np.percentile([n[m] for n in nulls], 99)) for m in ("local", "array")}
     cal = pool.map(shot, [("cal", i, None, None, None) for i in range(N_CAL)])   # impacts inside patch K
@@ -117,6 +123,7 @@ def calibrate(pool):
 
 
 def report(rows, thr, kappa):
+    """Logical error rates per geometry bin and the paired tests."""
     L = [f"central d={CHIP.d} patch of a {CHIP.n}x{CHIP.n} chip; impacts stratified by distance to the patch "
          f"boundary; amp {AMP_RANGE}; n={len(rows)}; thresholds {thr}; kappa {kappa}",
          f"{'bin':>9} {'n':>5} {'static':>7} {'local':>7} {'array':>7} {'oracle':>7} | "

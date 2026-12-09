@@ -19,7 +19,7 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp7_tracks (muon track reconstruction) | — | — | **dropped as single-event**: the CRB says it is not resolvable; a population-level version is undecided |
 | exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | babbage side | babbage | done, results pushed (`results/exp4_confirm.*`) |
 | real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
-| code cleanup for public release (src/seismo comments, remove 7 unused scripts) | **babbage side** | -- | in progress |
+| code cleanup for public release (src/seismo comments, remove 7 unused scripts) | **babbage side** | -- | done (see log 2026-12-09) |
 | real_steplocator (StepLocator on the 47 real bursts) | **babbage side** | bigmem, 10 min | done, results pushed (`results/real_steplocator.*`) |
 | exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | babbage side | babbage | done, results pushed (`results/exp8_array_tomo.*`) |
 | exp9_array_decode (neighbour-informed decoding, by geometry) | babbage side | babbage | done, results pushed (`results/exp9_array_decode*`) |
@@ -38,6 +38,20 @@ below in the same commit as any code change. Free the claim when you push the re
 | appendix_figures (figA_precision, figA_hardware, drawn from exp6_crb, willow_calib and willow_weak; no new computation) | workstation side | workstation, seconds | done, results pushed |
 
 ## Log
+
+- **2026-12-09 (babbage side): code cleanup done; `src/seismo/` is free to edit again.** `debug` keeps the full code as of 26e098a.
+  - **Removed** (code and results): `exp2_detect`, `exp3_tomography`, `exp8_array_tomo`, `exp10_forensics`, `willow_oos`, `checks/recurrence`, `real_steplocator`. Also removed two pieces of dead code: the per-detector `locate`/`locate_refined` in `inverse.py`, and muon-track part D of `exp6_crb` with `g_line` in `crb.py`. `em_source` moved into `exp5_array`.
+  - **Comments:** every module docstring now names the paper section, figure or table it supports, with no R-numbers, referee points or dates. Functions have one-line docstrings and constants have units. `src/seismo/README.md` now maps paper results to modules, including the d=29 run order.
+  - **Code is otherwise unchanged.** Each file's syntax tree, with docstrings and comments stripped, matches `debug`, except for the removals above and the following:
+    - `willow_scan logical` is now a command-line option (`fetch_logical` previously sat after `__main__`);
+    - two output strings: "Claim 8 checks" and "raw data are on the workstation".
+  - **Reruns here:**
+    - `real_rates`, `real_willow105_events`, `real_willow105_faults` and `mech_table` reproduce their committed results exactly (apart from those two strings);
+    - `exp6_crb` A-C are identical;
+    - `exp11`/`exp12`/`exp13` quick runs work;
+    - the moved `em_source` matches the old one on 200 random point sets;
+    - the d=29 scripts could not run here (`data/willow_scan` is on your workstation), so they are covered by the syntax-tree check only.
+  - **Found, not changed:** `exp11_pde` and `exp12_scale_faults` seed jobs with `hash()` of tuples that contain strings, which Python randomizes per process. Reruns therefore reproduce those numbers only statistically. This is now noted in their docstrings.
 
 - **2026-12-09 (babbage side): code cleanup for the public release; please hold edits to `src/seismo/` until I log that it is done.** Saroj's decision: `main` becomes the public code and a new `debug` branch keeps everything as of 26e098a, so nothing is lost. On `main` I am:
   1. removing the seven scripts whose output is not in the paper: `exp2_detect`, `exp3_tomography` (its `em_source` moves into `exp5_array`), `exp8_array_tomo`, `exp10_forensics`, `willow_oos`, `checks/recurrence.py`, `real_steplocator`, together with their `results/` files;

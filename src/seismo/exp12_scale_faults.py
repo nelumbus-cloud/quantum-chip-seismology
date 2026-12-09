@@ -1,21 +1,23 @@
-"""Experiment 12: (A) footprint-scale trade-off and (B) rejection of single-qubit faults.
+"""Footprint scale (paper Fig. 3c) and single-qubit faults (paper App. A 5).
 
-A. Physical footprint scale. A phonon-trapped / backside-metallized chip gives a sharp footprint
-   (lambda ~ a few spacings); an untrapped substrate spreads energy over the whole die. At FIXED
-   deposited energy, the peak error probability scales as (LAM_REF / lambda)^2. Sweep lambda_true and
-   report detection probability, localization error, and how many patches see the event.
-   Expected trade-off: sharp footprints localize well but are seen by few patches (and weak ones are
-   missed); broad footprints are seen everywhere but have flat gradients.
+A. Footprint scale. A chip with phonon traps gives a sharp footprint of a few qubit spacings; an
+   untrapped substrate spreads energy over the whole die. At fixed deposited energy the peak error
+   probability scales as (LAM_REF / lambda)^2. For each true footprint length: detection
+   probability, position error, and how many patches see the event.
+B. Single-qubit faults on one data qubit, leakage-like (decaying over about 5 cycles) or
+   defect-like (persistent), at error probability 0.05 or 0.2 per cycle. Reported: how often the
+   impact detector fires on them (P(fires)), and how often the fit picks the smallest footprint.
+   A fault is modeled as a very narrow footprint around one qubit; leakage spreading through
+   two-qubit gates is not modeled.
 
-B. Single-qubit faults (leakage-like: ~5-round decay; TLS-like: persistent) on one qubit. A
-   threshold-only burst detector fires on them; our spatial model should label them point-like
-   (best-fit lambda = smallest grid value) rather than as substrate impacts. Compared with the
-   point-like label rate on real impacts.
-   Proxy caveat: the fault is a very narrow footprint around one qubit; leakage spreading through
-   two-qubit gates is not modelled.
+Chip: the 3 x 3 array of distance-7 patches of exp5_array. Threshold: 99th percentile over 1000
+burst-free chips, fitted with the same footprint grid.
 
-Same 3x3 d=7 chip as exp5/exp11; 1% FAR threshold from 1000 burst-free shots with the same lambda grid.
-Run:  .venv/bin/python -m src.seismo.exp12_scale_faults        SEISMO_QUICK=1 for a smoke test
+Note: per-job seeds come from Python's hash() of a tuple containing a string, which differs between
+Python processes unless PYTHONHASHSEED is fixed, so a rerun reproduces the numbers statistically.
+
+Run:  .venv/bin/python -m src.seismo.exp12_scale_faults   -> results/exp12_scale_faults.{txt,json}
+      SEISMO_QUICK=1 for a small test run (writes nothing)
 """
 from __future__ import annotations
 
@@ -31,17 +33,18 @@ from .forward import Impact
 
 QUICK = os.environ.get("SEISMO_QUICK") == "1"
 CHIP = Chip(d=7, n=3)
-LAMS_FIT = (0.5, 1.5, 3.0, 6.0, 12.0, 24.0, 48.0)
-FAST = dict(step=3.0, t_step=2)
-TAU = 1e4
-LAM_REF, A_REF = 6.0, (0.05, 0.4)          # amplitude range at the reference footprint scale
-LAM_TRUE = (1.5, 3.0, 6.0, 12.0, 24.0, 48.0)
-FAULTS = {"leak": 5.0, "tls": 1e4}          # fault decay constant (rounds)
-FAULT_P = (0.05, 0.2)
+LAMS_FIT = (0.5, 1.5, 3.0, 6.0, 12.0, 24.0, 48.0)   # footprint lengths searched (chip coordinates)
+FAST = dict(step=3.0, t_step=2)                     # coarser locator search
+TAU = 1e4                                           # impacts are steps in time
+LAM_REF, A_REF = 6.0, (0.05, 0.4)          # amplitude range at the reference footprint length
+LAM_TRUE = (1.5, 3.0, 6.0, 12.0, 24.0, 48.0)        # true footprint lengths (part A)
+FAULTS = {"leak": 5.0, "tls": 1e4}          # fault decay time in cycles: leakage-like, defect-like
+FAULT_P = (0.05, 0.2)                       # fault error probability per cycle
 N_NULL, N_A, N_B = (20, 6, 6) if QUICK else (1000, 150, 100)
 
 
 def job(args):
+    """One chip shot: 'null' (no event), 'scale' (impact with footprint key) or 'fault' (key = (fault, p))."""
     kind, key, i = args
     seed = hash((kind, key, i)) % 2**31
     rng = np.random.default_rng(seed)
@@ -64,7 +67,7 @@ def job(args):
     if imp is not None:
         out["true"] = [imp.x0, imp.y0]
         out["amp"] = imp.amp
-        # patches that "see" the event: footprint at the patch's nearest qubit >= 10% of peak
+        # a patch "sees" the event if the footprint at its nearest point is at least 10% of the peak
         seen = 0
         for ox, oy in CHIP.offsets:
             dx = max(ox - imp.x0, 0, imp.x0 - ox - 2 * CHIP.d)

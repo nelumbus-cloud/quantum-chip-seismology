@@ -1,29 +1,30 @@
-"""Which qubit causes the pinned Willow hot spots (R12): a measure qubit or a data qubit?
+"""Recurring Willow hot spots: is the faulty qubit a measure qubit or a data qubit?
 
-real_willow105 found that most Willow surface-code "bursts" are short episodes pinned to three
-check sites. A fault on a single qubit leaves a different syndrome signature depending on which
-qubit it is:
+An early check that led to the classifier's two features (paper Sec. III E). real_willow105 found
+that many Willow surface-code bursts are short episodes pinned to a few checks. A fault on one
+qubit leaves a different syndrome signature depending on the qubit:
 
-  * MEASURE-qubit fault (readout error, dephasing between its Hadamards, frequency shift): its own
-    detector fires in rounds t and t+1 (time-like pair). Expected: excess lag-1 self-covariance,
-    no excess same-round covariance with neighbouring checks.
-  * DATA-qubit fault (bit/phase flip, T1): the 2-4 checks around that data qubit fire together in
-    the same round (or adjacent rounds, depending on gate order). Expected: excess same-round /
-    lag-1 covariance between the hot check and the checks sharing that data qubit; the self lag-1
-    term stays at its quiet value.
-  * LEAKAGE of the measure qubit: its outcomes become random, so its detector rate goes towards
+  * measure-qubit fault (readout error, dephasing between its Hadamards, frequency shift): its own
+    detector fires in cycles t and t+1 (time-like pair). Expected: excess lag-1 self-covariance,
+    no excess same-cycle covariance with neighboring checks.
+  * data-qubit fault (bit or phase flip, T1): the 2-4 checks around that data qubit fire together
+    in the same cycle (or adjacent cycles, depending on gate order). Expected: excess covariance
+    between the hot check and the checks sharing that data qubit; self lag-1 at its quiet value.
+  * leakage of the measure qubit: its outcomes become random, so its detector rate goes toward
     0.5 and the pattern is noisy rather than paired.
 
-For every burst whose hottest site is one of the recurring ones, we compare the burst window
-(onset .. onset+200 shots) with quiet shots of the same run:
+For every burst whose hottest check is a recurring one, the burst window (onset to onset + 200
+shots) is compared with quiet shots of the same run:
   rate(h)             detection rate of the hot check h
   self_lag1           Cov(d_h,t, d_h,t+1)
   nb_same, nb_lag     max over data qubits q adjacent to h of the mean covariance between h and
-                      the other checks adjacent to q, same round / +-1 round
+                      the other checks adjacent to q, same cycle / +-1 cycle
 Coordinates: Willow (row, col); data qubits have odd row+col, measure qubits even; a data qubit
 touches the measure qubits at distance 1.
 
-Run:  .venv-seismo/bin/python -m src.seismo.real_willow105_sites
+`cov` is reused by real_willow105_events.py.
+
+Run:  .venv-seismo/bin/python -m src.seismo.real_willow105_sites    (needs results/real_willow105.json)
 Out:  results/real_willow105_sites.{txt,json}
 """
 from __future__ import annotations
@@ -41,6 +42,7 @@ MIN_COUNT = 5    # a site is "recurring" if it is the hottest site of at least t
 
 
 def cov(a, b):
+    """Covariance of two arrays."""
     return float((a * b).mean() - a.mean() * b.mean())
 
 
@@ -63,6 +65,7 @@ def stats(det3, h, nbrs):
 
 
 def analyze(run, fp):
+    """Signature statistics of the recurring hot check in each burst of one run."""
     c, det = load_dir(os.path.join(DATA, run))
     dc = c.get_detector_coordinates()
     co = np.array([dc[i][:3] for i in range(c.num_detectors)])

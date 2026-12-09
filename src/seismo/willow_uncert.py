@@ -1,21 +1,23 @@
-"""Position uncertainties and basis comparison for the large Willow d=29 events (R11 follow-up).
+"""Position regions of the large Willow d=29 events, and the basis comparison (paper Sec. IV E, App. C 5).
 
 For each large event (z_total >= Z_BIG) in results/willow_events.json:
   * refit the power-law footprint on a fine vectorized grid (x0, y0 step 0.25; lam grid; s grid);
   * position region from the profile likelihood over (x0, y0), inflated by the Pearson overdispersion
     phi = chi2/dof of the fit (quasi-likelihood): 68% / 95% regions are Delta(2 logL) <= 2.30 phi /
     5.99 phi; reported as the largest distance of the region from the best fit. (A parametric
-    bootstrap was tried first and discarded: phi ~ 30 on real events, so binomial resampling
-    understates the spread by ~5x.)
+    bootstrap would understate the spread about 5x: phi ~ 30 on real events.)
   * geometry-bias control: uniform synthetic events on the exact chain coordinates (footprint and
     strength drawn like the real large events), fitted the same way; reports the density of fitted
-    centres near each real event's position relative to uniform, so a repeated position can be
-    compared with what the snake geometry alone produces.
+    centers near each real event's position relative to uniform, so a repeated position can be
+    compared with what the folded chain's geometry alone produces.
 
 Basis comparison: per-basis baseline detector rate, number of events above each z threshold, and a
 Poisson test for equal event rates (equal exposure: 100 blocks per basis).
 
-Run:  .venv/bin/python -m src.seismo.willow_uncert
+`fit`, `grid` and `profile` are the locator used for the d=29 chain; willow_calib.py and
+willow_deltaf.py reuse them.
+
+Run:  .venv/bin/python -m src.seismo.willow_uncert    -> results/willow_uncert.{txt,json}
 """
 from __future__ import annotations
 
@@ -33,6 +35,7 @@ SGRID = np.geomspace(0.002, 0.5, 50)
 
 
 def grid(xy):
+    """Fit grid: positions every 0.25 over the chain's bounding box +-3."""
     lo, hi = xy.min(0) - 3, xy.max(0) + 3
     X, Y = np.meshgrid(np.arange(lo[0], hi[0] + 1e-9, 0.25), np.arange(lo[1], hi[1] + 1e-9, 0.25), indexing="ij")
     return X.ravel(), Y.ravel()

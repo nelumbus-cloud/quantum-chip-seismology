@@ -1,20 +1,21 @@
-"""Real-data check: burst events in Google's public 2022 surface/repetition-code dataset.
+"""First look at bursts in Google's 2022 public QEC data; defines the shared burst scan.
 
 Data: "Suppressing quantum errors by scaling a surface code logical qubit" (Google Quantum AI,
 Nature 2023), Zenodo record 6804040, file google_qec3v5_experiment_data.zip (315.5 MB, CC BY 4.0,
-md5 a7fd8b481c3087090093106382dc217d). Sycamore chip, before gap-engineered junctions, so impacts
-were frequent. Unzip it into data/google_qec3v5/ (git-ignored).
+md5 a7fd8b481c3087090093106382dc217d). A Sycamore-generation chip without gap engineering, so
+impacts were frequent. Unzip it into data/google_qec3v5/ (git-ignored).
 
-Shots are stored in acquisition order: the dataset README itself points to a high-energy event
-near shot 57775 of the d=25 repetition code. A burst therefore shows up as a run of consecutive
-shots with elevated detection counts.
+Shots are stored in acquisition order (the dataset README points to a high-energy event near shot
+57775 of the distance-25 repetition code), so a burst that outlasts a shot appears as a run of
+consecutive shots with high detection counts (paper Sec. IV D, App. C).
 
-  A. Repetition code d=25, r=50, 500k shots. Find bursts in the per-shot count series. For each:
-     onset, exponential decay constant (in shots), and the spatial excess of per-site detection
-     rate (burst window vs pre-burst baseline). The impact centre is fitted with the same
-     power-law footprint as forward.py (unconstrained, so it can lie off the array). Shot-bootstrap
-     confidence intervals are reported.
-  B. All surface-code runs (d=3 and d=5, 50k shots each): the same burst scan.
+The scan settings (K_ROLL, Z_BURST, SEP), the data loader and the scan are reused by
+real_willow105_events.py, which produces the paper's event lists. This module's own run is an
+earlier, simpler characterization:
+  A. distance-25 repetition code, 50 cycles, 500k shots: bursts in the per-shot count series, with
+     onset, decay constant (in shots), per-site excess, and a least-squares power-law center
+     with shot-bootstrap intervals;
+  B. all surface-code runs (d = 3 and 5, 50k shots each): the same scan.
 
 Run:  .venv-seismo/bin/python -m src.seismo.real_google2022
 Out:  results/real_google2022.{txt,json,png}
@@ -35,10 +36,11 @@ REP = "repetition_code_bZ_d25_r50_center_5_5"
 K_ROLL = 100           # rolling window (shots) for the burst scan
 Z_BURST = 8.0          # robust z threshold on the rolling count for calling a burst
 SEP = 2000             # minimum separation (shots) between distinct bursts
-N_BOOT = 200
+N_BOOT = 200           # bootstrap resamples for the center intervals
 
 
 def load(name):
+    """Circuit, detection events and observable flips of one run of the 2022 dataset."""
     d = os.path.join(DATA, name)
     c = stim.Circuit.from_file(f"{d}/circuit_ideal.stim")
     det = stim.read_shot_data_file(path=f"{d}/detection_events.b8", format="b8", num_detectors=c.num_detectors)
@@ -46,7 +48,7 @@ def load(name):
 
 
 def scan(cnt):
-    """Robust-z of the rolling mean count; return (z array, list of burst centres)."""
+    """Robust z-score of the rolling mean count per shot; returns (z, list of burst centers)."""
     rm = np.convolve(cnt, np.ones(K_ROLL) / K_ROLL, "valid")
     med = np.median(rm)
     mad = 1.4826 * np.median(np.abs(rm - med))
@@ -61,6 +63,7 @@ def scan(cnt):
 
 
 def fit_center(sites, ex):
+    """Least-squares power-law footprint fitted to per-site excess rates; returns the center and fit."""
     peak = sites[np.argmax(ex)]
     res = lambda p: p[2] / (1 + (np.hypot(sites[:, 0] - p[0], sites[:, 1] - p[1]) / p[3]) ** 2) - ex
     f = least_squares(res, [*peak, max(ex.max(), 1e-3), 2.0], bounds=([-15, -15, 0, 0.2], [25, 25, 1, 30]))
@@ -68,6 +71,7 @@ def fit_center(sites, ex):
 
 
 def characterize(det, cnt, sites, inv, ev, rng):
+    """Onset, decay, per-site excess and center (with bootstrap interval) of the burst near shot ev."""
     b = np.median(cnt[ev - 6000:ev - 1000])
     seg = np.convolve(cnt[ev - 3000:ev + 3000], np.ones(20) / 20, "same")
     on = ev - 3000 + int(np.argmax(seg > b + 25))
@@ -140,6 +144,7 @@ def main():
 
 
 def plot(cnt, sites, evs, path):
+    """Diagnostic plot of the count series and burst footprints (results/real_google2022.png)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

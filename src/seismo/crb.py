@@ -1,15 +1,16 @@
-"""Fisher information / Cramer-Rao bounds for impact parameters carried by QEC syndromes.
+"""Fisher information and the Cramer-Rao bound on the impact position (paper Sec. III D, Eqs. 9-10).
 
-Step-burst, site-aggregated observation model (the same model the StepLocator inverts):
-for stabilizer site j with N_j post-onset detectors and background b_j,
+Uses the same per-site binomial model as the locator: site j has K_j detection events among its
+N_j post-onset detectors, with
 
-    K_j ~ Binomial(N_j, q_j),   q_j(theta) = b_j + (1 - 2 b_j) * min(0.5, s * G_j(theta))
+    K_j ~ Binomial(N_j, q_j),   q_j = b_j + (1 - 2 b_j) * min(0.5, s * F(|r_j - r0|; lam))
 
-Point source: theta = (x0, y0, s, lam),       G_j = F(|r_j - r0|; lam)
-Line source:  theta = (xc, yc, phi, L, s, lam), G_j = mean over the segment of F(dist)   (muon track)
+and parameters theta = (x0, y0, s, lam). The Fisher information is
 
-Fisher information I = sum_j N_j grad q_j grad q_j^T / (q_j (1 - q_j)); nuisance parameters
-(s, lam, ...) are profiled out by inverting the full matrix. Gradients by central differences.
+    I = sum_j N_j * grad q_j grad q_j^T / (q_j (1 - q_j))
+
+with gradients by central differences. Inverting the full matrix accounts for the unknown strength
+and footprint (they are nuisance parameters), and the position block of the inverse gives the bound.
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ from .forward import base_circuit, detector_coords, profile
 
 
 def site_background(d: int, p0: float, rounds: int = 20, shots: int = 20000, seed: int = 0):
-    """Per-site stabilizer coordinates and mean background firing rate (interior rounds)."""
+    """Site coordinates and each site's mean background firing probability (bulk cycles only)."""
     c = base_circuit(d, rounds, p0)
     dc = detector_coords(c)
     b = c.compile_detector_sampler(seed=seed).sample(shots).mean(axis=0)
@@ -31,24 +32,19 @@ def site_background(d: int, p0: float, rounds: int = 20, shots: int = 20000, see
 
 
 def tile(sites, b, offsets):
+    """Copy one patch's sites and backgrounds to every patch offset of an array."""
     S = np.concatenate([sites + np.asarray(o)[None, :] for o in offsets])
     return S, np.tile(b, len(offsets))
 
 
 def g_point(sites, th, shape="power"):
+    """Event flip probability s * F at each site for theta = (x0, y0, s, lam)."""
     x0, y0, s, lam = th
     return s * profile(np.hypot(sites[:, 0] - x0, sites[:, 1] - y0), lam, shape)
 
 
-def g_line(sites, th, shape="power", n=33):
-    xc, yc, phi, L, s, lam = th
-    u = np.linspace(-0.5, 0.5, n) * L
-    px, py = xc + u * np.cos(phi), yc + u * np.sin(phi)
-    r = np.hypot(sites[:, 0, None] - px[None, :], sites[:, 1, None] - py[None, :])
-    return s * profile(r, lam, shape).mean(axis=1)
-
-
 def fisher(sites, b, n_post, th, gfun, rel_step=1e-4):
+    """Fisher information matrix at theta, for n_post post-onset detectors per site."""
     th = np.asarray(th, float)
 
     def q(t):
@@ -67,11 +63,11 @@ def fisher(sites, b, n_post, th, gfun, rel_step=1e-4):
 
 
 def crb(F, idx):
-    """Cramer-Rao covariance block for parameter indices idx (nuisances profiled out)."""
+    """Block idx of the inverse Fisher information (the other parameters treated as unknown)."""
     C = np.linalg.pinv(F)
     return C[np.ix_(idx, idx)]
 
 
 def pos_rms_crb(sites, b, n_post, th, gfun=g_point):
-    """Lower bound on RMS radial position error (coordinate units)."""
+    """Cramer-Rao bound on the RMS position error, sqrt(tr C_r0), in chip coordinates."""
     return float(np.sqrt(np.trace(crb(fisher(sites, b, n_post, th, gfun), [0, 1]))))

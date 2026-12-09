@@ -19,36 +19,3 @@ C. arrays of d=7 patches (gap 4), p0=1e-3, amp=0.05; impacts uniform over array 
   3x3 (873 qubits): median 1.444  p90 6.634  fraction of chip with CRB<1 spacing 0.00
   4x4 (1552 qubits): median 1.137  p90 4.736  fraction of chip with CRB<1 spacing 0.01
   5x5 (2425 qubits): median 1.113  p90 5.057  fraction of chip with CRB<1 spacing 0.01
-
-D. muon track elongation: CRB on projected length L and azimuth phi (line source, 6 params)
-   geometry: L_coord = 2 * h * tan(zenith) / pitch, h = 0.525 mm substrate
-     single d=11 amp=0.05 L= 1.0 (zenith   25° @0.5mm pitch,   44° @1mm) sigma_L   89.07  L/sigma_L   0.01  sigma_phi  5409.0°
-     single d=11 amp=0.05 L= 2.0 (zenith   44° @0.5mm pitch,   62° @1mm) sigma_L   44.83  L/sigma_L   0.04  sigma_phi  1361.9°
-     single d=11 amp=0.05 L= 4.0 (zenith   62° @0.5mm pitch,   75° @1mm) sigma_L   23.01  L/sigma_L   0.17  sigma_phi   349.9°
-     single d=11 amp=0.05 L= 8.0 (zenith   75° @0.5mm pitch,   83° @1mm) sigma_L   12.69  L/sigma_L   0.63  sigma_phi    96.5°
-     single d=11 amp=0.05 L=12.0 (zenith   80° @0.5mm pitch,   85° @1mm) sigma_L    9.86  L/sigma_L   1.22  sigma_phi    49.2°
-     single d=11 amp=0.1  L= 1.0 (zenith   25° @0.5mm pitch,   44° @1mm) sigma_L   56.86  L/sigma_L   0.02  sigma_phi  3456.1°
-     single d=11 amp=0.1  L= 2.0 (zenith   44° @0.5mm pitch,   62° @1mm) sigma_L   28.62  L/sigma_L   0.07  sigma_phi   870.2°
-     single d=11 amp=0.1  L= 4.0 (zenith   62° @0.5mm pitch,   75° @1mm) sigma_L   14.69  L/sigma_L   0.27  sigma_phi   223.7°
-     single d=11 amp=0.1  L= 8.0 (zenith   75° @0.5mm pitch,   83° @1mm) sigma_L    8.11  L/sigma_L   0.99  sigma_phi    61.7°
-     single d=11 amp=0.1  L=12.0 (zenith   80° @0.5mm pitch,   85° @1mm) sigma_L    6.31  L/sigma_L   1.90  sigma_phi    31.5°
-     single d=11 amp=0.3  L= 1.0 (zenith   25° @0.5mm pitch,   44° @1mm) sigma_L   35.42  L/sigma_L   0.03  sigma_phi  2041.6°
-     single d=11 amp=0.3  L= 2.0 (zenith   44° @0.5mm pitch,   62° @1mm) sigma_L   17.79  L/sigma_L   0.11  sigma_phi   512.0°
-     single d=11 amp=0.3  L= 4.0 (zenith   62° @0.5mm pitch,   75° @1mm) sigma_L    9.07  L/sigma_L   0.44  sigma_phi   129.6°
-     single d=11 amp=0.3  L= 8.0 (zenith   75° @0.5mm pitch,   83° @1mm) sigma_L    4.50  L/sigma_L   1.78  sigma_phi    33.0°
-     single d=11 amp=0.3  L=12.0 (zenith   80° @0.5mm pitch,   85° @1mm) sigma_L    3.59  L/sigma_L   3.34  sigma_phi    16.2°
-   3x3 array d=7 amp=0.05 L= 1.0 (zenith   25° @0.5mm pitch,   44° @1mm) sigma_L   92.02  L/sigma_L   0.01  sigma_phi  6077.7°
-   3x3 array d=7 amp=0.05 L= 2.0 (zenith   44° @0.5mm pitch,   62° @1mm) sigma_L   46.52  L/sigma_L   0.04  sigma_phi  1532.3°
-   3x3 array d=7 amp=0.05 L= 4.0 (zenith   62° @0.5mm pitch,   75° @1mm) sigma_L   24.28  L/sigma_L   0.16  sigma_phi   395.8°
-   3x3 array d=7 amp=0.05 L= 8.0 (zenith   75° @0.5mm pitch,   83° @1mm) sigma_L   14.23  L/sigma_L   0.56  sigma_phi   111.3°
-   3x3 array d=7 amp=0.05 L=12.0 (zenith   80° @0.5mm pitch,   85° @1mm) sigma_L   11.78  L/sigma_L   1.02  sigma_phi    58.2°
-   3x3 array d=7 amp=0.1  L= 1.0 (zenith   25° @0.5mm pitch,   44° @1mm) sigma_L   58.63  L/sigma_L   0.02  sigma_phi  3893.1°
-   3x3 array d=7 amp=0.1  L= 2.0 (zenith   44° @0.5mm pitch,   62° @1mm) sigma_L   29.65  L/sigma_L   0.07  sigma_phi   981.5°
-   3x3 array d=7 amp=0.1  L= 4.0 (zenith   62° @0.5mm pitch,   75° @1mm) sigma_L   15.49  L/sigma_L   0.26  sigma_phi   253.6°
-   3x3 array d=7 amp=0.1  L= 8.0 (zenith   75° @0.5mm pitch,   83° @1mm) sigma_L    9.10  L/sigma_L   0.88  sigma_phi    71.3°
-   3x3 array d=7 amp=0.1  L=12.0 (zenith   80° @0.5mm pitch,   85° @1mm) sigma_L    7.53  L/sigma_L   1.59  sigma_phi    37.2°
-   3x3 array d=7 amp=0.3  L= 1.0 (zenith   25° @0.5mm pitch,   44° @1mm) sigma_L   43.04  L/sigma_L   0.02  sigma_phi  2494.5°
-   3x3 array d=7 amp=0.3  L= 2.0 (zenith   44° @0.5mm pitch,   62° @1mm) sigma_L   21.66  L/sigma_L   0.09  sigma_phi   625.6°
-   3x3 array d=7 amp=0.3  L= 4.0 (zenith   62° @0.5mm pitch,   75° @1mm) sigma_L   11.10  L/sigma_L   0.36  sigma_phi   158.5°
-   3x3 array d=7 amp=0.3  L= 8.0 (zenith   75° @0.5mm pitch,   83° @1mm) sigma_L    5.43  L/sigma_L   1.47  sigma_phi    40.1°
-   3x3 array d=7 amp=0.3  L=12.0 (zenith   80° @0.5mm pitch,   85° @1mm) sigma_L    4.38  L/sigma_L   2.74  sigma_phi    20.2°

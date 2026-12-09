@@ -1,22 +1,23 @@
-"""Real-data check, part 2: are there bursts in Google's 2024 Willow surface-code data?
+"""Are Willow 105-qubit shots stored in acquisition order? Defines the shared Willow data loader.
 
 Data: Google Quantum AI, "Quantum error correction below the surface code threshold" (Nature 2025),
 Zenodo record 13273331, file google_105Q_surface_code_d3_d5_d7.zip (5.7 GB, CC BY 4.0,
-md5 21fa6ad35b395d838ebcdbc92e364a12). Willow chip, gap-engineered junctions (McEwen et al. 2024),
-which should suppress quasiparticle bursts: the main threat to the project's premise.
-Extract the detection_events.b8 / circuit_ideal.stim / metadata.json files into
-data/google_willow105/ (git-ignored). 14 patches (d=3 x9, d=5 x4, d=7 x1), X and Z, 15 round
-counts (1..250), 50k shots each: 420 runs, 21M shots.
+md5 21fa6ad35b395d838ebcdbc92e364a12). Willow chip, with gap-engineered junctions
+(McEwen et al. 2024) that should suppress quasiparticle bursts. Extract the detection_events.b8,
+circuit_ideal.stim and metadata.json files into data/google_willow105/ (git-ignored).
+14 patches (d=3 x9, d=5 x4, d=7 x1), X and Z bases, 15 cycle counts (1 to 250), 50k shots each:
+420 runs, 21M shots.
 
-Unlike the 2022 README, this README does NOT say that shots are stored in acquisition order.
-So for each run we also measure temporal structure that a random shot order would erase:
-  * lag-1 autocorrelation of the per-shot detection count, and its z-score against a shuffled
-    copy (under shuffling it is ~N(0, 1/sqrt(n)));
-  * the same burst scan as real_google2022 (rolling(100) robust z > 8, bursts >2000 shots apart),
-    run on the real order and on a shuffled order (control).
-The 2022 surface-code runs go through exactly the same code, for a like-for-like comparison.
+Unlike the 2022 README, this release does not state that shots are stored in acquisition order.
+The paper relies on temporal correlations that a random shot order would erase (Sec. IV D):
+  * lag-1 autocorrelation of the per-shot detection count, with its z-score against a shuffled
+    copy (about N(0, 1/sqrt(n)) under shuffling);
+  * the burst scan of real_google2022 on the real order and on a shuffled order (control).
+The 2022 surface-code runs go through the same code for comparison.
 
-Run:  .venv-seismo/bin/python -m src.seismo.real_willow105      (~minutes on 32 cores)
+DATA, WIN and load_dir are reused by real_willow105_events.py and the scripts built on it.
+
+Run:  .venv-seismo/bin/python -m src.seismo.real_willow105      (minutes on 32 cores)
 Out:  results/real_willow105.{txt,json,png}
 """
 from __future__ import annotations
@@ -38,12 +39,14 @@ WIN = 200           # shots after onset for the burst footprint
 
 
 def load_dir(d):
+    """Circuit and detection events of one run directory."""
     c = stim.Circuit.from_file(f"{d}/circuit_ideal.stim")
     det = stim.read_shot_data_file(path=f"{d}/detection_events.b8", format="b8", num_detectors=c.num_detectors)
     return c, det
 
 
 def lag1(x):
+    """Lag-1 autocorrelation of a series."""
     x = x - x.mean()
     v = (x * x).sum()
     return float((x[1:] * x[:-1]).sum() / v) if v > 0 else 0.0
@@ -73,6 +76,7 @@ def footprint(c, det, cnt, peak):
 
 
 def analyze(d):
+    """Autocorrelation, bursts (real and shuffled order) and burst footprints of one run."""
     rng = np.random.default_rng(zlib.crc32(d.encode()))
     c, det = load_dir(d)
     cnt = det.sum(1).astype(float)
@@ -113,6 +117,7 @@ def footprint_stats(rs):
 
 
 def summary(tag, rs):
+    """Text summary over a set of runs."""
     n = sum(r["n_shots"] for r in rs)
     nb = sum(len(r["bursts"]) for r in rs)
     nbs = sum(len(r["bursts_shuf"]) for r in rs)
@@ -166,6 +171,7 @@ def main():
 
 
 def plot(r22, r24, path):
+    """Diagnostic plot comparing 2022 and Willow runs (results/real_willow105.png)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

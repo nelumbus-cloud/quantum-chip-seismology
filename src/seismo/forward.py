@@ -1,15 +1,21 @@
-"""Forward model: particle impact -> space-time error field -> surface-code detection events.
+"""Forward model: how an impact raises qubit error rates (paper Sec. III A, Eq. 1).
 
-An impact at (x0, y0) in round t0 with amplitude A raises the depolarizing probability of qubit q
-in round t >= t0 to
+An impact at position (x0, y0) in cycle t0 with amplitude A gives qubit q in cycle t >= t0 the
+depolarizing probability
 
-    p_q(t) = p0 + min(0.5, chi(r_q) * A * F(|r_q - r0|) * exp(-(t - t0) / tau))
+    p_q(t) = p0 + min(0.5, chi(r_q) * A * F(|r_q - r0|; lam) * exp(-(t - t0) / tau))
 
-F is the spatial footprint of the quasiparticle burst:
-  * "exp":   F(r) = exp(-r / lam)                         (phenomenological, McEwen et al. 2021)
-  * "power": F(r) = (1 + (r / lam)^2)^(-1)                 (2D ballistic phonon flux ~ 1/r^2 tail)
-chi(r) >= 0 is the substrate susceptibility map (phonon traps < 1, hot regions > 1); default 1.
-Real bursts relax over ~10^4 rounds, so tau >> window ("step") is the realistic regime.
+with one of two footprints F (paper Eq. 2):
+
+    "exp"    F(r) = exp(-r / lam)              the phenomenological profile of earlier burst studies
+    "power"  F(r) = 1 / (1 + (r / lam)^2)      the r^-2 tail of phonons spreading in two dimensions
+
+chi(r) >= 0 is an optional susceptibility map (1 by default). Simulations build a Stim
+surface-code memory circuit and insert the impact's extra noise as single-qubit depolarizing
+channels after every measure-and-reset layer.
+
+Units: Stim chip coordinates, in which neighboring data qubits are 2 apart. The paper reports
+distances in qubit spacings, i.e. coordinate distances divided by 2.
 """
 from __future__ import annotations
 
@@ -22,16 +28,18 @@ import stim
 
 @dataclass
 class Impact:
-    x0: float
+    """Parameters of one impact."""
+    x0: float                # position (chip coordinates)
     y0: float
-    t0: int
-    amp: float               # peak extra depolarizing probability at the impact site
-    lam: float = 3.0         # footprint length (stim coordinate units; data-qubit spacing = 2)
-    tau: float = 4.0         # temporal decay (rounds)
-    shape: str = "exp"       # "exp" | "power"
+    t0: int                  # onset cycle
+    amp: float               # extra depolarizing probability at the impact site, at onset
+    lam: float = 3.0         # footprint length (chip coordinates)
+    tau: float = 4.0         # decay time (cycles); tau >> shot length makes the burst a step
+    shape: str = "exp"       # footprint: "exp" or "power"
 
 
 def profile(r: np.ndarray, lam: float, shape: str) -> np.ndarray:
+    """Footprint F(r; lam), equal to 1 at the impact site."""
     if shape == "exp":
         return np.exp(-r / lam)
     if shape == "power":
@@ -40,6 +48,7 @@ def profile(r: np.ndarray, lam: float, shape: str) -> np.ndarray:
 
 
 def base_circuit(d: int, rounds: int, p0: float) -> stim.Circuit:
+    """Rotated surface-code memory (Z basis) with uniform circuit-level background noise p0."""
     return stim.Circuit.generated(
         "surface_code:rotated_memory_z",
         distance=d,
@@ -52,10 +61,12 @@ def base_circuit(d: int, rounds: int, p0: float) -> stim.Circuit:
 
 
 def qubit_coords(c: stim.Circuit) -> dict[int, tuple[float, float]]:
+    """Map qubit index -> (x, y) chip coordinates."""
     return {q: (v[0], v[1]) for q, v in c.get_final_qubit_coordinates().items()}
 
 
 def footprint(coords, imp: Impact | None, t: int, chi: Callable | None = None) -> dict[int, float]:
+    """Extra depolarizing probability of each qubit in cycle t (qubits below 1e-6 are skipped)."""
     if imp is None or t < imp.t0 or imp.amp <= 0:
         return {}
     decay_t = np.exp(-(t - imp.t0) / imp.tau)
@@ -70,7 +81,7 @@ def footprint(coords, imp: Impact | None, t: int, chi: Callable | None = None) -
 
 
 def with_impact(c: stim.Circuit, imp: Impact | None, chi: Callable | None = None) -> stim.Circuit:
-    """Insert the impact's extra DEPOLARIZE1 noise right after each round's ancilla measure-reset."""
+    """Copy of circuit c with the impact's noise added after each cycle's measure-and-reset (MR)."""
     coords = qubit_coords(c)
     out = stim.Circuit()
     rnd = 0
@@ -84,5 +95,6 @@ def with_impact(c: stim.Circuit, imp: Impact | None, chi: Callable | None = None
 
 
 def detector_coords(c: stim.Circuit) -> np.ndarray:
+    """Array (n_detectors, 3) of detector (x, y, cycle)."""
     dc = c.get_detector_coordinates()
     return np.array([dc[i][:3] for i in range(c.num_detectors)], dtype=float)

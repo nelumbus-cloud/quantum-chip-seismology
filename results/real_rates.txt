@@ -44,5 +44,5 @@ Rate denominators and a common detection threshold (2022 vs Willow).
   0.050    yes      5  1.20e-07 [3.88e-08, 2.79e-07]      0          4.33e-09         101.9  5.8e-45              9
   0.080    yes      5  1.20e-07 [3.88e-08, 2.79e-07]      0          4.33e-09         101.9  5.8e-45              9
    ratio LB: lower 95% limit of the 2022 rate over the upper 95% limit of the Willow 105Q rate.
-   d=29 is not on this scale here (its raw data are on the workstation): applying the same rule there
+   d=29 is not on this scale here (its events come from willow_events.py): applying the same rule there
    needs per-check excess per round in the event window.

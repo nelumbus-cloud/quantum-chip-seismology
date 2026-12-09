@@ -1,14 +1,13 @@
-"""Figure: correlated events on two processor generations.
+"""Paper Fig. 4: correlated events on two processor generations.
 
-  a  Share of a patch's checks elevated per event (strong events, scan z > 8), by generation and patch size.
-  b  Willow single-qubit faults pooled onto the 105-qubit chip; the four recurring qubits labelled.
-Class counts are in the event-class table, not here (an earlier class-composition panel and two
-example patch maps duplicated that table, panel a and Fig. 1a).
+  a  share of a patch's checks elevated per event (strong events, scan z > 8), by generation and patch size;
+  b  Willow single-qubit faults pooled onto the 105-qubit chip, with the four recurring qubits labeled.
+Class counts are in the paper's Table III.
 
 Inputs: results/real_2022_events.json, results/real_willow105_events.json,
         data/google_willow105/*/metadata.json (chip layout).
 Run:  .venv-seismo/bin/python -m src.seismo.fig_taxonomy
-Out:  results/fig5_taxonomy.{pdf,png}
+Out:  results/fig5_taxonomy.{pdf,png}   (file name kept from an earlier figure order; it is Fig. 4)
 """
 from __future__ import annotations
 
@@ -32,6 +31,7 @@ rot = lambda r, c: ((c - r) / np.sqrt(2), -(c + r) / np.sqrt(2))     # Google (r
 
 
 def panel_a(ax, e22, e24):
+    """Panel a: checks elevated per event, by generation and distance (dots: events; bars: medians)."""
     groups = [("2022", 3, e22), ("2022", 5, e22), ("2022", 25, e22), ("Willow", 3, e24), ("Willow", 5, e24),
               ("Willow", 7, e24)]
     rng = np.random.default_rng(0)
@@ -53,12 +53,13 @@ def panel_a(ax, e22, e24):
 
 
 def chip_map(ax, e24):
+    """Panel b: single-qubit faults on the Willow chip, dot area proportional to the number of events."""
     dq, mq = set(), set()
     for m in glob.glob(os.path.join(ROOT, "data/google_willow105/*/*/*/*/metadata.json")):
         j = json.load(open(m))
         dq |= {tuple(q) for q in j["data_qubit_coords"]}
         mq |= {tuple(q) for q in j["meas_qubit_coords"]}
-    if dq:                                       # refresh the committed layout so machines without the data can plot
+    if dq:                                       # save the layout, so the figure can be drawn without the raw data
         json.dump({"data": sorted(dq), "meas": sorted(mq)}, open(R("willow105_qubits.json"), "w"))
     else:
         j = json.load(open(R("willow105_qubits.json")))

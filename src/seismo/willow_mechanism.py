@@ -1,20 +1,20 @@
-"""Mechanism and stability tests on the six large Willow d=29 events (R11), from raw outcomes.
+"""Readout direction and footprint stability of the six large Willow d=29 events (paper Sec. IV E), from raw outcomes.
 
-In this circuit each measure qubit is reset every round and its detector is m_t XOR m_{t-1}. A
-single-round deviation of the RAW outcome (m_{t-1} = m_{t+1} != m_t) is a measurement-type error with
+In this circuit each measure qubit is reset every cycle and its detector is m_t XOR m_{t-1}. A
+single-cycle deviation of the raw outcome (m_{t-1} = m_{t+1} != m_t) is a measurement-type error with
 a known direction: 1 -> 0 or 0 -> 1. (It is robust to data-qubit flips, which change a check's
-outcome persistently, not for one round.) Decay during readout gives 1 -> 0 only; dephasing between
+outcome persistently, not for one cycle.) Decay during readout gives 1 -> 0 only; dephasing between
 the Hadamards, or symmetric readout misassignment, gives both equally.
 
-1. Readout direction per event: excess deviation rate by direction in the 300 rounds after onset,
+1. Readout direction per event: excess deviation rate by direction in the 300 cycles after onset,
    against a quiet shot two shots before; 95% interval of the 1->0 / 0->1 excess ratio by binomial
    resampling.
 2. Direction in the hottest checks (core: top 3 per event) vs weakly hit checks (wings), pooled.
-3. Early vs late footprint: the localization fit on the first and second 500 rounds after onset;
-   a footprint that keeps its shape while decaying gives the same centre.
+3. Early vs late footprint: the localization fit on the first and second 500 cycles after onset;
+   a footprint that keeps its shape while decaying gives the same center.
 
 Raw outcomes are streamed from the public archive (nothing stored).
-Run:  .venv/bin/python -m src.seismo.willow_mechanism
+Run:  .venv/bin/python -m src.seismo.willow_mechanism    -> results/willow_mechanism.{txt,json}
 """
 from __future__ import annotations
 
@@ -63,6 +63,7 @@ def deviations(m, r0, r1):
 
 
 def one(e):
+    """All three tests for one event."""
     from .willow_physics import trace3
     d = np.load(os.path.join(ROOT, f"data/willow_scan/{e['block']}.npz"))
     B, t0, base = trace3(e, d["raw"], list(d["raw_idx"]))
@@ -73,7 +74,7 @@ def one(e):
     lo = max(1, min(t, NR - 2))
     ev = deviations(R[shot], lo, lo + WIN)
     q = deviations(R[pk - 2], 1, NR - 1)
-    # early / late centres (detector counts in the three-shot trace)
+    # early / late centers (detector counts in the three-shot trace)
     xy = np.array(json.load(open(os.path.join(ROOT, "results/willow_events.json")))["site_xy"])
     gx, gy = wu.grid(xy)
     D = np.hypot(xy[None, :, 0] - gx[:, None], xy[None, :, 1] - gy[:, None])

@@ -1,20 +1,24 @@
-"""Non-circular forward model: 2D phonon / quasiparticle transport + T1-like errors.
+"""Transport model: impacts that do not follow the locator's own model (paper Sec. IV B, App. B 1).
 
-Physics (continuum, Rothwarf-Taylor-style, on a 2D chip grid with reflecting edges):
+The locator assumes a radial footprint, a step in time and depolarizing noise. To test it on events
+it was not built for, this model generates impacts from phonon and quasiparticle transport on a 2D
+grid of the chip with reflecting edges, and turns them into amplitude-damping-like errors.
 
-  phonons (quasi-static; athermal phonons spread and downconvert on ~us, i.e. <~ one QEC round):
-      D_ph * lap(u) - (gamma_esc + gamma_abs(r)) * u = -E * delta(r - r0)      [Neumann BC]
-      -> a phonon trap (high gamma_abs) ABSORBS flux in transit and shadows the far side;
-         optional anisotropy D_x != D_y mimics crystal phonon focusing.
-  quasiparticles (slow; evolve over QEC rounds after onset t0):
-      dx/dt = D_qp * lap(x) - r_rec * x^2 - s_trap(r) * x,      x(t0) = eta * u
-      -> the x^2 recombination gives non-exponential ~1/(1+t/tau) tails and a flattened core.
-  errors: per round, qubit q suffers Pauli-twirled amplitude damping with p_q(t) = min(0.5, c * x(r_q, t)):
-      PAULI_CHANNEL_1(p/4, p/4, p/2) on every qubit, plus a measurement flip p/2 on ancillas.
+  Phonons spread and down-convert within about one cycle, so they are solved as a steady state
+  (paper Eq. B1):
+      D_ph * lap(u) - (gamma_esc + gamma_abs(r)) * u = -E * delta(r - r0)
+  A phonon trap (large gamma_abs) absorbs phonons in transit and shadows the far side.
+  Setting D_x != D_y mimics phonon focusing along crystal axes.
 
-This is deliberately NOT the parametric family the locator inverts (radial footprint * step in
-time * depolarizing noise * local gain), so localization on these data is a non-circular test.
-Units: chip coordinates (data-qubit spacing = 2), time in QEC rounds.
+  Quasiparticles start from x = eta * u at onset and evolve over cycles (paper Eq. B2):
+      dx/dt = D_qp * lap(x) - r_rec * x^2 - s_trap(r) * x
+  The x^2 recombination term gives slow 1/(1 + t/tau)-like tails and a flattened core.
+
+  Errors (paper Eq. B3): in each cycle qubit q suffers Pauli-twirled amplitude damping with
+  p_q(t) = min(0.5, c * x(r_q, t)), i.e. PAULI_CHANNEL_1(p/4, p/4, p/2), and measure qubits get an
+  extra readout flip with probability p/2.
+
+Units: chip coordinates (neighboring data qubits 2 apart); time in cycles.
 """
 from __future__ import annotations
 
@@ -28,17 +32,18 @@ import stim
 
 @dataclass
 class Substrate:
+    """Square chip [lo, hi]^2 on a grid, with its phonon and quasiparticle parameters."""
     lo: float
     hi: float
-    h: float = 0.5                     # grid spacing (coord units): 4 cells per qubit spacing
-    D_ph: float = 36.0                 # phonon diffusion (coord^2 per phonon lifetime unit)
+    h: float = 0.5                     # grid spacing (chip coordinates): 4 cells per qubit spacing
+    D_ph: float = 36.0                 # phonon diffusion constant
     aniso: float = 1.0                 # D_x / D_y (1 = isotropic)
-    gamma_esc: float = 1.0             # phonon escape/downconversion rate -> footprint ~ sqrt(D/gamma) = 6
-    traps: list = field(default_factory=list)   # [(x_lo, x_hi, gamma_abs, s_trap)] vertical stripes
-    D_qp: float = 0.3                  # quasiparticle diffusion (coord^2 per round)
-    r_rec: float = 2.0                 # recombination coefficient (per round per unit density)
-    s_bulk: float = 0.02               # weak bulk QP trapping (per round)
-    _A: object = None
+    gamma_esc: float = 1.0             # phonon loss rate; footprint length ~ sqrt(D_ph / gamma_esc) = 6
+    traps: list = field(default_factory=list)   # vertical trap stripes: [(x_lo, x_hi, gamma_abs, s_trap)]
+    D_qp: float = 0.3                  # quasiparticle diffusion (per cycle)
+    r_rec: float = 2.0                 # recombination coefficient (per cycle per unit density)
+    s_bulk: float = 0.02               # weak quasiparticle trapping everywhere (per cycle)
+    _A: object = None                  # cached factorization of the phonon operator
 
     def __post_init__(self):
         self.n = int(round((self.hi - self.lo) / self.h)) + 1
@@ -53,6 +58,7 @@ class Substrate:
             self.strap[m] += s
 
     def _lap_matrix(self, Dx, Dy):
+        """Sparse 2D Laplacian with reflecting (zero-flux) edges."""
         n, h = self.n, self.h
         def d1(D):
             main = -2 * np.ones(n); main[0] = main[-1] = -1             # Neumann (reflecting) ends
@@ -61,6 +67,7 @@ class Substrate:
         return sp.kron(d1(Dx), I) + sp.kron(I, d1(Dy))
 
     def phonon_field(self, x0, y0, E=1.0):
+        """Steady-state phonon density u on the grid for a point deposit of energy E at (x0, y0)."""
         if self._A is None:
             Dy = self.D_ph / np.sqrt(self.aniso)
             Dx = self.D_ph * np.sqrt(self.aniso)
@@ -73,7 +80,7 @@ class Substrate:
         return self._A.solve(b).reshape(self.n, self.n)
 
     def qp_evolve(self, x_init, n_rounds, dt=0.1):
-        """Explicit integration of the QP equation; returns x at the start of each round (n_rounds, n, n)."""
+        """Integrate the quasiparticle equation (explicit Euler); density at the start of each cycle, (n_rounds, n, n)."""
         x = x_init.copy()
         out = np.empty((n_rounds,) + x.shape)
         steps = int(round(1 / dt))
@@ -87,18 +94,19 @@ class Substrate:
         return out
 
     def sample_at(self, field2d, pts):
+        """Value of a grid field at the nearest grid point to each (x, y) in pts."""
         i = np.clip(np.round((pts[:, 0] - self.lo) / self.h).astype(int), 0, self.n - 1)
         j = np.clip(np.round((pts[:, 1] - self.lo) / self.h).astype(int), 0, self.n - 1)
         return field2d[i, j]
 
 
 def error_field(sub: Substrate, x0, y0, t0, strength, qubit_xy, n_rounds, eta=1.0, c=1.0):
-    """Per-round, per-qubit error probability p[t, q] for an impact (zero before onset t0).
+    """Error probability p[t, q] of each qubit in each cycle for one impact (zero before onset t0).
 
-    `strength` scales the deposited energy; c converts QP density to error probability per round.
+    `strength` is the peak initial quasiparticle density; c converts density to error probability per cycle.
     """
     u = sub.phonon_field(x0, y0, E=strength)
-    u = u / max(u.max(), 1e-12) * strength          # peak-normalised so `strength` ~ peak initial density
+    u = u / max(u.max(), 1e-12) * strength          # normalize so the peak equals `strength`
     xq = sub.qp_evolve(eta * u, n_rounds - t0)
     p = np.zeros((n_rounds, len(qubit_xy)))
     for r in range(n_rounds - t0):
@@ -107,12 +115,12 @@ def error_field(sub: Substrate, x0, y0, t0, strength, qubit_xy, n_rounds, eta=1.
 
 
 def with_t1_noise(c: stim.Circuit, p_tq: np.ndarray, qubits: list[int], ancillas: set[int]) -> stim.Circuit:
-    """Insert Pauli-twirled amplitude damping after each round's MR, plus extra ancilla readout flips."""
+    """Copy of circuit c with the transport errors: readout flips before, and amplitude damping after, each MR."""
     out = stim.Circuit()
     rnd = 0
     for inst in c:
         if inst.name == "MR" and rnd < len(p_tq):
-            # extra measurement flips on ancillas for this round (before the measurement)
+            # extra readout flips on measure qubits, just before this cycle's measurement
             for q, p in zip(qubits, p_tq[rnd]):
                 if q in ancillas and p > 1e-6:
                     out.append("X_ERROR", [q], p / 2)

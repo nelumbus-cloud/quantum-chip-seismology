@@ -1,15 +1,18 @@
-"""Experiment 5: a chip tiled with an array of surface-code patches (shared substrate).
+"""A tiled chip as a sensor array (paper Sec. IV A, Fig. 2b, App. D 2).
 
-A large fault-tolerant machine runs many logical patches on one chip, and one impact deposits
-energy into the whole substrate, so all patches see the same burst. We locate impacts from the
-joint detection events of all patches and compare with the same locator restricted to the central
-patch (the single-patch setting of exp2/exp3). Chip size is fixed, independent of code distance.
+A large machine runs many patches on one chip, and an impact raises errors in all patches near it.
+Impacts are located from the joint detection events of a 3 x 3 array of distance-7 patches and,
+for comparison, from the central patch alone.
 
-  A. localization of uniformly distributed impacts (inside the array, in gaps, in the margin);
-  B. radioactive-hotspot recovery: a fraction of impacts cluster around a hidden source placed in
-     a GAP between patches (no patch directly underneath).
+  A. localization of impacts uniform over the chip (over patches, in the gaps between them, and
+     in the margin outside the array): detection probability and position error, Fig. 2b;
+  B. a recurring source: 40% of impacts cluster around a hidden source in a gap between patches,
+     and the source is recovered from the located positions by em_source (App. D 2).
 
-Run:  .venv/bin/python -m src.seismo.exp5_array
+Errors are reported in qubit spacings (chip coordinates / 2). Thresholds are the 99th percentile
+of the detection statistic over 200 burst-free chips (1% false alarms).
+
+Run:  .venv/bin/python -m src.seismo.exp5_array    -> results/exp5_array.{txt,json}
 """
 from __future__ import annotations
 
@@ -20,26 +23,27 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from .exp3_tomography import em_source
 from .forward import Impact, base_circuit, detector_coords, with_impact
 from .inverse import StepLocator
 
-D, P0, ROUNDS, TAU, LAM_TRUE, SHAPE = 7, 1e-3, 20, 1e4, 6.0, "power"
-LAMS_FIT = (3.0, 6.0, 12.0)
-NP, GAP, MARGIN = 3, 4.0, 6.0                       # 3x3 patches, gap and chip margin (coord units)
+D, P0, ROUNDS = 7, 1e-3, 20                         # distance, background error rate, cycles per shot
+TAU, LAM_TRUE, SHAPE = 1e4, 6.0, "power"            # true impacts: step in time, footprint 3 qubit spacings
+LAMS_FIT = (3.0, 6.0, 12.0)                         # footprint lengths searched by the locator
+NP, GAP, MARGIN = 3, 4.0, 6.0                       # 3x3 patches, gap and chip margin (chip coordinates)
 SPAN = 2.0 * D                                      # one patch spans [0, 2d]
 PITCH = SPAN + GAP
 OFFS = [(i * PITCH, j * PITCH) for i in range(NP) for j in range(NP)]
 CENTER = (NP * NP) // 2
 LO, HI = -MARGIN, NP * PITCH - GAP + MARGIN         # chip extent
 SRC = np.array([2 * PITCH - GAP / 2, 0.5 * SPAN])  # in the gap between columns 1 and 2, row 0
-F_SRC, SRC_SIG = 0.4, 3.0
-N_A, N_B, N_NULL = 300, 400, 200
-NS = [25, 50, 100, 200, 400]
+F_SRC, SRC_SIG = 0.4, 3.0                           # share of impacts from the source; its spread (1.5 spacings)
+N_A, N_B, N_NULL = 300, 400, 200                    # impacts in part A, in part B; burst-free chips
+NS = [25, 50, 100, 200, 400]                        # numbers of events used to find the source
 _g = {}
 
 
 def prep():
+    """Patch circuit, backgrounds, and locators for the whole chip and the central patch (once per process)."""
     if not _g:
         c0 = base_circuit(D, ROUNDS, P0)
         dc = detector_coords(c0)
@@ -52,6 +56,33 @@ def prep():
     return _g
 
 
+def em_source(pts, lo, hi, iters=200):
+    """Fit a recurring source to located positions (paper App. D 2).
+
+    Model: a mixture of a uniform background over the square [lo, hi]^2 and one isotropic
+    Gaussian hotspot. Fitted by expectation-maximization, starting from the densest cell of an
+    8 x 8 histogram with sigma = 4 and weight 0.3. Returns (mu, sigma, weight).
+    """
+    pts = pts[np.all(np.isfinite(pts), axis=1)]
+    if len(pts) < 3:
+        return np.array([np.nan, np.nan]), np.nan, np.nan
+    area = (hi - lo) ** 2
+    H, xe, ye = np.histogram2d(pts[:, 0], pts[:, 1], bins=8, range=[[lo, hi], [lo, hi]])
+    i, j = np.unravel_index(np.argmax(H), H.shape)
+    mu, sig, pi = np.array([(xe[i] + xe[i + 1]) / 2, (ye[j] + ye[j + 1]) / 2]), 4.0, 0.3
+    for _ in range(iters):
+        # E-step: responsibility of the hotspot for each point.
+        gauss = np.exp(-np.sum((pts - mu) ** 2, axis=1) / (2 * sig**2)) / (2 * np.pi * sig**2)
+        rr = pi * gauss / (pi * gauss + (1 - pi) / area)
+        if rr.sum() < 1e-6:
+            break
+        # M-step: weighted mean, width (floored at 0.5 coordinate units) and weight.
+        mu = (rr[:, None] * pts).sum(0) / rr.sum()
+        sig = max(0.5, np.sqrt((rr * np.sum((pts - mu) ** 2, axis=1)).sum() / (2 * rr.sum())))
+        pi = rr.mean()
+    return mu, float(sig), float(pi)
+
+
 def region(x, y):
     """'patch' if over a patch, 'gap' if between patches inside the array, else 'margin'."""
     inside = 0 <= x <= NP * PITCH - GAP and 0 <= y <= NP * PITCH - GAP
@@ -62,6 +93,7 @@ def region(x, y):
 
 
 def sample_chip(imp, seed):
+    """Joint detection events of all patches for one shot."""
     g = prep()
     evs = []
     for k, (ox, oy) in enumerate(OFFS):
@@ -71,12 +103,14 @@ def sample_chip(imp, seed):
 
 
 def draw(rng, source: bool):
+    """Random impact, from the source or uniform over the chip; amplitude log-uniform in [0.03, 0.3]."""
     xy = SRC + rng.normal(0, SRC_SIG, 2) if source else rng.uniform(LO, HI, 2)
     amp = float(np.exp(rng.uniform(np.log(0.03), np.log(0.3))))
     return Impact(float(xy[0]), float(xy[1]), int(rng.integers(2, ROUNDS - 4)), amp, LAM_TRUE, TAU, SHAPE)
 
 
 def job(args):
+    """One shot of kind 'null' (no impact), 'A' (uniform impact) or 'B' (source study), fitted twice."""
     kind, i = args
     g = prep()
     rng = np.random.default_rng({"null": 1, "A": 2, "B": 3}[kind] * 1_000_000 + i)

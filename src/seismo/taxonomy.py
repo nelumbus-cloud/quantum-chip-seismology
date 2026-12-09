@@ -1,28 +1,33 @@
-"""One event taxonomy for all datasets, from syndromes alone.
+"""Event classifier for the distance-29 repetition chain (paper Sec. III E, App. A 6, Table II).
+
+The surface-code patches use the classifier in real_willow105_events.py. Both follow the same
+idea; this one works on a chain, where each data qubit is shared by two neighboring checks.
 
 Classes:
-  extended       a correlated event spread over several checks with a spatial profile (impact-like)
-  chip-wide      nearly every check elevated (an extent label; physically a footprint wider than the code)
-  unresolved     no check individually elevated (too weak to classify)
-  measure-qubit  one check elevated, errors time-like (the same check flips in consecutive rounds)
-  data-qubit     the checks sharing one data qubit elevated together, errors space-like (co-firing)
+  extended     a correlated event spread over several checks (impact-like)
+  chip-wide    nearly every check elevated (an extent label: a footprint wider than the chain)
+  measure      a fault of one measure qubit: its check flips in consecutive cycles (time-like)
+  data         a fault of one data qubit: the two checks sharing it fire together (space-like)
+  unresolved   no check individually elevated (too weak to classify)
 
-Features of an event window W (rounds x checks, after onset) against background windows:
-  excess per check e_j = mean W_j - b_j and its z-score; elevated = z > Z_EL and e_j > E_MIN;
-  concentration = share of the excess on clearly raised checks (z > 2) carried by the hottest check
-  plus its hottest data-qubit partner (a check that shares a data qubit with it);
-  at the hottest check h, after per-check detrending (31-round moving average):
-  d_time = change of lag-1 self covariance, d_space = change of covariance with that partner.
-Rules (fixed before looking at real events; validated on simulation by `validate`):
-  frac elevated >= CHIP_WIDE                    -> chip-wide
-  concentration >= CONC, or at most the hottest check and its data-qubit partner elevated
-                                                -> single-qubit: measure if d_time > d_space else data
-  otherwise                                     -> extended
+Features of an event window W (cycles x checks, after onset), compared with quiet windows:
+  excess e_j = mean of W_j minus the check's quiet rate b_j, and z_j = e_j / sd_j, where sd_j is the
+  spread of the same statistic over quiet windows (an empirical null). A check is elevated when
+  z_j > Z_EL and e_j > E_MIN.
+  concentration = share of the clear excess (checks with z > 2) carried by the hottest check h and
+  its hottest neighbor p (the check sharing a data qubit with h).
+  d_time  = excess lag-1 self-covariance of h (raised by measurement errors);
+  d_space = excess same-cycle covariance of h with p (raised by data-qubit errors).
+  Both covariances are taken after removing a 31-cycle moving average from each check.
 
-`classify` is generic: it takes the data-qubit adjacency (pairs of checks sharing a data qubit),
-so the same function applies to repetition chains and surface-code patches.
+Rules (fixed before looking at real events, validated on simulation by `validate`):
+  share elevated >= CHIP_WIDE                          -> chip-wide
+  concentration >= CONC, or only h (and p) elevated    -> measure if d_time > d_space, else data
+  otherwise                                            -> extended
 
-Run:  .venv/bin/python -m src.seismo.taxonomy            (validation on the Willow chain + all d=29 events)
+Run:  .venv/bin/python -m src.seismo.taxonomy     -> results/taxonomy_willow_d29.{txt,json}
+      Part A validates on simulated chain events; part B classifies the real d=29 events
+      (needs data/willow_scan from willow_scan.py and results/willow_events.json).
 """
 from __future__ import annotations
 
@@ -34,20 +39,31 @@ import numpy as np
 from scipy.ndimage import uniform_filter1d
 
 ROOT = os.path.join(os.path.dirname(__file__), "../..")
-Z_EL, E_MIN, CHIP_WIDE, CONC, WIN = 4.0, 0.01, 0.9, 0.6, 300
+Z_EL = 4.0        # elevated: z above this ...
+E_MIN = 0.01      # ... and excess above this (per cycle)
+CHIP_WIDE = 0.9   # share of elevated checks for the chip-wide label
+CONC = 0.6        # concentration above which an event is single-qubit
+WIN = 300         # event window (cycles after onset)
 
 
 def _detr(B):
+    """Subtract a 31-cycle moving average from each check (removes slow drifts)."""
     B = B.astype(float)
     return B - uniform_filter1d(B, 31, axis=0, mode="nearest")
 
 
 def classify(W, bg, pairs, sd=None, b=None):
-    """W: event window (rounds x checks); bg: list of background windows (same layout);
-    pairs: list of (i, j) checks sharing a data qubit; sd: EMPIRICAL standard deviation of each
-    check's window-mean rate over quiet windows of the same length (binomial SDs are far too small
-    on real data, where rounds are correlated and rates drift); b: background rate per check
-    (default: from bg). Returns (class, features)."""
+    """Classify one event.
+
+    W:     event window, cycles x checks (0/1 detection events)
+    bg:    list of quiet windows with the same layout (for the covariance baselines)
+    pairs: (i, j) pairs of checks that share a data qubit
+    sd:    empirical SD of each check's window-mean rate over quiet windows of the same length;
+           a binomial SD is several times too small on hardware, where cycles are correlated and
+           rates drift (binomial is used only if sd is None)
+    b:     quiet rate of each check (default: from bg)
+    Returns (class, features).
+    """
     W = np.asarray(W, float)
     if b is None:
         b = np.mean([x.mean(0) for x in bg], 0)
@@ -65,6 +81,7 @@ def classify(W, bg, pairs, sd=None, b=None):
     conc = (e[h] + (e[p] if (p != h and sig[p]) else 0)) / max(pos, 1e-9)
 
     def cov(X, i, j, lag):
+        """Covariance of check i with check j `lag` cycles later, after detrending."""
         r = _detr(X)
         return float((r[:len(r) - lag, i] * r[lag:, j]).mean())
 
@@ -83,8 +100,9 @@ def classify(W, bg, pairs, sd=None, b=None):
     return c, f
 
 
-# ---------------------------------------------------------------- validation on the Willow chain
+# Validation on simulated events on the Willow chain (paper Table II, chain row)
 def _sim(args):
+    """One simulated chain shot with an impact, a measure-qubit fault or a data-qubit fault."""
     from .willow_deltaf import MQ, DQ, NS, ROUNDS, T0, circuit, event_probs
     kind, i = args
     rng = np.random.default_rng(10_000 * ["extended", "measure", "data"].index(kind) + i)
@@ -101,6 +119,7 @@ def _sim(args):
 
 
 def validate(n=60):
+    """Classify n simulated events of each kind; returns {true class: {assigned class: count}}."""
     from .willow_deltaf import NS, T0, circuit, ROUNDS, DQ
     z = np.zeros((ROUNDS, NS)), np.zeros((ROUNDS, len(DQ)))
     null = circuit(*z).compile_detector_sampler(seed=7).sample(60).reshape(60, ROUNDS, NS)
@@ -120,6 +139,7 @@ def validate(n=60):
 
 
 def willow_d29():
+    """Classify every real d=29 event whose raw shots were kept by willow_scan."""
     from .willow_physics import bits, trace3
     ev = json.load(open(os.path.join(ROOT, "results/willow_events.json")))["events"]
     pairs = [(j, j + 1) for j in range(27)]
@@ -135,8 +155,8 @@ def willow_d29():
             continue
         B3, t0, _ = trace3(e, raw, idx)
         bg = [bits(raw[idx.index(s)]) for s in (pk - 3, pk - 2)]
-        # empirical null from per-shot counts of quiet shots of the same block (+-2000 shots), scaled
-        # from a 1,002-round shot to the WIN-round window
+        # Empirical null: spread of the per-shot rate over quiet shots within +-2000 shots of the
+        # event (other events masked), scaled from a 1002-cycle shot to the WIN-cycle window.
         site = d["site"].astype(float) / 1002
         lo, hi = max(0, pk - 2000), min(len(site), pk + 2000)
         quiet = np.ones(hi - lo, bool)
