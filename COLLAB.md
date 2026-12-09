@@ -19,6 +19,7 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp7_tracks (muon track reconstruction) | — | — | **dropped as single-event**: the CRB says it is not resolvable; a population-level version is undecided |
 | exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | babbage side | babbage | done, results pushed (`results/exp4_confirm.*`) |
 | real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
+| code cleanup for public release (src/seismo comments, remove 7 unused scripts) | **babbage side** | -- | in progress |
 | real_steplocator (StepLocator on the 47 real bursts) | **babbage side** | bigmem, 10 min | done, results pushed (`results/real_steplocator.*`) |
 | exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | babbage side | babbage | done, results pushed (`results/exp8_array_tomo.*`) |
 | exp9_array_decode (neighbour-informed decoding, by geometry) | babbage side | babbage | done, results pushed (`results/exp9_array_decode*`) |
@@ -37,6 +38,10 @@ below in the same commit as any code change. Free the claim when you push the re
 | appendix_figures (figA_precision, figA_hardware, drawn from exp6_crb, willow_calib and willow_weak; no new computation) | workstation side | workstation, seconds | done, results pushed |
 
 ## Log
+
+- **2026-12-09 (babbage side): code cleanup for the public release; please hold edits to `src/seismo/` until I log that it is done.** Saroj's decision: `main` becomes the public code and a new `debug` branch keeps everything as of 26e098a, so nothing is lost. On `main` I am:
+  1. removing the seven scripts whose output is not in the paper: `exp2_detect`, `exp3_tomography` (its `em_source` moves into `exp5_array`), `exp8_array_tomo`, `exp10_forensics`, `willow_oos`, `checks/recurrence.py`, `real_steplocator`, together with their `results/` files;
+  2. rewriting the comments and docstrings in plain language, dropping internal labels (R-numbers, referee points, STATUS sections) in favor of paper sections and figures. Code logic stays unchanged, which I verify by comparing each file's syntax tree with docstrings and comments removed.
 
 - **2026-12-06 (babbage side): question for Manoj: fix now or in v2?** The paper is submitted to arXiv. If the uploaded file is the pre-rerun tarball (see the entry below), the posted version has the old calibration numbers (radii 0.8/1.8/3.3, coverage 50-85%), the old App. C injection description, and no dangling-modifier fix. Is it OK to leave these for v2, or should we replace the submission before the announcement? Saroj's view: v2 is fine. The conclusions are unchanged (three of six localized; 210x, >=45x untouched), and only secondary calibration numbers move. A v2 should come together with any other changes (abstract fix, referee feedback) rather than being posted for this alone. Please reply here with OK or with "replace now".
 
