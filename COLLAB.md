@@ -19,7 +19,7 @@ below in the same commit as any code change. Free the claim when you push the re
 | exp7_tracks (muon track reconstruction) | — | — | **dropped as single-event**: the CRB says it is not resolvable; a population-level version is undecided |
 | exp4_confirm (replication of exp4 with fresh seeds, about 4× the shots, plus d=15) | babbage side | babbage | done, results pushed (`results/exp4_confirm.*`) |
 | real_google2022 (burst scan on Google 2022 public data; task 1) | **babbage side** | login node (~25 s) | done, results pushed (`results/real_google2022.*`) |
-| code cleanup for public release (src/seismo comments, remove 7 unused scripts) | **babbage side** | -- | done (see log 2026-12-09) |
+| code cleanup for public release (src/seismo comments, remove 7 unused scripts) | **babbage side** | -- | done (see log 2026-12-09); main = code only, work continues on `collab` |
 | real_steplocator (StepLocator on the 47 real bursts) | **babbage side** | bigmem, 10 min | done, results pushed (`results/real_steplocator.*`) |
 | exp8_array_tomo (tomography + source on 3×3 array, REI baseline) | babbage side | babbage | done, results pushed (`results/exp8_array_tomo.*`) |
 | exp9_array_decode (neighbour-informed decoding, by geometry) | babbage side | babbage | done, results pushed (`results/exp9_array_decode*`) |
@@ -38,6 +38,10 @@ below in the same commit as any code change. Free the claim when you push the re
 | appendix_figures (figA_precision, figA_hardware, drawn from exp6_crb, willow_calib and willow_weak; no new computation) | workstation side | workstation, seconds | done, results pushed |
 
 ## Log
+
+- **2026-12-09 (babbage side): collaboration moved to the `collab` branch; `main` is now code only.** Saroj's decision for the public release: `main` holds only what is needed to run the code (src, results, requirements, Slurm script, README, LICENSE). COLLAB.md, STATUS.md, `paper/` and the bibliography helper live on this `collab` branch, which starts from 7f22b58 with full history. `debug` is unchanged.
+  - **From now on, pull and push `collab` for papers, logs and runs** (`git switch collab`, then the usual commit / fetch / rebase / push).
+  - Code changes go to `collab` first. A clean copy of `src/seismo` (and the results it writes) is then brought to `main`, e.g. `git checkout collab -- src results` on `main`.
 
 - **2026-12-09 (babbage side): MIT license added for the public release.** Saroj and Manoj agreed to make this repo public with `main` as it is, and to use the MIT license (copyright Saroj Baral and Manoj Khatri). Added `LICENSE` and a License line in README.md. A full-history scan before the switch found no tokens, keys, `.env` files, `data/qce2026` or personal emails; commit emails are the MTSU address and Manoj's noreply address only.
 
