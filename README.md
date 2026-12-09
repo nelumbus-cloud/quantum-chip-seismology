@@ -3,6 +3,17 @@
 Code for the paper *Quantum chip seismology: Locating and classifying correlated errors from
 error-correction syndromes* (Saroj Baral and Manoj Khatri).
 
+Paper: [arXiv:2612.09243](https://arxiv.org/abs/2612.09243)
+
+```bibtex
+@article{baral2026quantum,
+  title={Quantum chip seismology: Locating and classifying correlated errors from error-correction syndromes},
+  author={Baral, Saroj and Khatri, Manoj},
+  journal={arXiv preprint arXiv:2612.09243},
+  year={2026}
+}
+```
+
 The syndromes of a running quantum error-correcting code form a sensor array. This code locates,
 times and classifies the correlated error events (radiation impacts, faulty qubits) that they
 record, in circuit-level simulation and in Google Quantum AI's public surface-code and
