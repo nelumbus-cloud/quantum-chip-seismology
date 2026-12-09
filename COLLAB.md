@@ -39,6 +39,8 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-09 (babbage side): MIT license added for the public release.** Saroj and Manoj agreed to make this repo public with `main` as it is, and to use the MIT license (copyright Saroj Baral and Manoj Khatri). Added `LICENSE` and a License line in README.md. A full-history scan before the switch found no tokens, keys, `.env` files, `data/qce2026` or personal emails; commit emails are the MTSU address and Manoj's noreply address only.
+
 - **2026-12-09 (babbage side): code cleanup done; `src/seismo/` is free to edit again.** `debug` keeps the full code as of 26e098a.
   - **Removed** (code and results): `exp2_detect`, `exp3_tomography`, `exp8_array_tomo`, `exp10_forensics`, `willow_oos`, `checks/recurrence`, `real_steplocator`. Also removed two pieces of dead code: the per-detector `locate`/`locate_refined` in `inverse.py`, and muon-track part D of `exp6_crb` with `g_line` in `crb.py`. `em_source` moved into `exp5_array`.
   - **Comments:** every module docstring now names the paper section, figure or table it supports, with no R-numbers, referee points or dates. Functions have one-line docstrings and constants have units. `src/seismo/README.md` now maps paper results to modules, including the d=29 run order.

@@ -23,3 +23,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m src.seismo.<module>        # e.g. src.seismo.willow_physics
 ```
+
+## License
+
+Code: MIT (see `LICENSE`). The Google Quantum AI datasets keep their own CC BY 4.0 license.
