@@ -1,5 +1,6 @@
-numpy
-stim
-pymatching
-scipy
-matplotlib
+# Versions used for the paper's results (Python 3.10).
+numpy==2.2.6
+scipy==1.15.3
+stim==1.16.0
+pymatching==2.4.0
+matplotlib==3.10.9

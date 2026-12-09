@@ -1,27 +1,16 @@
 __pycache__/
 *.py[cod]
 .venv/
-venv/
-.ipynb_checkpoints/
-.env
-.DS_Store
-*.log
-
-# Conference proceedings (copyrighted, not for redistribution)
-data/qce2026/
 .venv-seismo/
 logs/
+*.log
+.DS_Store
 
-# Public datasets (download from Zenodo, see COLLAB.md)
+# Public datasets, downloaded from Zenodo (see each script's docstring)
 data/google_*/
-
-# LaTeX build products
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/*.pdf
 data/willow_scan/
-paper/mainNotes.bib
-paper/*.blg
-paper/*.out
+
+# Not part of the code release
+paper/
 arxiv_build/
+fed/
