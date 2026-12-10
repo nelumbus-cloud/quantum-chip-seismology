@@ -15,7 +15,7 @@ classifier:
      in both halves of most runs that contain it. Also counts the patches in which each qubit
      recurs.
 
-Run:  .venv-seismo/bin/python -m src.seismo.real_willow105_faults      (~1 min on 32 cores)
+Run:  .venv/bin/python -m src.seismo.real_willow105_faults      (~1 min on 32 cores)
 Out:  results/real_willow105_faults.{txt,json}
 """
 from __future__ import annotations
@@ -23,14 +23,13 @@ from __future__ import annotations
 import glob
 import json
 import os
-import zlib
 from collections import Counter
 from multiprocessing import Pool
 
 import numpy as np
 from scipy.stats import binomtest
 
-from .real_google2022 import ROOT
+from .real_google2022 import ROOT, path_seed
 from .real_willow105 import DATA
 from .real_willow105_events import scan_z, setup
 
@@ -59,7 +58,7 @@ def run_one(d):
     full = per_check.sum(1)
     masked = sorted({j for k, q in FAULTS for j in signature_checks(sites, k, q)})
     keep = np.setdiff1d(np.arange(len(sites)), masked)
-    rng = np.random.default_rng(zlib.crc32(d.encode()))
+    rng = np.random.default_rng(path_seed(d))
     ctrl = rng.choice(keep, min(len(masked), max(0, len(keep) - 1)), replace=False) if len(masked) else np.array([], int)
     peaks_full, _ = scan_z(full, Z)
     peaks_mask, _ = scan_z(per_check[:, keep].sum(1), Z) if len(keep) else ([], None)

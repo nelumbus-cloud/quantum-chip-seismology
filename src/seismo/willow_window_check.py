@@ -22,7 +22,7 @@ Willow d = 5 and 7 runs at T = 50, 130, 250 for three burst lengths:
 The corrected bound uses effective exposures C * efficiency, with the Willow efficiency weighted by
 the d >= 5 cycles at each T (each run mapped to the nearest tested T).
 
-Run:  srun -p <partition> -c 32 --mem=60G .venv-seismo/bin/python -m src.seismo.willow_window_check
+Run:  srun -p <partition> -c 32 --mem=60G .venv/bin/python -m src.seismo.willow_window_check
 Out:  results/willow_window_check.{txt,json}
 """
 from __future__ import annotations

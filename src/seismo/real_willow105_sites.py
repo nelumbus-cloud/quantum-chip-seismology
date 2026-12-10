@@ -24,7 +24,7 @@ touches the measure qubits at distance 1.
 
 `cov` is reused by real_willow105_events.py.
 
-Run:  .venv-seismo/bin/python -m src.seismo.real_willow105_sites    (needs results/real_willow105.json)
+Run:  .venv/bin/python -m src.seismo.real_willow105_sites    (needs results/real_willow105.json)
 Out:  results/real_willow105_sites.{txt,json}
 """
 from __future__ import annotations

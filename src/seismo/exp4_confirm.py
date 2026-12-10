@@ -9,7 +9,7 @@ analysis fixed before the run:
   secondary  d = 7 and 15, the same test; per-bin rates; relative reduction of the logical error
              rate with a paired-bootstrap 95% interval; share of the baseline-to-oracle gap closed.
 
-Run:  .venv-seismo/bin/python -m src.seismo.exp4_confirm    -> results/exp4_confirm.{txt,json}
+Run:  .venv/bin/python -m src.seismo.exp4_confirm    -> results/exp4_confirm.{txt,json}
       Heavy (about a day of CPU time); scripts/run_seismo.slurm runs it on a cluster node.
       CONFIRM_SCALE=0.01 scales all shot counts down for a quick test.
 """

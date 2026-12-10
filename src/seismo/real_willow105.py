@@ -17,7 +17,7 @@ The 2022 surface-code runs go through the same code for comparison.
 
 DATA, WIN and load_dir are reused by real_willow105_events.py and the scripts built on it.
 
-Run:  .venv-seismo/bin/python -m src.seismo.real_willow105      (minutes on 32 cores)
+Run:  .venv/bin/python -m src.seismo.real_willow105      (minutes on 32 cores)
 Out:  results/real_willow105.{txt,json,png}
 """
 from __future__ import annotations
@@ -26,13 +26,12 @@ import glob
 import json
 import os
 import time
-import zlib
 from multiprocessing import Pool
 
 import numpy as np
 import stim
 
-from .real_google2022 import DATA as DATA22, ROOT, SEP, Z_BURST, K_ROLL, scan
+from .real_google2022 import DATA as DATA22, ROOT, SEP, Z_BURST, K_ROLL, path_seed, scan
 
 DATA = os.path.join(ROOT, "data/google_willow105/google_105Q_surface_code_d3_d5_d7")
 WIN = 200           # shots after onset for the burst footprint
@@ -77,7 +76,7 @@ def footprint(c, det, cnt, peak):
 
 def analyze(d):
     """Autocorrelation, bursts (real and shuffled order) and burst footprints of one run."""
-    rng = np.random.default_rng(zlib.crc32(d.encode()))
+    rng = np.random.default_rng(path_seed(d))
     c, det = load_dir(d)
     cnt = det.sum(1).astype(float)
     sh = rng.permutation(cnt)

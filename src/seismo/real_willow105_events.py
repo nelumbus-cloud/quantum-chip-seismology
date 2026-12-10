@@ -25,8 +25,8 @@ A shuffled-order control runs the same scan on a permuted count series (no event
 The positive control (`control`) injects impacts, data-qubit faults and measurement faults into
 quiet shots of real runs and classifies them (paper Table II, patch rows).
 
-Run:  .venv-seismo/bin/python -m src.seismo.real_willow105_events            (~1 min on 32 cores)
-      .venv-seismo/bin/python -m src.seismo.real_willow105_events control    (injection control, ~20 min)
+Run:  .venv/bin/python -m src.seismo.real_willow105_events            (~1 min on 32 cores)
+      .venv/bin/python -m src.seismo.real_willow105_events control    (injection control, ~20 min)
       add the argument 2022 for the 2022 Sycamore data (results/real_2022_events*)
 Out:  results/real_willow105_events.{txt,json}, results/real_willow105_events_control.{txt,json}
 """
@@ -36,13 +36,12 @@ import glob
 import json
 import os
 import re
-import zlib
 from collections import Counter
 from multiprocessing import Pool
 
 import numpy as np
 
-from .real_google2022 import DATA as DATA22, K_ROLL, ROOT, SEP
+from .real_google2022 import DATA as DATA22, K_ROLL, ROOT, SEP, path_seed
 from .real_willow105 import DATA, WIN, load_dir
 from .real_willow105_sites import cov
 
@@ -196,7 +195,7 @@ def analyze(d):
                     n_shots=len(cnt), mean_cnt=float(cnt.mean()), events=[], shuf={str(z): 0 for z in Z_LEVELS})
     det3 = det[:, sel]
     base = float(np.median(cnt))
-    rng = np.random.default_rng(zlib.crc32(d.encode()))
+    rng = np.random.default_rng(path_seed(d))
     out = dict(run=run, distance=meta["distance"], rounds=meta["rounds"], basis=meta["basis"], n_shots=len(cnt),
                mean_cnt=float(cnt.mean()), events=[], shuf={})
     peaks_lo, _ = scan_z(cnt, min(Z_LEVELS))

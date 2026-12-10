@@ -13,7 +13,7 @@ All three are scored on the events the joint locator detects (its 1% false-alarm
 exp5_array). Each baseline's own detection rate (largest site excess above the 99th percentile
 over burst-free chips) is also reported.
 
-Run:  .venv-seismo/bin/python -m src.seismo.exp5_baseline     (~10 min on 32 cores; needs results/exp5_array.json)
+Run:  .venv/bin/python -m src.seismo.exp5_baseline     (~10 min on 32 cores; needs results/exp5_array.json)
 Out:  results/exp5_baseline.{txt,json}
 """
 from __future__ import annotations
