@@ -1,15 +1,15 @@
-3x3 d=7 chip, PDE transport + T1 noise; parametric locator unchanged; threshold 20.9 (FAR 1%)
+3x3 d=7 chip, PDE transport + T1 noise; parametric locator unchanged; threshold 20.4 (FAR 1%)
 variant  region    n  P(det)  MLE med  MLE p90  REI med  onset |dt|<=2
-   iso   patch  105    0.44     1.15     3.40     6.13           0.85
-   iso     gap   48    0.33     1.40     2.45     4.73           0.75
-   iso  margin   87    0.18     2.37    17.15    11.24           0.69
-   iso     all  240    0.33     1.33     4.55     6.39           0.79
-  trap   patch  112    0.47     1.16     3.06     7.36           0.81
-  trap     gap   47    0.30     1.52     2.88     5.90           0.93
-  trap  margin   81    0.12     1.28     2.83    11.12           0.60
-  trap     all  240    0.32     1.35     3.05     7.40           0.81
- aniso   patch  112    0.51     1.25     3.21     6.28           0.81
- aniso     gap   36    0.56     1.20     2.68     5.47           0.75
- aniso  margin   92    0.15     1.98     2.91    10.89           0.71
- aniso     all  240    0.38     1.26     2.94     7.14           0.78
-total 3643s
+   iso   patch  122    0.55     1.15     1.92     7.54           0.85
+   iso     gap   46    0.48     1.61     3.39     4.53           0.77
+   iso  margin   72    0.18     3.06     6.87    11.25           0.77
+   iso     all  240    0.42     1.32     3.16     7.70           0.82
+  trap   patch  106    0.46     1.11     1.91     6.97           0.80
+  trap     gap   45    0.31     1.64     3.68     6.08           1.00
+  trap  margin   89    0.25     2.34     5.79    12.03           0.77
+  trap     all  240    0.35     1.42     3.93     7.76           0.82
+ aniso   patch  115    0.58     1.30     3.74     6.65           0.82
+ aniso     gap   46    0.37     1.26     4.02     3.60           0.35
+ aniso  margin   79    0.24     2.79     5.62    12.91           0.74
+ aniso     all  240    0.43     1.40     4.72     6.84           0.73
+total 2132s
