@@ -6,7 +6,7 @@ Class counts are in the paper's Table III.
 
 Inputs: results/real_2022_events.json, results/real_willow105_events.json,
         data/google_willow105/*/metadata.json (chip layout).
-Run:  .venv-seismo/bin/python -m src.seismo.fig_taxonomy
+Run:  .venv/bin/python -m src.seismo.fig_taxonomy
 Out:  results/fig5_taxonomy.{pdf,png}   (file name kept from an earlier figure order; it is Fig. 4)
 """
 from __future__ import annotations

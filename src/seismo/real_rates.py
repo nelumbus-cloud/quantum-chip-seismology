@@ -19,7 +19,7 @@
 Intervals: exact Poisson 95% limits from the chi-square distribution.
 
 Inputs: results/real_2022_events.json, results/real_willow105_events.json, the run directories.
-Run:  .venv-seismo/bin/python -m src.seismo.real_rates          (~1 min)
+Run:  .venv/bin/python -m src.seismo.real_rates          (~1 min)
 Out:  results/real_rates.{txt,json}
 """
 from __future__ import annotations

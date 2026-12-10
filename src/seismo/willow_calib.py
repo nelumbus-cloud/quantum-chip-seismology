@@ -191,7 +191,7 @@ def main():
     with Pool(min(24, os.cpu_count())) as pool:
         res = pool.map(inject, jobs, chunksize=4)
     L = [f"A. Coverage of quasi-likelihood position regions: {N_INJ} injections per variant onto real quiet "
-         f"Willow d=29 shots (measurement-type errors, 2 detection events each; excess {EXCESS[0]}-{EXCESS[1]} "
+         f"Willow d=29 shots (measurement-type errors simulated cycle by cycle; excess {EXCESS[0]}-{EXCESS[1]} "
          f"per shot; lambda {LAM_TRUE}). Fit model unchanged (power-law, uniform response).",
          f"  {'variant':>8} {'cov68':>6} {'cov95':>6} {'raw68':>6} {'med err':>8} {'p90 err':>8} {'med r68':>8} {'med phi':>8}"]
     for v in VARIANTS:

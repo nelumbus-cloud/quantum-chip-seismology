@@ -17,7 +17,7 @@ earlier, simpler characterization:
      with shot-bootstrap intervals;
   B. all surface-code runs (d = 3 and 5, 50k shots each): the same scan.
 
-Run:  .venv-seismo/bin/python -m src.seismo.real_google2022
+Run:  .venv/bin/python -m src.seismo.real_google2022
 Out:  results/real_google2022.{txt,json,png}
 """
 from __future__ import annotations
@@ -25,6 +25,7 @@ from __future__ import annotations
 import glob
 import json
 import os
+import zlib
 
 import numpy as np
 import stim
@@ -32,6 +33,14 @@ from scipy.optimize import curve_fit, least_squares
 
 ROOT = os.path.join(os.path.dirname(__file__), "../..")
 DATA = os.path.join(ROOT, "data/google_qec3v5")
+# Root path as it was on the machine that produced the paper's results. Seeds built from it make
+# the random null windows, and so every count, identical wherever the repository is cloned.
+SEED_ROOT = "/home/sb2ek/quantum_research/src/seismo/../.."
+
+
+def path_seed(d):
+    """Random seed for a run directory d (under ROOT) that does not depend on the clone location."""
+    return zlib.crc32(os.path.join(SEED_ROOT, os.path.relpath(d, ROOT)).encode())
 REP = "repetition_code_bZ_d25_r50_center_5_5"
 K_ROLL = 100           # rolling window (shots) for the burst scan
 Z_BURST = 8.0          # robust z threshold on the rolling count for calling a burst

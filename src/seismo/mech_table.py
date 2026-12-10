@@ -25,7 +25,7 @@ Signatures, from the detection events of the bulk rounds (normalized by the hott
 Phase wrapping (re-brightening as a coherent shift grows) is not a Pauli effect; that column is
 from the physics of each mechanism (coherent phase: sin^2 dependence; stochastic: monotone).
 
-Run:  .venv-seismo/bin/python -m src.seismo.mech_table      (~2 min on 32 cores)
+Run:  .venv/bin/python -m src.seismo.mech_table      (~2 min on 32 cores)
 Out:  results/mech_table.{txt,json}
 """
 from __future__ import annotations
