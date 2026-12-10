@@ -3,15 +3,15 @@
 \label{sec:method}
 \label{sec:methods}
 
-The method works in three stages, as seismology does when it triggers on a signal~\cite{allen1978}, discriminates
-the kind of event and inverts for the epicenter. A scan first flags candidate events. On a running chip it
-is the likelihood ratio of Sec.~\ref{sec:step}, evaluated shot by shot. On the public archives, with
-up to $2\times10^7$ shots, it is a robust $z$-score of the detection-event count per shot, which is far
-cheaper (Appendix~\ref{sec:real}). A classifier then labels each candidate as an impact or a fault of
-one qubit (Sec.~\ref{sec:classify}). A locator finally inverts each impact for its position, onset,
-strength and footprint. The locator rests on a forward model, which says how an event raises the
-error rates of the qubits around it, and on a likelihood, which turns those error rates into
-probabilities for the detection events of one shot.
+The method works in three stages, mirroring seismology~\cite{allen1978}: triggering on a signal,
+discriminating the event type, and inverting for the epicenter. A scan first flags candidate events.
+On a running chip it is the likelihood ratio of Sec.~\ref{sec:step}, evaluated shot by shot. On the
+public archives, with up to $2\times10^7$ shots, it is a robust $z$-score of the detection-event
+count per shot, which is far cheaper (Appendix~\ref{sec:real}). A classifier then labels each
+candidate as an impact or a fault of one qubit (Sec.~\ref{sec:classify}). A locator finally inverts
+each impact for its position, onset, strength and footprint. The locator rests on a forward model,
+which specifies how an event raises the error rates of the qubits around it, and on a likelihood,
+which maps those error rates into probabilities for the detection events of one shot.
 
 \subsection{Forward model}
 \label{sec:forward}
@@ -33,8 +33,9 @@ a footprint of length $\lambda$. Two footprint families cover the expected shape
   F_{\rm pow}(r;\lambda) = \frac{1}{1+(r/\lambda)^2}.
   \label{eq:footprint}
 \end{equation}
-The exponential is the phenomenological profile of earlier burst studies. The power law has the
-$r^{-2}$ tail of ballistic phonon flux that spreads in two dimensions. Neither is a transport law.
+The exponential follows the phenomenological profile of earlier burst studies, whereas the power law
+captures the $r^{-2}$ tail of ballistic phonon flux spreading in two dimensions. Neither is a
+transport law.
 Both are smooth single-scale surrogates, and Sec.~\ref{sec:robust} tests the estimator on events
 from transport and frequency-shift models that follow neither. The susceptibility $\chi\ge0$ is a
 local gain. Phonon traps have $\chi<1$, defective regions have $\chi>1$, and $\chi\equiv1$ by
@@ -174,7 +175,7 @@ statistic over quiet windows of the same data. A binomial $\sigma_j$ is several 
 hardware, because cycles are correlated and rates drift. A check is \emph{elevated} when $z_j>4$.
 
 At the hottest check $h$, the check with the largest excess (on patches, the largest $z_j$), two
-features name the culprit. The time-like feature
+features identify the faulty qubit. The time-like feature
 $\Delta_{\rm time}$ is the excess lag-1 self-covariance of $h$, which a measurement error raises by
 flipping $h$ in two consecutive cycles. The space-like feature $\Delta_{\rm space}$ is the excess
 same-cycle covariance of $h$ with the other checks of an adjacent data qubit, which a data-qubit
