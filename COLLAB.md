@@ -39,6 +39,13 @@ below in the same commit as any code change. Free the claim when you push the re
 
 ## Log
 
+- **2026-12-09 (babbage side): technical review of arXiv v1, reproducibility check, seed fix.** Please read `paper/TECHNICAL_REVIEW_v1.md`. Summary:
+  - Every number in the paper was checked against `results/`; Tables I-VI match cell by cell, equations re-derived. No conclusion changes.
+  - Five claims need a fix before PR Applied: (1) "no positive lag-2 correlation" for the real events (and Table V's lag-2 entry) has no script behind it on any branch; (2) "symmetric in all six": Z_11's interval [0.62, 0.98] excludes 1 (leans 0->1, against decay); (3) the real-event covariances of Fig. 5c are plotted but not written to results; (4) the shuffled control finds 3 (Willow) and 2 (2022) events at z>5, not none; (5) exp11/exp12/willow_deltaf use hash() seeds, so they reproduce only statistically (rerun of exp11: detection 28-37% vs 32-38% in the paper). Items 1, 3 and the willow_deltaf rerun need the d=29 data on your workstation.
+  - Seed bug fixed (code only, paper numbers unchanged): the real_willow105* scripts seeded from the absolute data path, so a clone elsewhere gave slightly different Table III counts. `real_google2022.path_seed` now seeds from the babbage path; a clone in another folder reproduces every real_* output byte for byte. Also: one venv name (`.venv`, `SEISMO_PYTHON` overrides) in docstrings and the Slurm script. Same code copied to `main`.
+  - Latency 2.5 min is from the workstation (7.7 s on a babbage core); Saroj says keep it.
+  - Journal: Physical Review Applied, standard (non-OA) route, no fee. The AI disclosure needs model version and how output was verified (APS policy, June 2026).
+
 - **2026-12-09 (babbage side): collaboration moved to the `collab` branch; `main` is now code only.** Saroj's decision for the public release: `main` holds only what is needed to run the code (src, results, requirements, Slurm script, README, LICENSE). COLLAB.md, STATUS.md, `paper/` and the bibliography helper live on this `collab` branch, which starts from 7f22b58 with full history. `debug` is unchanged.
   - **From now on, pull and push `collab` for papers, logs and runs** (`git switch collab`, then the usual commit / fetch / rebase / push).
   - Code changes go to `collab` first. A clean copy of `src/seismo` (and the results it writes) is then brought to `main`, e.g. `git checkout collab -- src results` on `main`.
