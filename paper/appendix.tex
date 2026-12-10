@@ -104,7 +104,7 @@ checks whose rate exceeds $1/(T+1)$, and weights their positions by the squared 
 Single-qubit faults rarely trigger the impact detector. We inject on one qubit of the $3\times3$
 chip either a leakage-like fault, which decays over about five cycles, or a persistent fault of a
 two-level-system defect, at error probability $0.05$ or $0.2$ per cycle and 100 shots each. The
-generalized likelihood ratio exceeds its 1\% false-alarm threshold in 2--6\% of these shots.
+generalized likelihood ratio exceeds its 1\% false-alarm threshold in 1--10\% of these shots.
 
 The computational overhead is low. On a $3\times3$ chip of distance-7 patches (432 checks), updating the per-check
 counts takes $4.2~\mu$s per cycle on one core in NumPy. The full inversion over position, onset,
