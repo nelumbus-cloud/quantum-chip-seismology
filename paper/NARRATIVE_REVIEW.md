@@ -95,3 +95,28 @@ Two entries in `refs.bib` are currently uncited anywhere in `main.tex`, `method.
 3. **Abstract localization range (`paper/main.tex` Abstract):** Changed *"achieves a median error of about one qubit spacing"* to *"locates impacts to about 1--1.4 qubit spacings"* so it covers both fixed-position (0.7--0.9 median / 0.9--1.2 RMS) and full-array (1.4 median) results.
 4. **No em-dash or parenthetical interrupters (`paper/main.tex` §IV.A, §IV.D, §IV.E, Discussion):** Replaced all four em-dash asides and the parenthetical aside with clean, standalone sentences to match Manoj's writing guidelines in `COLLAB.md`.
 
+---
+
+## 5. *Physical Review Applied* Community Prose Benchmark & Pass-2 Edits
+
+To align the remaining prose with APS applied-physics conventions, we compared the manuscript against four recent superconducting-QEC and correlated-error papers: Binney et al. (*Phys. Rev. Appl.* 2026), Kurilovich et al. (*Phys. Rev. X* 2026), McEwen et al. (*Phys. Rev. Lett.* 2024), and Quantum Parity Detectors (*arXiv:2405.17192*).
+
+### Community conventions observed
+- **Direct declarative openings:** Paragraphs lead with the physical observation in plain subject–verb–object form, without rhetorical buildup.
+- **Non-anthropomorphic data verbs:** Authors reserve active judgment verbs for researchers (*"We attribute"*, *"We observe"*) and use neutral recording/identification verbs for measurements.
+- **Inline physical caveats:** Short qualifiers sit directly next to the measurement they guard rather than being deferred solely to the Discussion.
+- **Consistent domain terminology:** Standard terms (`measurement errors`, `cycle`, `check`, `gap engineering`) stay uniform across the main text and appendices.
+
+### Pass-2 edits applied (`paper/main.tex` and `paper/appendix.tex`)
+
+| Location | Original phrasing | Issue | Revised phrasing |
+|---|---|---|---|
+| **Main §IV.D** | *"The syndromes thus name the qubits"* | Anthropomorphic/informal verb ("name") | *"The syndromes thus identify the qubits"* |
+| **Main §IV.E** | *"The syndromes see every event, with where it occurs..."* | Anthropomorphic verb ("see") + awkward "with where" | *"The syndromes record every event, capturing where it occurs..."* |
+| **Appendix A.5** | *"The method is cheap."* | Colloquial register for *PR Applied* | *"The computational overhead is low."* |
+| **Appendix A.6** | *"which happened for no real event"* | Informal phrasing | *"which did not occur in the hardware data"* |
+| **Appendix B.3** | *"can tell apart"* / *"cannot be told apart"* | Informal phrasing (twice) | *"can distinguish"* / *"cannot be distinguished"* |
+| **Appendix C.5** | *"measurement-type errors"* | Terminology drift vs. `main.tex` | *"measurement errors"* |
+| **Appendix D.1** | *"decoder gets wrong"* | Colloquial phrasing | *"decoder misdecodes"* |
+
+

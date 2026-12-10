@@ -378,7 +378,7 @@ Most correlated events on the 105-qubit Willow chip trace back to four outlier q
 candidates are single-qubit faults, and those four qubits account for 78\% of the 366 single-qubit faults across 420
 runs (Fig.~\ref{fig:taxonomy}b). They are measure qubit (6,6), its neighboring data qubit (6,7), and
 data qubits (8,5) and (10,9). Each recurs in every patch that contains it, seven, six, four and
-five patches respectively. The syndromes thus name the qubits to recalibrate or avoid, without a
+five patches respectively. The syndromes thus identify the qubits to recalibrate or avoid, without a
 dedicated characterization run.
 
 \begin{table}[!tbp]
@@ -543,7 +543,7 @@ readout errors or both.
 Measurement errors alone do not flip the repetition code's logical observable. They cause a
 logical failure only when dense enough for the decoder to misread them as data errors, which none of
 the six does in these data. Logical-failure counts register only events dense enough to mislead the
-decoder. The syndromes see every event, with where it occurs, how it evolves and which errors it
+decoder. The syndromes record every event, capturing where it occurs, how it evolves and which errors it
 causes.
 
 The 17 weaker extended events of the distance-29 code behave like the six large ones. They reach

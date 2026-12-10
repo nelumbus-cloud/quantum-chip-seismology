@@ -106,7 +106,7 @@ chip either a leakage-like fault, which decays over about five cycles, or a pers
 two-level-system defect, at error probability $0.05$ or $0.2$ per cycle and 100 shots each. The
 generalized likelihood ratio exceeds its 1\% false-alarm threshold in 2--6\% of these shots.
 
-The method is cheap. On a $3\times3$ chip of distance-7 patches (432 checks), updating the per-check
+The computational overhead is low. On a $3\times3$ chip of distance-7 patches (432 checks), updating the per-check
 counts takes $4.2~\mu$s per cycle on one core in NumPy. The full inversion over position, onset,
 strength and footprint takes a median of $2.5$~min per event on one core.
 
@@ -138,7 +138,7 @@ distance 1. These checks form the culprit's neighborhood. Elevated checks outsid
 residual. An event is single-qubit when the residual holds at most one check, and two-fault when one
 further single qubit absorbs a residual of two or more. It is extended when at least three residual
 checks remain unexplained, and unresolved when two residual checks remain that no second qubit
-absorbs, which happened for no real event. On distance-3 patches the two neighborhoods of a two-fault event cover
+absorbs, which did not occur in the hardware data. On distance-3 patches the two neighborhoods of a two-fault event cover
 all eight checks, so strong impacts there receive the two-fault label.
 
 
@@ -229,7 +229,7 @@ As sums over checks they can exceed the range of a single covariance.
 \label{sec:mech}
 
 Each candidate mechanism is simulated alone on one qubit, to find which mechanisms the syndromes
-and raw outcomes can tell apart. The circuit has the form the device uses. Starting from Stim's
+and raw outcomes can distinguish. The circuit has the form the device uses. Starting from Stim's
 rotated surface-code memory (distance 5, $Z$ basis, 30 cycles), we place every measure qubit between
 two Hadamard gates and replace all entangling gates by CZ. The detector error model of the converted
 circuit builds, so its detectors remain deterministic. Background noise is uniform, with
@@ -281,7 +281,7 @@ $0.93$--$0.94$) and raise one check type each. Decay during readout gives only $
 Leakage gives only $0\to1$ deviations and a lag-2 correlation of $0.25$. CZ detuning adds a
 space-like part of $0.23$ to the time-like one. Dephasing between the Hadamard gates and symmetric
 readout misassignment are both purely time-like ($0.42$) and symmetric in direction, as the events
-are, and they cannot be told apart from each other. A coherent shift would separate them, because
+are, and they cannot be distinguished from each other. A coherent shift would separate them, because
 the dephasing flip probability wraps with the accumulated phase.
 
 
@@ -351,7 +351,7 @@ region as its largest distance from the best fit.
 
 The nominal regions undercover, and calibration repairs most of the gap (Fig.~\ref{fig:hwsupp}a).
 We inject 1500 events with known positions onto real burst-free shots of the same data. They are
-measurement-type errors simulated cycle by cycle, so that a detector fires when exactly one of two
+measurement errors simulated cycle by cycle, so that a detector fires when exactly one of two
 consecutive outcomes flips, with a total excess matching the real events
 and a footprint $\lambda\in\{1,1.5,2,3\}$. Five variants of the injected physics are used, 300
 events each: the exact model, a log-normal per-qubit response with $\sigma=0.5$, a 3:1 anisotropic
@@ -499,7 +499,7 @@ $0.36$ and $0.32$ at distances 7, 11 and 15. Impacts are drawn uniformly over th
 beyond each side.
 
 The decoders are compared on the same shots, so we use the exact McNemar test~\cite{mcnemar1947}. Let $n_{10}$
-($n_{01}$) count the shots that only the static (only the event-aware) decoder gets wrong. Under the
+($n_{01}$) count the shots that only the static (only the event-aware) decoder misdecodes. Under the
 null hypothesis $n_{10}\sim\mathrm{Bin}(n_{10}+n_{01},\tfrac12)$. The confirmation run fixed its
 primary test in advance, a one-sided test at $\alpha=0.01$ at $d=11$ and $A\ge0.05$. It also reports
 a paired-bootstrap interval on the relative reduction in logical error rate. Of the four amplitude
