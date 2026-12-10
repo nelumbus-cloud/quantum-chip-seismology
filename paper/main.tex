@@ -107,7 +107,7 @@ impact (blue) and of those more than 10 qubit spacings away (gray). Dotted line:
 \end{figure*}
 
 We present \emph{quantum chip seismology}, which locates and classifies correlated events from the
-syndromes of a running code alone. A likelihood locator inverts a single run, its
+syndromes of a running code alone. A likelihood locator inverts a single shot, its
 asymptotic precision accounts for the correlations of circuit-level syndromes, and an
 empirical-null classifier, validated by injection, separates impacts from faults of single qubits.
 On a simulated $3\times3$ chip of distance-7 patches, joint inversion of all patches raises
@@ -228,8 +228,8 @@ weak burst (amplitude $0.01$ on a distance-11 patch) halves when the physical er
 \centering
 \includegraphics{fig3_robustness.pdf}
 \caption{\textbf{Robustness to unmodeled physics.} (a)~Median localization error on detected
-impacts from a phonon and quasiparticle transport model, for the likelihood locator (1.33, 1.35 and
-1.26 qubit spacings) and a centroid baseline (6.4--7.4). (b)~Median error against the peak phase per
+impacts from a phonon and quasiparticle transport model, for the likelihood locator (1.32, 1.42 and
+1.40 qubit spacings) and a centroid baseline (6.8--7.8). (b)~Median error against the peak phase per
 cycle of frequency-shift bursts on the Willow distance-29 layout, with data qubits fully decoupled.
 Gray band: the physical range of the device. Dotted line: $\phi=\pi/2$, beyond which the detector rate
 falls. (c)~Median error on detected impacts against the true footprint scale at fixed deposited energy.
@@ -248,9 +248,9 @@ quasiparticle transport model stands in for full phonon Monte Carlo such as G4CM
 propagates phonons by quasi-static diffusion with reflecting edges, absorbing trap stripes that
 shadow the far side of the chip, or 3:1 anisotropy. Quasiparticles then diffuse and recombine and
 cause relaxation-type, $Z$-biased errors (Appendix~\ref{sec:pde}). These events are harder to
-detect, with detection probabilities of 32--38\% at a 1\% false-alarm rate. The detected ones are located to median errors of
-$1.33$, $1.35$ and $1.26$ qubit spacings for the three variants, and a weighted-centroid
-estimator~\cite{vallero2025} on the same events is $5\times$ worse (Appendix~\ref{sec:baselines}).
+detect, with detection probabilities of 35--43\% at a 1\% false-alarm rate. The detected ones are located to median errors of
+$1.32$, $1.42$ and $1.40$ qubit spacings for the three variants, and a weighted-centroid
+estimator~\cite{vallero2025} on the same events is about $5\times$ worse (Appendix~\ref{sec:baselines}).
 
 Frequency-shift events, the mechanism expected on gap-engineered chips~\cite{kurilovich2026}, are
 located to $0.3$--$0.7$ qubit spacings. On the real layout of the Willow distance-29 repetition code,
@@ -469,8 +469,8 @@ Willow, 105 qubits & threshold & $8.5\times10^8$ & 0 & $<4.3$ \\
 \caption{\textbf{Rare correlated events in a distance-29 repetition code, from syndromes alone.}
 Events 1--6 are ordered by significance, with memory basis $X$ or $Z$ labeled. (a)~Fitted centers
 on the chip along the folded chain (open circles for data qubits, filled circles for measure qubits).
-Filled markers with dashed 68\% regions mark the three localized events, and open markers mark the
-three broad events. (b)~Chain-summed detection events per cycle (25-cycle mean) across the shot
+Filled markers with dashed calibrated 68\% regions mark the three localized events, and open markers mark the
+three broad events (calibrated 68\% radius $>7$ qubit spacings). (b)~Chain-summed detection events per cycle (25-cycle mean) across the shot
 before, during and after each event. Dotted line: baseline. Gray bands: inter-shot gaps.
 (c)~Detrended excess covariance per cycle in the 300 cycles after onset (Appendix~\ref{sec:deltaf}),
 comparing real $X$-basis (circles) and $Z$-basis (squares) events with simulated frequency-shift
