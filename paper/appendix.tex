@@ -256,7 +256,8 @@ Table~\ref{tab:mech} lists the signatures. Only two mechanisms match the hourly 
 \caption{\textbf{Signatures of single-qubit error mechanisms}, simulated one at a time on a
 distance-5 surface code in the device's gate form. Time, space and lag 2: excess covariances
 normalized by the hottest check's excess firing. Direction: excess deviations of the measure
-qubit's raw outcome.}
+qubit's raw outcome. Hourly events: signs from Fig.~\ref{fig:hourly}c and the readout direction of
+Sec.~\ref{sec:hourly}; n.m., not measured.}
 \label{tab:mech}
 \footnotesize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lcrrrl@{}}
@@ -272,7 +273,7 @@ decay during readout & $Z$ & $0.52$ & $0.00$ & $0.11$ & $1\to0$ only \\
 measure-qubit leakage & $Z$ & $0.29$ & $0.00$ & $0.25$ & $0\to1$ only \\
 CZ detuning & $X$+$Z$ & $0.44$ & $0.23$ & $0.00$ & symmetric \\
 \midrule
-hourly events & -- & $>0$ & $\approx0$ & $\leq0$ & symmetric \\
+hourly events & -- & $>0$ & $\approx0$ & n.m. & symmetric \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -305,7 +306,7 @@ detection events from the public archive and reduce them to counts per shot and 
 
 The release does not state that the 105-qubit shots are stored in acquisition order. The data keep
 temporal structure that a random order would erase. The lag-1 autocorrelation of the count per shot
-has a median $z$ of $3.7$ over runs, and the scan finds no events in shuffled order. In the
+has a median $z$ of $3.7$ over runs, and in shuffled order the scan finds no event at $z>8$. In the
 surface-code data the detectors of the final cycle sit at data-qubit coordinates, so all per-check
 statistics use only the measure-qubit checks of bulk cycles.
 
@@ -317,8 +318,9 @@ candidate is a shot where the robust score $z_m=(\bar c_m-\operatorname{median}\
 c)/(1.4826\,\mathrm{MAD}(\bar c))$ exceeds $5$, and candidates closer than 2000 shots are merged.
 Strong events have $z>8$. On the distance-29 chain, with 1000 cycles per
 shot, an event is a shot whose own count exceeds the block's robust baseline by $z\ge8$, and large
-events have $z\ge17$. As a control, the same scan finds no event in any run with its shot order
-randomly permuted.
+events have $z\ge17$. As a control, the same scan runs on every patch run with its shot order
+randomly permuted. It finds no event at $z>8$, and at $z>5$ it finds 3 on the 105-qubit Willow data
+and 2 on the 2022 data, against 379 and 52 in acquisition order.
 
 \subsection{Classifier injections}
 

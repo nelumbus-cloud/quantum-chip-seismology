@@ -506,17 +506,17 @@ events have calibrated 68\% uncertainty regions whose largest distance from the 
 the whole chip. A jackknife shows that no single check drives a position. Leaving out any one check,
 or any two adjacent checks, never moves a center outside its region.
 
-The excess detection events are measurement errors, and symmetric ones. After the decay is
-removed, the lag-1 autocovariance of each check doubles, neighboring checks show no extra
-space-like correlation, and there is no positive lag-2 correlation two cycles apart. This is the signature of
+The excess detection events are measurement errors, with flips in both directions. After the decay
+is removed, the covariance of each check with itself one cycle later rises, while the same-cycle
+covariance of neighboring checks does not (Fig.~\ref{fig:hourly}c). This is the signature of
 measurement errors, in which the outcome of a measure qubit flips but the state of the data does
 not. The raw measurement outcomes also give their direction. A single-cycle deviation of a measure
 qubit's outcome from the cycles before and after is either 1$\to$0 or 0$\to$1. In quiet shots,
 1$\to$0 deviations are $1.7\times$ more common than 0$\to$1, as expected from $T_1$ decay during readout.
-During the events the excess is symmetric in all six. The ratio of excess 1$\to$0 to 0$\to$1
-deviations is $0.79$--$1.40$ (mean $0.94$), with every per-event 95\% interval within
-$0.49$--$2.15$, in the hottest checks and the weakly hit ones alike. Decay would leave no 0$\to$1
-excess at all. Simulations of the other candidate mechanisms on one qubit of a surface-code circuit with
+During the events the excess runs in both directions in all six. The ratio of excess 1$\to$0 to
+0$\to$1 deviations is $0.79$--$1.40$ (mean $0.94$). Five of the six per-event 95\% intervals contain
+1, and the sixth ($0.62$--$0.98$) leans toward 0$\to$1, against decay. Pooled, the ratio is $1.07$ in
+the hottest checks and $0.99$ in the weakly hit ones. Decay would leave no 0$\to$1 excess at all. Simulations of the other candidate mechanisms on one qubit of a surface-code circuit with
 the same gate structure rule them out (Appendix~\ref{sec:mech}). Data-qubit errors give space-like correlations, measure-qubit
 leakage gives only 0$\to$1 flips with a lag-2 correlation, and CZ-gate detuning adds a space-like
 part.
@@ -592,14 +592,16 @@ seismometer for its own chip.
 
 \begin{acknowledgments}
 We thank Google Quantum AI for releasing the data of Refs.~\cite{google2023suppressing,
-google2024below}. The authors used Claude (Anthropic) to assist with code and editing, and take full
-responsibility for the content.
+google2024below}. The authors used Claude (Anthropic), including Claude Opus 5.5, to assist with
+writing analysis code and editing the text. The authors reviewed the code, checked every reported
+number against the analysis outputs, and take full responsibility for the content.
 \end{acknowledgments}
 
 \section*{Data and code availability}
 All hardware data are public: Zenodo records
 6804040 (2022 processors, Ref.~\cite{google2023suppressing}) and 13273331 (Willow generation,
-Ref.~\cite{google2024below}). Analysis code and per-event results are available from the authors on request.
+Ref.~\cite{google2024below}). The analysis code and per-event results are available at
+\url{https://github.com/nelumbus-cloud/quantum-chip-seismology} under the MIT license.
 
 \appendix
 \input{appendix}
