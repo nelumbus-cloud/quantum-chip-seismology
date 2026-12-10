@@ -13,8 +13,7 @@ B. Single-qubit faults on one data qubit, leakage-like (decaying over about 5 cy
 Chip: the 3 x 3 array of distance-7 patches of exp5_array. Threshold: 99th percentile over 1000
 burst-free chips, fitted with the same footprint grid.
 
-Note: per-job seeds come from Python's hash() of a tuple containing a string, which differs between
-Python processes unless PYTHONHASHSEED is fixed, so a rerun reproduces the numbers statistically.
+Seeds: stable_seed() (crc32 of the job key), so a rerun reproduces the numbers exactly.
 
 Run:  .venv/bin/python -m src.seismo.exp12_scale_faults   -> results/exp12_scale_faults.{txt,json}
       SEISMO_QUICK=1 for a small test run (writes nothing)
@@ -24,6 +23,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import zlib
 from multiprocessing import Pool
 
 import numpy as np
@@ -43,10 +43,15 @@ FAULT_P = (0.05, 0.2)                       # fault error probability per cycle
 N_NULL, N_A, N_B = (20, 6, 6) if QUICK else (1000, 150, 100)
 
 
+
+def stable_seed(*key):
+    """Seed from a key tuple that is the same in every Python process (unlike hash() of a str)."""
+    return zlib.crc32(repr(key).encode())
+
 def job(args):
     """One chip shot: 'null' (no event), 'scale' (impact with footprint key) or 'fault' (key = (fault, p))."""
     kind, key, i = args
-    seed = hash((kind, key, i)) % 2**31
+    seed = stable_seed(kind, key, i)
     rng = np.random.default_rng(seed)
     t0 = int(rng.integers(2, CHIP.rounds - 4))
     if kind == "null":

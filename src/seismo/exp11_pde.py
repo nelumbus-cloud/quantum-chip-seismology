@@ -12,9 +12,7 @@ Substrate variants:
 Baseline on the same events: the single-shot centroid of inverse.rei_centroid.
 Detection threshold: 99th percentile over 1000 burst-free chips (1% false alarms).
 
-Note: the per-job seeds come from Python's hash() of a tuple containing a string, which differs
-between Python processes unless PYTHONHASHSEED is fixed. A rerun therefore draws new impacts and
-reproduces the reported numbers statistically, not digit for digit.
+Seeds: stable_seed() (crc32 of the job key), so a rerun reproduces the numbers exactly.
 
 Run:  .venv/bin/python -m src.seismo.exp11_pde    -> results/exp11_pde.{txt,json}
       SEISMO_QUICK=1 for a small test run (writes nothing)
@@ -24,6 +22,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import zlib
 from multiprocessing import Pool
 
 import numpy as np
@@ -45,6 +44,11 @@ VARIANTS = {
 COMMON = dict(r_rec=0.05)                       # recombination coefficient used for all variants
 _g = {}
 
+
+
+def stable_seed(*key):
+    """Seed from a key tuple that is the same in every Python process (unlike hash() of a str)."""
+    return zlib.crc32(repr(key).encode())
 
 def prep():
     """Qubit positions, the set of measure qubits and one Substrate per variant (once per process)."""
@@ -82,10 +86,10 @@ def sample(variant, imp, seed):
 def job(args):
     """Simulate one shot (a burst-free shot if null) and fit it with the locator and the centroid."""
     variant, i, null = args
-    rng = np.random.default_rng(hash((variant, i, null)) % 2**31)
+    rng = np.random.default_rng(stable_seed(variant, i, null))
     imp = None if null else (float(rng.uniform(CHIP.lo, CHIP.hi)), float(rng.uniform(CHIP.lo, CHIP.hi)),
                              int(rng.integers(2, CHIP.rounds - 4)), float(np.exp(rng.uniform(np.log(0.03), np.log(0.3)))))
-    ev = sample(variant, imp, hash((variant, i, null, 1)) % 2**31)
+    ev = sample(variant, imp, stable_seed(variant, i, null, 1))
     loc = CHIP.prep()["full"]
     f = loc.locate_refined(ev, CHIP.lo, CHIP.hi, LAMS_FIT, SHAPE, **FAST)
     rx, ry = rei_centroid(ev, loc.sites, loc.site_of, CHIP.rounds)

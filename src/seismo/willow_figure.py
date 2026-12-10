@@ -2,7 +2,8 @@
 
 Inputs: results/willow_events.json, willow_uncert.json, willow_calib.json, willow_physics.json,
         willow_deltaf.json and the raw shots in data/willow_scan.
-Run:  .venv/bin/python -m src.seismo.willow_figure   -> results/willow_lead_figure.{pdf,png}"""
+Run:  .venv/bin/python -m src.seismo.willow_figure   -> results/willow_lead_figure.{pdf,png},
+      results/willow_figure.{txt,json} (the numbers of panel c, including the lag-2 covariance)"""
 import json, os
 import numpy as np
 import matplotlib
@@ -27,12 +28,13 @@ def _title(ax, t, x=-0.14):
 
 
 def _cov(B):
-    """Detrended space-like and time-like covariances of a window (as in willow_deltaf.covs)."""
+    """Detrended space-like, time-like (lag 1) and lag-2 covariances of a window, summed over the chain
+    per cycle (space and time as in willow_deltaf.covs)."""
     from scipy.ndimage import uniform_filter1d as uf
     B = B.astype(float)
     r = B - uf(B, 31, axis=0, mode="nearest")
     n = len(B)
-    return (r[:, :-1] * r[:, 1:]).sum() / n, (r[:-1] * r[1:]).sum() / n
+    return (r[:, :-1] * r[:, 1:]).sum() / n, (r[:-1] * r[1:]).sum() / n, (r[:-2] * r[2:]).sum() / n
 
 
 def fig_c(c, big):
@@ -42,14 +44,26 @@ def fig_c(c, big):
     for eps, col in ((0.0, "#d6d6d6"), (0.1, "#9fd9c9")):
         rs = [r for r in sim if r["eps"] == eps and r["theta"] <= 1.0]
         c.scatter([r["d_space"] for r in rs], [r["d_time"] for r in rs], s=3, color=col, lw=0, zorder=1)
+    rows = []
     for k, e in enumerate(big):
         d = np.load(os.path.join(ROOT, f"data/willow_scan/{e['block']}.npz")); raw, idx = d["raw"], list(d["raw_idx"])
         B3, t0, _ = trace3(e, raw, idx)
         pk = e["shot"]
         b = np.mean([_cov(bits(raw[idx.index(s_)])) for s_ in (pk - 3, pk - 2)], 0)
         w = np.array(_cov(B3[t0:t0 + 300])) - b
+        rows.append(dict(event=f"{e['block']}:{e['shot']}", null_space=float(b[0]), null_time=float(b[1]),
+                         null_lag2=float(b[2]), d_space=float(w[0]), d_time=float(w[1]), d_lag2=float(w[2]),
+                         time_ratio=float((b[1] + w[1]) / b[1])))
         c.scatter([w[0]], [w[1]], s=18, color=C[e["block"][0]], ec="white", lw=0.5, zorder=3,
                   marker="o" if e["block"][0] == "X" else "s")
+    # numbers behind panel c and the error-type claims of Sec. IV E (time-like rise, no space-like or lag-2 excess)
+    json.dump(dict(window_cycles=300, null="mean of shots -3 and -2", events=rows),
+              open(os.path.join(ROOT, "results/willow_figure.json"), "w"), indent=1)
+    lines = ["Fig. 5c numbers: detrended covariances per cycle summed over the chain, 300 cycles after onset, minus null shots",
+             f"{'event':>12} {'d_space':>8} {'d_time':>8} {'d_lag2':>8} {'time/null':>9}"]
+    lines += [f"{r['event']:>12} {r['d_space']:+8.3f} {r['d_time']:+8.3f} {r['d_lag2']:+8.3f} {r['time_ratio']:9.2f}" for r in rows]
+    open(os.path.join(ROOT, "results/willow_figure.txt"), "w").write("\n".join(lines) + "\n")
+    print("\n".join(lines))
     bb = dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85)
     c.text(0.05, 0.72, "measure-qubit dephasing", fontsize=6, color=INK2, va="center", bbox=bb)
     c.text(0.02, -0.38, "+10% data-qubit dephasing", fontsize=6, color=INK2, va="center", bbox=bb)

@@ -84,7 +84,8 @@ def fig3():
     a.bar(x - 0.15, [vals[v][0] for v in k], 0.26, color=S1, lw=0, label="likelihood locator")
     a.bar(x + 0.15, [vals[v][1] for v in k], 0.26, color=fs.NEUTRAL, lw=0, label="centroid (REI-style)")
     a.set_xticks(x); a.set_xticklabels([lab[v] for v in k]); a.set_ylabel("median error (spacings)"); a.tick_params(axis="x", which="both", top=False, bottom=False)
-    a.legend(["locator", "centroid"], loc="upper left"); a.set_ylim(0, 9.5)
+    top = max(max(v) for v in vals.values())
+    a.legend(["locator", "centroid"], loc="upper left"); a.set_ylim(0, max(9.5, 1.45 * top))   # room for the legend
     title(a, "a  Transport model")
     # b: frequency-shift events, peak-phase sweep (eps = 0)
     res = json.load(open(R("willow_deltaf.json")))["res"]
@@ -111,7 +112,7 @@ def fig3():
     lam_sp, pdet, err = zip(*rows)
     c.plot(lam_sp, err, marker="o", ms=3, color=S1, lw=1.0, label="median error (spacings)")
     c.set_xscale("log"); c.set_xticks(lam_sp); c.set_xticklabels(["0.75" if v < 0.9 else f"{v:g}" for v in lam_sp])
-    c.set_xlabel("footprint $\\lambda$ (spacings)"); c.set_yticks([0, 5, 10]); c.set_ylabel("median error (spacings)"); c.set_ylim(0, 10)
+    c.set_xlabel("footprint $\\lambda$ (spacings)"); c.set_yticks([0, 5, 10]); c.set_ylabel("median error (spacings)"); c.set_ylim(0, max(10, 1.1 * max(err)))
     c.minorticks_off()
     title(c, "c  Footprint scale")
     fs.save(fig, R("fig3_robustness"))
