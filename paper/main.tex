@@ -51,7 +51,7 @@ frequencies. Error correction can thus double as a continuous diagnostic of the 
 \section{Introduction}
 \label{sec:intro}
 
-Quantum error correction (QEC) protects a logical qubit by spreading it over many physical qubits
+Quantum error correction protects a logical qubit by spreading it over many physical qubits
 and repeatedly measuring parity checks on them. When physical errors are rare and independent, the
 logical error rate falls exponentially with the code distance~\cite{dennis2002,fowler2012,google2021,
 google2023suppressing,google2024below}. Correlated errors break this premise. A \emph{high-energy impact event}, the
@@ -107,8 +107,8 @@ impact (blue) and of those more than 10 qubit spacings away (gray). Dotted line:
 \end{figure*}
 
 We present \emph{quantum chip seismology}, which locates and classifies correlated events from the
-syndromes of a running code alone. A composite-likelihood locator inverts a single shot, its
-asymptotic sandwich precision accounts for the correlations of circuit-level syndromes, and an
+syndromes of a running code alone. A likelihood locator inverts a single run, its
+asymptotic precision accounts for the correlations of circuit-level syndromes, and an
 empirical-null classifier, validated by injection, separates impacts from faults of single qubits.
 On a simulated $3\times3$ chip of distance-7 patches, joint inversion of all patches raises
 detection from 34\% to 91\% and cuts the median error from $5.9$ to $1.4$ qubit spacings. At fixed
@@ -142,12 +142,15 @@ implications and limits.
 
 A surface-code memory stores a logical qubit in a grid of data qubits, and the repetition code is
 its one-dimensional version, a chain that protects against either bit flips or phase flips, not
-both~\cite{dennis2002,fowler2012,google2021}. Measure qubits between the data qubits measure
-the code's stabilizers once per \emph{cycle}. In each cycle, a measure qubit is entangled with its
-data-qubit neighbors by CZ gates placed between two Hadamard gates, then measured and reset. We call
-a stabilizer together with its measure qubit a \emph{check}. The decoder works with
-\emph{detectors}. In bulk cycles a detector is the parity of two consecutive outcomes of the same
-check, which is deterministic without errors. A \emph{detection event} is a flipped detector. A
+both~\cite{dennis2002,fowler2012,google2021}. A code of distance $d$ spans $d$ data qubits along a
+logical operator and requires at least $(d+1)/2$ physical errors to cause a logical error. Measure
+qubits between the data qubits measure the code's stabilizers once per \emph{cycle}, and one
+execution of $T$ cycles forms a \emph{shot}. In each cycle, a measure qubit is entangled with its
+data-qubit neighbors by controlled-$Z$ (CZ) gates placed between two Hadamard gates, then measured
+and reset. We call a physical stabilizer together with its measure qubit a \emph{check}, whereas a
+\emph{detector} is a space-time parity comparison used by the decoder. In bulk cycles a detector
+compares two consecutive outcomes of the same check, which is deterministic without errors, and a
+\emph{detection event} is a flipped detector. A
 data-qubit error flips, in the same cycle, the detectors of the checks that contain the qubit and
 anticommute with the error, a \emph{space-like} pattern. A measurement error flips the detectors of
 its check in two consecutive cycles, a \emph{time-like} pattern. Under independent noise, a minimum-weight perfect matching decoder~\cite{pymatching} pairs
@@ -221,6 +224,20 @@ weak burst (amplitude $0.01$ on a distance-11 patch) halves when the physical er
 \subsection{Robustness to unmodeled physics}
 \label{sec:robust}
 
+\begin{figure*}[!tbp]
+\centering
+\includegraphics{fig3_robustness.pdf}
+\caption{\textbf{Robustness to unmodeled physics.} (a)~Median localization error on detected
+impacts from a phonon and quasiparticle transport model, for the likelihood locator (1.33, 1.35 and
+1.26 qubit spacings) and a centroid baseline (6.4--7.4). (b)~Median error against the peak phase per
+cycle of frequency-shift bursts on the Willow distance-29 layout, with data qubits fully decoupled.
+Gray band: the physical range of the device. Dotted line: $\phi=\pi/2$, beyond which the detector rate
+falls. (c)~Median error on detected impacts against the true footprint scale at fixed deposited energy.
+Peak error probabilities are capped at $0.5$, which binds at the smallest $\lambda$. Detection probability is 77\% at $\lambda=0.75$, 96--98\% at $\lambda=1.5$--$3$, 59\% at $\lambda=12$
+and 21\% at $\lambda=24$ qubit spacings.}
+\label{fig:robust}
+\end{figure*}
+
 The locator keeps its accuracy on events that its own model did not generate. Testing on data drawn
 from the fitted model would overstate accuracy, so two independent forward models generate test
 events that follow neither footprint of Eq.~\eqref{eq:footprint} nor depolarizing noise
@@ -251,20 +268,6 @@ two-level-system defect, trigger the impact detector in only 2--6\% of cases
 (Appendix~\ref{sec:baselines}). This is before classification, and the classifier labels no injected
 fault as extended (Sec.~\ref{sec:taxonomy}).
 
-\begin{figure*}[!tbp]
-\centering
-\includegraphics{fig3_robustness.pdf}
-\caption{\textbf{Robustness to unmodeled physics.} (a)~Median localization error on detected
-impacts from a phonon and quasiparticle transport model, for the likelihood locator (1.33, 1.35 and
-1.26 qubit spacings) and a centroid baseline (6.4--7.4). (b)~Median error against the peak phase per
-cycle of frequency-shift bursts on the Willow distance-29 layout, with data qubits fully decoupled.
-Gray band: the physical range of the device. Dotted line: $\phi=\pi/2$, beyond which the detector rate
-falls. (c)~Median error on detected impacts against the true footprint scale at fixed deposited energy.
-Peak error probabilities are capped at $0.5$, which binds at the smallest $\lambda$. Detection probability is 77\% at $\lambda=0.75$, 96--98\% at $\lambda=1.5$--$3$, 59\% at $\lambda=12$
-and 21\% at $\lambda=24$ qubit spacings.}
-\label{fig:robust}
-\end{figure*}
-
 \subsection{Uses of a located event}
 \label{sec:payoff}
 
@@ -279,9 +282,9 @@ under the static model, the event-aware model and an oracle that knows the true 
 \begin{table}[!tbp]
 \centering
 \caption{\textbf{Event-aware decoding.} Logical error rate of burst-hit shots under the static,
-located-event and true-impact (oracle) models, for amplitudes $\geq0.05$; 12{,}000 shots at $d=7$, 11
-and 3{,}000 at $d=15$. One-sided paired McNemar test. Gap closed: share of the static-to-oracle gap
-recovered.}
+located-event and true-impact (oracle) models, for amplitudes $\geq0.05$, with 12{,}000 shots at $d=7$, 11
+and 3{,}000 at $d=15$. One-sided paired McNemar test, with 95\% confidence intervals (CI) on the
+relative reduction. Gap closed: share of the static-to-oracle gap recovered.}
 \label{tab:decode}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}rcccccc@{}}
@@ -348,9 +351,9 @@ injected impacts there are labeled two-fault, so rates use distance-$\geq5$ code
 \centering
 \caption{\textbf{Classifier validation by injection.} Share of 60 injected events of each kind (top)
 that receive each label (bottom), on the simulated chain or quiet stretches of real runs. Real-patch
-impacts: footprint 3 spacings at amplitude $\geq0.05$, or 1.5 at 0.10; real-patch faults at amplitude
-$\geq0.05$. Chain data faults not labeled data are unresolved, and distance-3 patches label nearly all
-impacts two-fault.}
+impacts have footprint 3 spacings at amplitude $\geq0.05$ or 1.5 at 0.10, and real-patch faults have
+amplitude $\geq0.05$. Chain data faults not labeled data are unresolved, and distance-3 patches label
+nearly all impacts two-fault.}
 \label{tab:validation}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -464,18 +467,16 @@ Willow, 105 qubits & threshold & $8.5\times10^8$ & 0 & $<4.3$ \\
 \centering
 \includegraphics{willow_lead_figure.pdf}
 \caption{\textbf{Rare correlated events in a distance-29 repetition code, from syndromes alone.}
-Events are numbered by significance (1--6: X\_16, X\_38, X\_46, Z\_90, Z\_11, X\_74), and (X) and
-(Z) mark the memory basis. (a)~Fitted centers on the chip. Filled markers with dashed calibrated
-68\% regions: the three localized events. Open markers: the three the chain cannot localize (68\%
-radius $>7$ qubit spacings). Gray line: the chain, with open circles for data qubits and filled
-circles for measure qubits. (b)~Detection events per cycle summed over the chain (25-cycle mean) over the shot before, the shot of and the shot after each event. Dotted line:
-baseline. Gray bands: time between shots. (c)~Change in detrended covariance per cycle, summed over
-the chain in the 300 cycles after onset and relative to null shots (Appendix~\ref{sec:deltaf}).
-Time-like: each check with itself one cycle later. Space-like: adjacent checks in the same cycle.
-Large markers: real events, circles for the $X$ basis and squares for the $Z$ basis, in which data-qubit
-phase errors are invisible. Gray: simulated frequency-shift bursts with measure-qubit dephasing only.
-Green: with 10\% data-qubit dephasing added. (d)~Excess on checks far along the chain but physically
-close to the hottest check, and on checks far in both senses.}
+Events 1--6 are ordered by significance, with memory basis $X$ or $Z$ labeled. (a)~Fitted centers
+on the chip along the folded chain (open circles for data qubits, filled circles for measure qubits).
+Filled markers with dashed 68\% regions mark the three localized events, and open markers mark the
+three broad events. (b)~Chain-summed detection events per cycle (25-cycle mean) across the shot
+before, during and after each event. Dotted line: baseline. Gray bands: inter-shot gaps.
+(c)~Detrended excess covariance per cycle in the 300 cycles after onset (Appendix~\ref{sec:deltaf}),
+comparing real $X$-basis (circles) and $Z$-basis (squares) events with simulated frequency-shift
+bursts under measure-qubit dephasing alone (gray) or with 10\% data-qubit dephasing (green).
+(d)~Excess on checks far along the chain but physically close to the hottest check versus checks
+far in both senses.}
 \label{fig:hourly}
 \end{figure*}
 
@@ -507,7 +508,7 @@ or any two adjacent checks, never moves a center outside its region.
 
 The excess detection events are measurement errors, and symmetric ones. After the decay is
 removed, the lag-1 autocovariance of each check doubles, neighboring checks show no extra
-space-like correlation, and there is no positive lag-2 correlation. This is the signature of
+space-like correlation, and there is no positive lag-2 correlation two cycles apart. This is the signature of
 measurement errors, in which the outcome of a measure qubit flips but the state of the data does
 not. The raw measurement outcomes also give their direction. A single-cycle deviation of a measure
 qubit's outcome from the cycles before and after is either 1$\to$0 or 0$\to$1. In quiet shots,

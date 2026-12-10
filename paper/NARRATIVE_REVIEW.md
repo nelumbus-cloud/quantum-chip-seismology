@@ -119,4 +119,21 @@ To align the remaining prose with APS applied-physics conventions, we compared t
 | **Appendix C.5** | *"measurement-type errors"* | Terminology drift vs. `main.tex` | *"measurement errors"* |
 | **Appendix D.1** | *"decoder gets wrong"* | Colloquial phrasing | *"decoder misdecodes"* |
 
+---
+
+## 6. Pass-3 Organization, Terminology, Clutter & Figure Visibility Audit
+
+### Text, acronym & float fixes applied
+- **Dead acronyms removed:** Dropped unused `(QEC)` (`main.tex` §I) and `(EM)` (`appendix.tex` §D.2).
+- **Acronyms expanded on first use:** `controlled-$Z$ (CZ)` (`main.tex` §II), `root-mean-square (RMS)` (`method.tex` §III.D), and `95\% confidence intervals (CI)` (`main.tex` Table I caption).
+- **Community-term glosses added:** Defined code distance $d$, *shot*, and the *check* vs. *detector* distinction in §II (`main.tex`); glossed *"lag-2 correlation two cycles apart"* in §IV.E; replaced Intro jargon *"composite-likelihood"* and *"sandwich precision"* with plain phrasing (reserving formal definitions for §III.D).
+- **Clutter & layout fixes:** Moved Fig. 3 (`fig:robust`) to the top of §IV.B so it lands on p. 6 instead of drifting to p. 7; trimmed Fig. 5's caption from 208 words to ~130 words; removed the last two semicolons in Tables I and II captions. Recompiled `paper/main.pdf` cleanly (18 pages, 748,898 bytes).
+
+### Figure visibility review (for plotting scripts)
+- **Fig. 1 (`fig1_concept.pdf`):** Bottom descenders of *"excess detection probability"* on the colorbar label are slightly clipped at the PDF boundary; x-axis *"QEC cycle"* can be simplified to *"cycle"*.
+- **Fig. 5 (`willow_lead_figure.pdf`):** In panel (c), *"+10% data-qubit dephasing"* overlaps the bottom axis spine and has low contrast against the pale green cloud (nudge upward and tint dark green); in panel (a), label `6` touches the chain near $(3,5)$ and the nested dashed 68% circles for events `4` and `5` crowd the upper chain.
+- **Fig. 4 (`fig5_taxonomy.pdf`):** In panel (b), the *"100 events"* size-key circle nearly touches the *"data qubit"* legend row; in panel (a), a subtle vertical divider between `2022` and `Willow` would sharpen the generation split.
+- **Minor consistency polish:** Fig. 2a legend *"locator RMSE"* vs. x-axis *"RMS position error"*; Fig. 3b `$\lambda=3$` label color (dark blue) vs. its light-blue curve; Fig. 6a *"amp"* → *"amplitude"*; Fig. 7c stacking of filled (large) bars on open (weaker) bars could use a tiny legend or caption note.
+
+
 

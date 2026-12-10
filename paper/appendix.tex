@@ -517,7 +517,7 @@ $|\Omega|$ and one isotropic Gaussian hotspot,
   p(\bm r) = \frac{1-w}{|\Omega|} + w\,\mathcal{N}(\bm r;\bm\mu,\sigma^2\bm I_2).
   \label{eq:mixture}
 \end{equation}
-We fit Eq.~\eqref{eq:mixture} by expectation--maximization (EM)~\cite{dempster1977}, initialized at the densest cell of
+We fit Eq.~\eqref{eq:mixture} by expectation--maximization~\cite{dempster1977}, initialized at the densest cell of
 an $8\times8$ histogram with $\sigma=4$ and $w=0.3$. The E-step computes the responsibilities
 $\rho_i = w\,\mathcal{N}_i/(w\,\mathcal{N}_i+(1-w)/|\Omega|)$. The M-step sets
 $\bm\mu=\sum_i\rho_i\hat{\bm r}_{0i}/\sum_i\rho_i$,
