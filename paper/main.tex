@@ -51,16 +51,19 @@ frequencies. Error correction can thus double as a continuous diagnostic of the 
 \section{Introduction}
 \label{sec:intro}
 
-Quantum error correction protects a logical qubit by spreading it over many physical qubits
-and repeatedly measuring parity checks on them. When physical errors are rare and independent, the
-logical error rate falls exponentially with the code distance~\cite{dennis2002,fowler2012,google2021,
-google2023suppressing,google2024below}. Correlated errors break this premise. A \emph{high-energy impact event}, the
-absorption of a cosmic-ray muon or a gamma ray in the chip, raises the error rates of many qubits at
-once~\cite{vepsalainen2020,cardani2021,martinis2021,wilen2021,mcewen2022}. A faulty qubit, for example one that leaks out of its
-computational states, produces errors that recur over many cycles~\cite{varbanov2020,mcewen2021leak,miao2023}. Even on
-Google's Willow processors, rare correlated events, about one per hour, set the logical
-error floor of a distance-29 repetition code~\cite{google2024below}, and a radiation burst sets the
-lowest error floor of a surface-code stability experiment~\cite{eickbusch2026}.
+Rare correlated errors set the logical error floor of today's best superconducting error-correcting
+codes. Even on Google's Willow processors, correlated events arriving about once per hour limit a
+distance-29 repetition code~\cite{google2024below}, and a radiation burst sets the lowest floor of
+a surface-code stability experiment~\cite{eickbusch2026}. Quantum error correction suppresses
+independent physical errors exponentially with code distance~\cite{dennis2002,fowler2012,google2021,
+google2023suppressing,google2024below}, but two correlated mechanisms break that premise. A
+\emph{high-energy impact event}, the absorption of a cosmic-ray muon or a gamma ray in the chip,
+raises the error rates of many qubits at
+once~\cite{vepsalainen2020,cardani2021,martinis2021,wilen2021,mcewen2022}. A faulty qubit, for
+example one that leaks out of its computational states, produces errors that recur over many
+cycles~\cite{varbanov2020,mcewen2021leak,miao2023}. The diagnostic question is whether we can tell
+where a burst started and distinguish it from a single faulty qubit using only what the running
+code already records.
 
 Measuring correlated events currently requires dedicated hardware. Interleaved monitor
 qubits revealed that impacts on gap-engineered chips cause bursts of phase
@@ -91,13 +94,14 @@ rate (Fig.~\ref{fig:concept}b). From the onset cycle on, the checks near the imp
 often, and the pattern of this excess across the chip (Fig.~\ref{fig:concept}a) encodes the
 impact's position, onset, strength and footprint. A likelihood inversion of the syndromes recovers
 these parameters, marked by the plus sign next to the true impact. All patches share one substrate
-and see the same impact, so a chip tiled with code patches acts as one detector array. A faulty qubit leaves
-a different, local pattern, and a classifier separates it from an impact.
+and see the same impact, so a chip tiled with code patches acts as one detector array. A faulty
+qubit leaves a different, local pattern, so the full pipeline runs in three steps: flag each event,
+classify it as an impact or a single-qubit fault, and locate the extended bursts.
 
 \begin{figure*}[!tbp]
 \centering
 \includegraphics{fig1_concept.pdf}
-\caption{\textbf{Syndromes as a sensor array.} (a)~Excess detection probability of each check
+\caption{\textbf{Syndromes locate an impact between code patches with no added sensors.} (a)~Excess detection probability of each check
 after onset, for one simulated impact in the gap between patches of a $3\times3$ chip of distance-7
 surface codes, in a single 20-cycle shot with onset at cycle 8, amplitude $0.12$ and footprint 3
 qubit spacings. Star: true impact. Plus sign: position recovered from the
@@ -196,7 +200,7 @@ spacings, and its RMS error of $2.6$ matches the sandwich precision of $2.7$.
 \begin{figure}[!tbp]
 \centering
 \includegraphics{fig2_accuracy.pdf}
-\caption{\textbf{Localization accuracy on a tiled chip.} (a)~RMS position error of the locator
+\caption{\textbf{Joint inversion across patches approaches its asymptotic precision and cuts median error from 5.9 to 1.4 qubit spacings.} (a)~RMS position error of the locator
 (circles), the independent-detector Cram\'er--Rao bound (bars) and the asymptotic sandwich
 precision with the model Fisher information (filled diamonds) and with the observed Hessian (open
 diamonds, omitted outside the array, where it is ill-conditioned), from 200 circuit-level shots per impact position on a $3\times3$ chip of
@@ -227,7 +231,7 @@ weak burst (amplitude $0.01$ on a distance-11 patch) halves when the physical er
 \begin{figure*}[!tbp]
 \centering
 \includegraphics{fig3_robustness.pdf}
-\caption{\textbf{Robustness to unmodeled physics.} (a)~Median localization error on detected
+\caption{\textbf{The locator holds its accuracy on unmodeled phonon-transport and frequency-shift bursts.} (a)~Median localization error on detected
 impacts from a phonon and quasiparticle transport model, for the likelihood locator (1.32, 1.42 and
 1.40 qubit spacings) and a centroid baseline (6.8--7.8). (b)~Median error against the peak phase per
 cycle of frequency-shift bursts on the Willow distance-29 layout, with data qubits fully decoupled.
@@ -324,7 +328,9 @@ two and a half minutes per event, which suits offline diagnosis of events that a
 \label{sec:taxonomy}
 \label{sec:bg_data}
 
-Google Quantum AI has released detection events from two processor generations. The 2022
+Across two generations of Google Quantum AI processors, detectable extended bursts drop sharply on
+Willow, leaving four outlier qubits as the main source of correlated events on the 105-qubit chip.
+We apply the pipeline to public detection events from two releases. The 2022
 dataset~\cite{google2023suppressing} comes from a 72-qubit Sycamore-generation processor without
 gap engineering. It holds distance-3 and distance-5 surface codes and a distance-25 repetition
 code, $1.1\times10^8$ cycles in all. The Willow dataset~\cite{google2024below} comes from two
@@ -412,7 +418,7 @@ unresolved & 0 & 0 & 0 & 0 & 5 \\
 \begin{figure*}[!tbp]
 \centering
 \includegraphics{fig5_taxonomy.pdf}
-\caption{\textbf{Correlated events on two processor generations.} (a)~Share of a patch's checks
+\caption{\textbf{Willow bursts stay local to a few checks, and four outlier qubits drive 78\% of single-qubit faults.} (a)~Share of a patch's checks
 elevated per event, for strong events (scan $z>8$). Bars: medians. 2022: 34, 8 and 4 events at
 $d=3$, 5 and 25. Willow, 105-qubit chip: 81, 32 and 5 at $d=3$, 5 and 7. On 2022 hardware events elevate most or all
 of a patch, and on Willow they elevate two to four checks whatever the patch size. (b)~Willow
@@ -466,17 +472,17 @@ Willow, 105 qubits & threshold & $8.5\times10^8$ & 0 & $<4.3$ \\
 \begin{figure*}[!tbp]
 \centering
 \includegraphics{willow_lead_figure.pdf}
-\caption{\textbf{Rare correlated events in a distance-29 repetition code, from syndromes alone.}
-Events 1--6 are ordered by significance, with memory basis $X$ or $Z$ labeled. (a)~Fitted centers
-on the chip along the folded chain (open circles for data qubits, filled circles for measure qubits).
-Filled markers with dashed calibrated 68\% regions mark the three localized events, and open markers mark the
-three broad events (calibrated 68\% radius $>7$ qubit spacings). (b)~Chain-summed detection events per cycle (25-cycle mean) across the shot
-before, during and after each event. Dotted line: baseline. Gray bands: inter-shot gaps.
-(c)~Detrended excess covariance per cycle in the 300 cycles after onset (Appendix~\ref{sec:deltaf}),
-comparing real $X$-basis (circles) and $Z$-basis (squares) events with simulated frequency-shift
-bursts under measure-qubit dephasing alone (gray) or with 10\% data-qubit dephasing (green).
-(d)~Excess on checks far along the chain but physically close to the hottest check versus checks
-far in both senses.}
+\caption{\textbf{Syndromes isolate the hourly distance-29 bursts and reveal chip-plane spread, millisecond decay and symmetric measurement errors.}
+Events 1--6 are ordered by significance ($X$ or $Z$ basis). (a)~Fitted centers along the folded
+chain (open circles: data qubits, filled: measure qubits). Filled markers with dashed calibrated
+68\% regions mark the three localized events, and open markers mark the three broad events
+(calibrated 68\% radius $>7$ qubit spacings). (b)~Chain-summed detection events per cycle
+(25-cycle mean) across the shot before, during and after each event (dotted: baseline, gray:
+inter-shot gaps). (c)~Detrended excess covariance per cycle in the 300 cycles after onset
+(Appendix~\ref{sec:deltaf}) for real $X$-basis (circles) and $Z$-basis (squares) events versus
+simulated frequency-shift bursts under measure-qubit dephasing alone (gray) or with 10\%
+data-qubit dephasing (green). (d)~Excess on checks far along the chain but physically close to the
+hottest check versus checks far in both senses.}
 \label{fig:hourly}
 \end{figure*}
 

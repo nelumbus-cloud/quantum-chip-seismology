@@ -50,6 +50,22 @@
 \providecommand \BibitemShut  [1]{\csname bibitem#1\endcsname}%
 \let\auto@bib@innerbib\@empty
 %</preamble>
+\bibitem [{\citenamefont {{Google Quantum AI and
+  collaborators}}(2025)}]{google2024below}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Google Quantum AI and
+  collaborators}}},\ }\bibfield  {title} {\bibinfo {title} {Quantum error
+  correction below the surface code threshold},\ }\href@noop {} {\bibfield
+  {journal} {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {638}},\
+  \bibinfo {pages} {920} (\bibinfo {year} {2025})}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Eickbusch}\ \emph {et~al.}(2026)\citenamefont
+  {Eickbusch} \emph {et~al.}}]{eickbusch2026}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.}~\bibnamefont
+  {Eickbusch}} \emph {et~al.},\ }\href@noop {} {\bibinfo {title} {Resolving and
+  suppressing temporally correlated noise in quantum error correction}}
+  (\bibinfo {year} {2026}),\ \Eprint {https://arxiv.org/abs/2611.21578}
+  {arXiv:2611.21578} \BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Dennis}\ \emph {et~al.}(2002)\citenamefont {Dennis},
   \citenamefont {Kitaev}, \citenamefont {Landahl},\ and\ \citenamefont
   {Preskill}}]{dennis2002}%
@@ -88,14 +104,6 @@
   a surface code logical qubit},\ }\href@noop {} {\bibfield  {journal}
   {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {614}},\ \bibinfo
   {pages} {676} (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {{Google Quantum AI and
-  collaborators}}(2025)}]{google2024below}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibnamefont {{Google Quantum AI and
-  collaborators}}},\ }\bibfield  {title} {\bibinfo {title} {Quantum error
-  correction below the surface code threshold},\ }\href@noop {} {\bibfield
-  {journal} {\bibinfo  {journal} {Nature}\ }\textbf {\bibinfo {volume} {638}},\
-  \bibinfo {pages} {920} (\bibinfo {year} {2025})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Veps{\"a}l{\"a}inen}\ \emph
   {et~al.}(2020)\citenamefont {Veps{\"a}l{\"a}inen} \emph
   {et~al.}}]{vepsalainen2020}%
@@ -167,14 +175,6 @@
   leakage in quantum error correction},\ }\href@noop {} {\bibfield  {journal}
   {\bibinfo  {journal} {Nat. Phys.}\ }\textbf {\bibinfo {volume} {19}},\
   \bibinfo {pages} {1780} (\bibinfo {year} {2023})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Eickbusch}\ \emph {et~al.}(2026)\citenamefont
-  {Eickbusch} \emph {et~al.}}]{eickbusch2026}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.}~\bibnamefont
-  {Eickbusch}} \emph {et~al.},\ }\href@noop {} {\bibinfo {title} {Resolving and
-  suppressing temporally correlated noise in quantum error correction}}
-  (\bibinfo {year} {2026}),\ \Eprint {https://arxiv.org/abs/2611.21578}
-  {arXiv:2611.21578} \BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Kurilovich}\ \emph {et~al.}(2026)\citenamefont
   {Kurilovich} \emph {et~al.}}]{kurilovich2026}%
   \BibitemOpen
