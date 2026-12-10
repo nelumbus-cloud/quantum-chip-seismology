@@ -32,7 +32,7 @@ required monitor qubits, on-chip resonators or external particle detectors. We s
 syndromes a running code already measures form a sensor array for its own chip, much as a network
 of seismometers locates an earthquake. A likelihood inversion of the syndromes estimates each
 event's position, onset, strength and footprint, and a classifier separates impacts from faults of
-single qubits. In circuit-level simulation the locator achieves a median error of about one qubit spacing, and
+single qubits. In circuit-level simulation the locator locates impacts to about 1--1.4 qubit spacings, and
 injections into real data validate the classifier. Applied to public data from two generations of
 Google processors, the syndromes show that extended error bursts are about 210 times rarer per cycle
 in a Willow distance-29 repetition code than in the 2022 codes. When counting only bursts that raise at
@@ -141,8 +141,8 @@ implications and limits.
 \label{sec:bg_events}
 
 A surface-code memory stores a logical qubit in a grid of data qubits, and the repetition code is
-its one-dimensional version, a chain that protects only against bit flips or phase
-flips~\cite{dennis2002,fowler2012,google2021}. Measure qubits between the data qubits measure
+its one-dimensional version, a chain that protects against either bit flips or phase flips, not
+both~\cite{dennis2002,fowler2012,google2021}. Measure qubits between the data qubits measure
 the code's stabilizers once per \emph{cycle}. In each cycle, a measure qubit is entangled with its
 data-qubit neighbors by CZ gates placed between two Hadamard gates, then measured and reset. We call
 a stabilizer together with its measure qubit a \emph{check}. The decoder works with
@@ -182,8 +182,8 @@ The locator comes within $1.07$--$1.28\times$ of its own asymptotic precision. W
 circuit-level simulations of a $3\times3$ chip of distance-7 surface-code patches
 (Fig.~\ref{fig:accuracy}a). Detector correlations, the cost of real circuit-level syndromes,
 inflate the position variance by $1.8$--$2.2\times$ over the independent-detector Cram\'er--Rao
-bound. At five fixed positions inside the array---on patches, on their edges, in the gaps between
-them, and at gap crossings---the locator (which also searches over the onset) reaches an RMS error
+bound. We test five fixed positions inside the array: on patches, on their edges, in the gaps
+between them, and at gap crossings. Searching over the onset as well, the locator reaches an RMS error
 of $0.9$--$1.2$ qubit spacings with bias below $0.17$ qubit spacings. Against the sandwich precision built on the model Fisher
 information it is within $1.17$--$1.38\times$. The observed Hessian, which stays valid under
 misspecification, predicts a precision about 10\% looser, and the locator comes within
@@ -328,8 +328,8 @@ code, $1.1\times10^8$ cycles in all. The Willow dataset~\cite{google2024below} c
 gap-engineered chips. A 105-qubit chip ran surface codes of distance 3, 5 and 7 ($2.4\times10^9$
 cycles over 14 patches), and a 72-qubit chip ran a distance-29 repetition code ($2\times10^{10}$
 cycles, 1000 cycles per shot) whose raw measurement outcomes are also public. Shots are stored in
-acquisition order---unstated in the 105-qubit release, but supported by its temporal correlations---
-so an event that outlasts a shot appears as a run of shots with excess detection
+acquisition order. The 105-qubit release does not state this, but its temporal correlations support
+it. An event that outlasts a shot therefore appears as a run of shots with excess detection
 events (Appendix~\ref{sec:real}). A scan of every run finds candidate events, and the classifier of
 Sec.~\ref{sec:classify} labels each as \emph{extended}, \emph{measure}, \emph{data},
 \emph{two-fault} or \emph{unresolved} against the empirical null of the same data.
@@ -483,8 +483,9 @@ The syndromes isolate the population of events implicated in the error floor of 
 distance-29 repetition code. The code's logical error floor has been attributed to rare correlated
 events, about one per hour~\cite{google2024below,kurilovich2026}. A scan of all $2\times10^7$ shots of
 the released data finds six large events ($\geq17\sigma$), one per $3.3\times10^9$ cycles, which
-matches that rate (Fig.~\ref{fig:hourly}). None of the six causes a logical failure in these shots
-(as explained at the end of this section), so their link to the error floor rests on that rate and attribution. What the syndromes add is the physics of each
+matches that rate (Fig.~\ref{fig:hourly}). None of the six causes a logical failure in these shots,
+so their link to the error floor rests on that rate and attribution. The end of this section explains
+why. What the syndromes add is the physics of each
 event. Four switch on abruptly inside a shot and two near the end of the preceding shot. All six then
 decay smoothly over $0.2$--$1.1$~ms, across shot boundaries, as a relaxing substrate would, and none
 switches on and off like a two-level-system defect.
@@ -495,9 +496,9 @@ checks near the hottest one rise $1.5$--$7\times$ more than checks that are far 
 (Fig.~\ref{fig:hourly}d). This rules out crosstalk along the chain and single-qubit faults.
 
 Three of the six events are localized. A one-dimensional chain samples the plane sparsely, so we
-calibrate its position uncertainty by injection. We inject 1500 events with known positions and
-deliberately unmodeled physics into quiet shots of the same data---incorporating per-qubit
-response spread, 3:1 anisotropy and phase wrapping---and fit them identically to the real events. On these
+calibrate its position uncertainty by injection. We inject 1500 events with known positions into
+quiet shots of the same data and fit them identically to the real events. The injections deliberately
+include unmodeled physics: per-qubit response spread, 3:1 anisotropy and phase wrapping. On these
 injections the median position error is $0.3$--$2.0$ qubit spacings. The three localized real
 events have calibrated 68\% uncertainty regions whose largest distance from the best fit is $0.7$, $1.6$ and $2.9$ qubit spacings
 (Fig.~\ref{fig:hourly}a, Appendix~\ref{sec:regions}). The other three are too broad for the chain, and the largest covers nearly
@@ -577,7 +578,7 @@ confidence regions. The transport and frequency-shift tests use reduced models, 
 are detected less often than model events. On the 105-qubit data the counting windows are fixed in
 shots and miss millisecond events, so some single-qubit labels beyond the four recurring outlier
 qubits could be short impacts. The event scan of the 105-qubit data assumes that shots are stored in
-acquisition order---an assumption not stated in the release, but supported by its temporal correlations.
+acquisition order. The release does not state this, but its temporal correlations support it.
 
 Several of these limits should ease as codes grow. Surface codes on Willow-class chips sample the
 plane densely, so they should localize events that the distance-29 chain can only detect, and every

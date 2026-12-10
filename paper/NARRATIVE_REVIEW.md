@@ -85,3 +85,13 @@ Two entries in `refs.bib` are currently uncited anywhere in `main.tex`, `method.
 - **Method:** Structured cleanly in five short subsections (Forward model → Likelihood → Locator & GLRT → Cramér–Rao & Godambe sandwich precision → Classifier), keeping heavy derivations in the Appendix.
 - **Results:** Moves logically from controlled validation (§IV.A accuracy & sandwich precision → §IV.B unmodeled transport & phase-wrapping physics → §IV.C decoding ceiling vs. operator chip maps) to two-generation hardware taxonomy (§IV.D) and the deepest physical case study (§IV.E distance-29 hourly events).
 - **Discussion:** Follows the five-move close: restatement without new numbers → actionable remedies & downstream consumers → honest limits (sparse 1D chain, overdispersion $\chi^2/\mathrm{dof}=5\text{--}29$, 105-qubit shot-window limits) → forward counterweight (denser 2D surface codes + accelerator/muon ground truth) → closing metaphor returning to the seismometer picture.
+
+---
+
+## 4. Follow-Up Fixes (from Peer Review of Pass 1)
+
+1. **`culprit` definition (`paper/method.tex` §III.E):** Restored and explicitly defined `\emph{culprit}` (*"two features identify the \emph{culprit}, the single qubit that best explains the excess"*) so downstream references in `method.tex` and Appendix A.6 remain defined and accurate for impacts as well as single-qubit faults.
+2. **Repetition-code ambiguity (`paper/main.tex` Background ¶1):** Changed *"protects only against bit flips or phase flips"* to *"protects against either bit flips or phase flips, not both"*.
+3. **Abstract localization range (`paper/main.tex` Abstract):** Changed *"achieves a median error of about one qubit spacing"* to *"locates impacts to about 1--1.4 qubit spacings"* so it covers both fixed-position (0.7--0.9 median / 0.9--1.2 RMS) and full-array (1.4 median) results.
+4. **No em-dash or parenthetical interrupters (`paper/main.tex` §IV.A, §IV.D, §IV.E, Discussion):** Replaced all four em-dash asides and the parenthetical aside with clean, standalone sentences to match Manoj's writing guidelines in `COLLAB.md`.
+
